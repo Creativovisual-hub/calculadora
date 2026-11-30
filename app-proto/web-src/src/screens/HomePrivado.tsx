@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Nav } from '../App';
 import { NavBar } from '../ui/NavBar';
+import { useCarga, SkPrivado } from '../ui/Skeleton';
 
 const A = '/a/priv/';
 const TILES = ['Mis\nlicencias', 'Créditos', 'Seguros', 'Beneficios', 'Ahorro', 'Turismo', 'Certificados', 'Pensionados'];
@@ -10,6 +11,7 @@ const PASOS = [
 
 /* Walking tour + Home privado */
 export function HomePrivado({ nav, tourInicial }: { nav: Nav; tourInicial: boolean }) {
+  const cargando = useCarga(900);
   const [tour, setTour] = useState(tourInicial);
   const paso = PASOS[0];
   return (
@@ -39,7 +41,7 @@ export function HomePrivado({ nav, tourInicial }: { nav: Nav; tourInicial: boole
         </div>
       </header>
 
-      <main className="priv__cont">
+      {cargando ? <SkPrivado /> : <main className="priv__cont">
         <article className="lic">
           <div className="lic__cab">
             <span className="lic__ico"><i className="fa-solid fa-heart-pulse" /></span>
@@ -91,10 +93,10 @@ export function HomePrivado({ nav, tourInicial }: { nav: Nav; tourInicial: boole
           </div>
           <img className="benef__pag" src={`${A}paginacion.svg`} alt="" />
         </section>
-      </main>
+      </main>}
       <NavBar active="inicio" nav={nav} />
 
-      {tour && (
+      {tour && !cargando && (
         <div className="tour" role="dialog" aria-label={`Recorrido ${paso.n} de 4`}>
           <div className="tour__foco" />
           <div className="tour__globo">

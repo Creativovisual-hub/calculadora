@@ -3,6 +3,7 @@ import type { Nav } from '../App';
 import { NavBar } from '../ui/NavBar';
 import { Carrusel as CarruselBanners } from '../ui/Carrusel';
 import { Raspa } from '../ui/Raspa';
+import { useCarga, SkVitrina, SkDetalle, SkGrilla, SkCarrusel, SkTitulo } from '../ui/Skeleton';
 import { HeaderPublico } from './Home';
 import { BENEFICIOS, CATS, DESTACADOS, MARCAS, MAS_USADOS, REGIONES, SUBCATS, ben, catDe, norm, type Beneficio, type Cat } from '../lib/beneficios';
 
@@ -203,6 +204,9 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
     scr.current?.scrollTo({ top: 0 });
   };
   const abrir = (b: Beneficio) => { if (q.trim()) recordar(q.trim()); cerrarBusqueda(); ctx.abrir(b.id); };
+  // Skeletons: al entrar (vitrina completa) y al cambiar categoría, búsqueda o filtros (solo la lista)
+  const cargando = useCarga(900);
+  const cargandoLista = useCarga(600, `${cat}|${resultado}|${filtro.region}|${filtro.subs.join()}`);
   const irCat = (c: Cat, sub?: string) => { cerrarBusqueda(); setQ(''); setCatS(c); setResultado(''); setFiltro({ region: '', subs: sub ? [sub] : [] }); };
 
   return (
@@ -310,12 +314,14 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
         </div>
         {foco && <div className="bbus__velo" onClick={cerrarBusqueda} />}
 
-        {resultado ? (
+        {cargando ? <SkVitrina /> : resultado ? (
           <section className="bsec">
             <Titulo extra={<BotonFiltros n={nFiltros} onClick={() => setHoja(true)} />}>Resultados para “{resultado}”</Titulo>
             <Chips filtro={filtro} setFiltro={setFiltro} />
-            <p className="bcount"><b>{lista.length}</b> beneficio{lista.length === 1 ? '' : 's'} encontrado{lista.length === 1 ? '' : 's'}</p>
-            <Grilla key={cat + resultado + nFiltros} lista={lista} ctx={ctx} conFiltros={nFiltros > 0} onVacio={() => setFiltro({ region: '', subs: [] })} />
+            {cargandoLista ? <SkGrilla /> : <>
+              <p className="bcount"><b>{lista.length}</b> beneficio{lista.length === 1 ? '' : 's'} encontrado{lista.length === 1 ? '' : 's'}</p>
+              <Grilla key={cat + resultado + nFiltros} lista={lista} ctx={ctx} conFiltros={nFiltros > 0} onVacio={() => setFiltro({ region: '', subs: [] })} />
+            </>}
           </section>
         ) : (<>
           <Banners ctx={ctx} />
@@ -332,17 +338,21 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
             </div>
             <Dots n={4} on={marca} />
             <div style={{ height: 12 }} />
-            <Titulo>Beneficios destacados</Titulo>
-            <Carrusel ids={DESTACADOS} ctx={ctx} />
-            <Titulo>Lo más usados</Titulo>
-            <Carrusel ids={MAS_USADOS} ctx={ctx} />
+            {cargandoLista ? <><SkTitulo /><SkCarrusel /></> : <>
+              <Titulo>Beneficios destacados</Titulo>
+              <Carrusel ids={DESTACADOS} ctx={ctx} />
+              <Titulo>Lo más usados</Titulo>
+              <Carrusel ids={MAS_USADOS} ctx={ctx} />
+            </>}
           </>) : (
             <section className="bsec">
               <Titulo extra={<BotonFiltros n={nFiltros} onClick={() => setHoja(true)} />}>Beneficios de {catDe(cat).t.toLowerCase()}</Titulo>
               <Chips filtro={filtro} setFiltro={setFiltro} />
-              {nFiltros > 0 && <p className="bcount">{lista.length} beneficio{lista.length === 1 ? '' : 's'} encontrado{lista.length === 1 ? '' : 's'}</p>}
-              <Grilla key={cat + resultado + nFiltros} lista={lista} ctx={ctx} conFiltros={nFiltros > 0} onVacio={() => setFiltro({ region: '', subs: [] })} />
-              {lista.length > 4 && (
+              {cargandoLista ? <SkGrilla /> : <>
+                {nFiltros > 0 && <p className="bcount">{lista.length} beneficio{lista.length === 1 ? '' : 's'} encontrado{lista.length === 1 ? '' : 's'}</p>}
+                <Grilla key={cat + resultado + nFiltros} lista={lista} ctx={ctx} conFiltros={nFiltros > 0} onVacio={() => setFiltro({ region: '', subs: [] })} />
+              </>}
+              {!cargandoLista && lista.length > 4 && (
                 <button className="barriba" onClick={() => scr.current?.scrollTo({ top: 0, behavior: 'smooth' })}>
                   <span><img src={`${A}flecha-arriba.svg`} alt="" /></span>Volver arriba
                 </button>
@@ -405,11 +415,12 @@ export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener }: { nav: Nav
   const [revelado, setRevelado] = useState(false);
   const como = useRef<HTMLDivElement>(null);
   const codigo = `CLA-${b.marca.slice(0, 4).toUpperCase().replace(/[^A-Z]/g, 'X')}-4821`;
+  const cargando = useCarga(700);
   const relacionados = BENEFICIOS.filter((x) => x.id !== id && x.img && (x.cat === b.cat || DESTACADOS.includes(x.id))).slice(0, 5).map((x) => x.id);
   return (
     <div className="screen vben">
       <HeaderPublico nav={nav} />
-      <div className="dben">
+      {cargando ? <SkDetalle /> : <div className="dben">
         <button className="dben__volver" onClick={nav.back}><i className="fa-solid fa-chevron-left" /> Volver</button>
         <div className="dben__img">
           {b.img ? <img src={`${A}${b.img}`} alt="" /> : <span className="cben__wordmark" style={{ color: b.mono!.fg, background: b.mono!.bg }}>{b.marca}</span>}
@@ -452,7 +463,7 @@ export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener }: { nav: Nav
         ))}
         <h2 className="dben__h2">Otros beneficios relacionados</h2>
         <Carrusel ids={relacionados} ctx={ctx} />
-      </div>
+      </div>}
       <NavBar active="beneficios" nav={nav} />
     </div>
   );

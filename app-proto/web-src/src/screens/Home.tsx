@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import type { Nav } from '../App';
 import { NavBar } from '../ui/NavBar';
 import { Carrusel } from '../ui/Carrusel';
+import { useCargaTrasSplash, SkHome } from '../ui/Skeleton';
 
 const A = '/a/home/';
 
@@ -41,12 +42,14 @@ function Dots({ n, on }: { n: number; on: number }) {
 
 export function Home({ nav }: { nav: Nav }) {
   const car = useRef<HTMLDivElement>(null);
+  const cargando = useCargaTrasSplash(900);
   return (
     <div className="screen">
       <div className="home">
         <div className="home__montanas"><img src={`${A}montanas.svg`} alt="" /></div>
         <HeaderPublico nav={nav} />
 
+        {cargando ? <SkHome /> : <>
         <div className="banner">
           <Carrusel ancho={341} gap={12}>
             {SLIDES.map((b) => (
@@ -116,6 +119,7 @@ export function Home({ nav }: { nav: Nav }) {
           </button>
           <Dots n={4} on={0} />
         </section>
+        </>}
       </div>
       <NavBar active="inicio" nav={nav} />
     </div>
