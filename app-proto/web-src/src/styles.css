@@ -20,11 +20,9 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body, #root { height: 100%; margin: 0; }
+html, body, #root { height: 100%; margin: 0; background: #fff; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: pan-x pan-y; }
 * { -webkit-tap-highlight-color: transparent; }
-/* Franja del sistema (hora, batería): color de marca fijo, sin el blanco del sistema operativo */
-.app::before { content: ''; position: fixed; z-index: 90; left: 0; right: 0; top: 0; height: var(--safe-top); background: #191467; pointer-events: none; }
 body { background: #fff; color: var(--navy); font-family: var(--f-averta); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 p { margin: 0; }

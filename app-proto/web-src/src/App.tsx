@@ -45,6 +45,11 @@ export default function App() {
     const resguardo = setTimeout(salir, reducido ? 300 : 6000);
     return () => { ultima?.removeEventListener('animationend', salir); clearTimeout(resguardo); };
   }, []);
+  // Color de la zona de la hora según la pantalla: azul si su parte superior es azul, blanco si es blanca
+  useEffect(() => {
+    const azul: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido'];
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', azul.includes(stack[stack.length - 1]) ? '#191467' : '#ffffff');
+  }, [stack]);
   // Botón/gesto "atrás" del teléfono
   useEffect(() => { const f = () => back(); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [back]);
 
