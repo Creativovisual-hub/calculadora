@@ -3,9 +3,11 @@ import { Home } from './screens/Home';
 import { LoginRut, LoginClave } from './screens/Login';
 import { Recuperar, NoAfiliado } from './screens/Recuperar';
 import { Biometria } from './screens/Biometria';
+import { IdentidadOk, CrearClave } from './screens/CrearClave';
+import { Bienvenida } from './screens/Bienvenida';
 
 export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales';
-export type Nav = { push: (r: Route) => void; back: () => void; home: () => void; replace: (r: Route) => void };
+export type Nav = { push: (r: Route) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void };
 
 export default function App() {
   const [stack, setStack] = useState<Route[]>(['home']);
@@ -17,6 +19,7 @@ export default function App() {
     replace: (r) => { setDir(1); setStack((s) => [...s.slice(0, -1), r]); },
     back,
     home: () => { setDir(-1); setStack(['home']); },
+    reset: (r) => { setDir(1); setStack([r]); },
   }), [back]);
   // Botón/gesto "atrás" del teléfono
   useEffect(() => { const f = () => back(); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [back]);
@@ -31,7 +34,10 @@ export default function App() {
         {r === 'recuperar' && <Recuperar nav={nav} />}
         {r === 'noAfiliado' && <NoAfiliado nav={nav} rut={rut} />}
         {r === 'biometria' && <Biometria nav={nav} />}
-        {!['home', 'rut', 'clave', 'recuperar', 'noAfiliado', 'biometria'].includes(r) && <Pendiente nombre={r} nav={nav} />}
+        {r === 'identidadOk' && <IdentidadOk nav={nav} />}
+        {r === 'crearClave' && <CrearClave nav={nav} />}
+        {r === 'bienvenida' && <Bienvenida nav={nav} />}
+        {!['home', 'rut', 'clave', 'recuperar', 'noAfiliado', 'biometria', 'identidadOk', 'crearClave', 'bienvenida'].includes(r) && <Pendiente nombre={r} nav={nav} />}
       </div>
     </div>
   );

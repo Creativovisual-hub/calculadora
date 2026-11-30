@@ -271,3 +271,49 @@ p { margin: 0; }
 .bio__nfc .is-pulso { animation: latido 1s ease-in-out infinite; }
 @keyframes acerca { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
 .bio__nfc-txt { font-weight: 600; font-size: 18px; width: 267px; text-align: left; }
+
+/* ---------- 4.x Crea tu clave ---------- */
+.crear { gap: 16px; padding-top: 24px; }
+.t-left { text-align: left; }
+.req { color: #d92d35; font-weight: 700; }
+.caja.is-error2 { border-color: #e2453e; box-shadow: 0 0 0 .5px #e2453e; }
+.msg { display: flex; gap: 6px; align-items: center; font-weight: 500; font-size: 14px; line-height: 20px; }
+.msg img { width: 16px; height: 16px; }
+.msg--err { color: #e2453e; }
+.msg--ok { color: var(--blue); }
+.reglas { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.reglas > p { font-weight: 500; font-size: 14px; line-height: 20px; color: #3e4466; }
+.regla { display: flex; gap: 8px; align-items: center; font-weight: 500; font-size: 14px; line-height: 20px; color: #131252; }
+.regla__ind { width: 18px; height: 18px; display: grid; place-items: center; }
+.regla__ind img { width: 18px; height: 18px; }
+.regla__punto { width: 5px; height: 5px; border-radius: 50%; background: #8a8fa3; }
+.regla.is-mal { color: #e2453e; }
+.regla.is-mal i { color: #e2453e; font-size: 13px; }
+
+/* ---------- 5.3 Bienvenida (switch bienestar) ---------- */
+.bien { background: #fff; display: grid; place-items: center; }
+.bien__stage { position: relative; width: 375px; height: 812px; overflow: hidden; }
+.pz { position: absolute; }
+.pz > img, .pz__pad img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pz__pad { position: absolute; }
+.pz__rot { position: absolute; left: 50%; top: 50%; }
+.bien__isotipo { position: absolute; left: 62.5px; top: 255.52px; width: 250px; height: 168.96px; animation: isoIn 1.4s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes isoIn { 0% { opacity: 0; transform: scale(.6); } 35% { opacity: 1; transform: scale(1); } 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.35) translate(-120px, 60px); } }
+.bien__logo { position: absolute; left: 87.5px; top: 316.21px; width: 200px; height: 47.59px; }
+.bien__logo > .pz:first-child { opacity: 0; animation: aparece .4s ease 1.2s forwards; }
+.bien__letra { opacity: 0; animation: letra .35s ease forwards; }
+@keyframes aparece { to { opacity: 1; } }
+@keyframes letra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.burbuja { position: absolute; width: 50px; height: 50px; border-radius: 25px; background: #fff; border: 1px solid rgba(9,74,255,.15); box-shadow: 0 4px 12px rgba(9,74,255,.12); overflow: hidden; opacity: 0; transform: scale(.3); animation: burbuja .5s cubic-bezier(.2,1.5,.4,1) forwards; }
+@keyframes burbuja { to { opacity: 1; transform: none; } }
+.burbuja__p { position: absolute; left: 7px; top: 7px; width: 34px; height: 34px; }
+.bien__switch { position: absolute; left: 89.5px; top: 452.48px; width: 196px; height: 80px; border-radius: 40px; background: rgba(255,255,255,.25); border: 1px solid rgba(9,74,255,.25); box-shadow: 0 10px 24px rgba(9,74,255,.18); overflow: hidden; }
+.bien__switch-luz { position: absolute; left: -1px; top: -1px; width: 196px; height: 80px; border-radius: 40px; background: linear-gradient(90deg, rgba(6,194,250,.1), rgba(6,194,250,.45)); opacity: 0; transition: opacity .6s ease .15s; }
+.bien__perilla { position: absolute; left: 3px; top: 3px; width: 72px; height: 72px; border-radius: 36px; background: #fff; box-shadow: 0 1px 2px rgba(19,18,82,.08), 0 4px 12px rgba(19,18,82,.2); transition: left .6s cubic-bezier(.3,1.4,.5,1); }
+.bien__switch.is-on .bien__perilla { left: 119px; }
+.bien__switch.is-on .bien__switch-luz { opacity: 1; }
+.bien__estado { position: absolute; left: 24px; top: 552.48px; width: 327px; text-align: center; font-family: var(--f-figtree); font-weight: 500; font-size: 16px; color: #131252; }
+.bien__l1, .bien__l2 { position: absolute; left: 24px; width: 327px; text-align: center; font-weight: 700; opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1); }
+.bien__l1 { top: 632px; font-size: 30px; line-height: 40px; color: #131252; transition-delay: .5s; }
+.bien__l2 { top: 676px; font-size: 48px; line-height: 48px; color: var(--blue); transition-delay: .7s; }
+.bien__l1.is-in, .bien__l2.is-in { opacity: 1; transform: none; }
