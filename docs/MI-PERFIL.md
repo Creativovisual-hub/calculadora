@@ -279,3 +279,10 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
   - Rojo punteado: error o caso que bloquea.
   - Gris punteado: selectores.
 - Para agregar más conectores: copiar uno de la sección y cambiar `connectorStart` / `connectorEnd`.
+
+### Regla: ningún dato de contacto es obligatorio
+- En «Editar mis datos» se guarda lo que la persona cambie, aunque falte la dirección u otro dato. Por lo general el empleador ya entrega el teléfono y el correo, y lo que suele faltar es la dirección.
+- Solo bloquea un dato mal escrito: correo inválido o celular incompleto (V2-04).
+- «Guardar cambios» se deshabilita solo cuando no hay nada escrito o cambiado (V2-02b).
+- V2-03 pasó de «Falta un dato» a «Sin dirección (igual guarda)»: cambió el correo, no tiene dirección y el CTA está habilitado, con el aviso «Puedes guardar aunque falte tu dirección. Agrégala cuando quieras.».
+- En el flujo PO, la decisión ahora es «¿Algún dato mal escrito?». Si la respuesta es sí, lleva a V2-04; si es no, sigue a «¿Cambiaste correo o celular?».
