@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Nav } from '../App';
-import { NavBar } from '../ui/NavBar';
 import { Carrusel as CarruselBanners } from '../ui/Carrusel';
 import { Raspa } from '../ui/Raspa';
 import { useCarga, SkVitrina, SkDetalle, SkGrilla, SkCarrusel, SkTitulo } from '../ui/Skeleton';
@@ -361,7 +360,6 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
           )}
         </>)}
       </div>
-      <NavBar active="beneficios" nav={nav} />
       {hoja && <HojaFiltros cat={resultado ? 'salud' : cat} base={base} filtro={filtro} onCerrar={() => setHoja(false)} onAplicar={(f) => { setFiltro(f); setHoja(false); }} />}
     </div>
   );
@@ -464,7 +462,6 @@ export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener }: { nav: Nav
         <h2 className="dben__h2">Otros beneficios relacionados</h2>
         <Carrusel ids={relacionados} ctx={ctx} />
       </div>}
-      <NavBar active="beneficios" nav={nav} />
     </div>
   );
 }

@@ -1,6 +1,17 @@
-.page { position: absolute; inset: 0; }
-.in-r { animation: inR .28s cubic-bezier(.2,.8,.2,1); }
-.in-l { animation: inL .28s cubic-bezier(.2,.8,.2,1); }
-@keyframes inR { from { transform: translateX(40px); opacity: .4; } to { transform: none; opacity: 1; } }
-@keyframes inL { from { transform: translateX(-40px); opacity: .4; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .in-r, .in-l { animation: none; } }
+/* Transiciones nativas (estilo iOS): push desde la derecha, la anterior se corre y se oscurece; volver al revés */
+.pg { position: absolute; inset: 0; background: #fff; }
+.pg--oculta { visibility: hidden; pointer-events: none; }
+.pg--entra { z-index: 3; animation: pgEntra .4s cubic-bezier(.2,.9,.25,1) both; box-shadow: -8px 0 24px rgba(19,18,82,.12); }
+.pg--atras { z-index: 1; animation: pgAtras .4s cubic-bezier(.2,.9,.25,1) both; pointer-events: none; }
+.pg--sale { z-index: 3; animation: pgSale .36s cubic-bezier(.3,.6,.25,1) both; box-shadow: -8px 0 24px rgba(19,18,82,.12); pointer-events: none; }
+.pg--vuelve { z-index: 1; animation: pgVuelve .36s cubic-bezier(.3,.6,.25,1) both; }
+.pg--fade { z-index: 2; animation: pgFade .28s ease-out both; }
+.pg--atras::after, .pg--vuelve::after { content: ''; position: absolute; inset: 0; background: #0b0b33; pointer-events: none; animation: inherit; animation-name: pgVelo; }
+.pg--vuelve::after { animation-direction: reverse; }
+@keyframes pgEntra { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes pgAtras { from { transform: none; } to { transform: translateX(-28%); } }
+@keyframes pgSale { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes pgVuelve { from { transform: translateX(-28%); } to { transform: none; } }
+@keyframes pgFade { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes pgVelo { from { opacity: 0; } to { opacity: .14; } }
+@media (prefers-reduced-motion: reduce) { .pg--entra, .pg--atras, .pg--sale, .pg--vuelve, .pg--fade { animation: none; } .pg--sale { display: none; } }

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { Nav } from '../App';
-import { NavBar } from '../ui/NavBar';
 import { useCarga, SkPrivado } from '../ui/Skeleton';
 
 const A = '/a/priv/';
@@ -94,7 +93,6 @@ export function HomePrivado({ nav, tourInicial }: { nav: Nav; tourInicial: boole
           <img className="benef__pag" src={`${A}paginacion.svg`} alt="" />
         </section>
       </main>}
-      <NavBar active="inicio" nav={nav} />
 
       {tour && !cargando && (
         <div className="tour" role="dialog" aria-label={`Recorrido ${paso.n} de 4`}>
