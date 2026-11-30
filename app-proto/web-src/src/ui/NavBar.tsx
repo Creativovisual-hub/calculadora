@@ -1,8 +1,8 @@
 import type { Nav } from '../App';
 
-const ITEMS = [
+const ITEMS: { k: string; l: string; i: string; img?: string }[] = [
   { k: 'inicio', l: 'Inicio', i: 'fa-solid fa-house' },
-  { k: 'beneficios', l: 'Beneficios', i: 'fa-solid fa-gift' },
+  { k: 'beneficios', l: 'Beneficios', i: '', img: '/a/ben/tab-benef.svg' },
   { k: 'sucursales', l: 'Sucursales', i: 'fa-solid fa-location-dot' },
   { k: 'ayuda', l: 'Ayuda', i: 'fa-regular fa-circle-question' },
 ];
@@ -23,7 +23,7 @@ export function NavBar({ active, nav }: { active: string; nav: Nav }) {
               if (it.k === 'beneficios') nav.push('beneficios');
             }}
           >
-            <i className={it.i} />
+            {it.img ? <img className="nav-item__img" src={it.img} alt="" /> : <i className={it.i} />}
             <span>{it.l}</span>
           </button>
         ))}

@@ -2,7 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=375, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" id="vp" content="width=375, user-scalable=no, viewport-fit=cover" />
+<script>
+  /* Se comporta como app: ancho de diseño 375 y zoom bloqueado (sin pellizco ni zoom al enfocar campos) */
+  (function () {
+    var w = Math.min(screen.width, screen.height);
+    if (w && w <= 600) {
+      var s = (w / 375).toFixed(4);
+      document.getElementById('vp').setAttribute('content', 'width=375, initial-scale=' + s + ', minimum-scale=' + s + ', maximum-scale=' + s + ', user-scalable=no, viewport-fit=cover');
+    }
+  })();
+</script>
 <title>Caja Los Andes · Prototipo</title>
 <link rel="manifest" href="/manifest.json" />
 <meta name="theme-color" content="#191467" />
@@ -11,8 +21,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Los Andes" />
 <link rel="apple-touch-icon" href="/icon-180.png" />
-  <script type="module" crossorigin src="/assets/index-BeG8uLZc.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DX_3BFdh.css">
+  <script type="module" crossorigin src="/assets/index-Cij4e4PW.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CYLkenth.css">
 </head>
 <body>
 <div id="root"></div>

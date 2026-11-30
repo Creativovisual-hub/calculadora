@@ -6,6 +6,7 @@ import { Biometria } from './screens/Biometria';
 import { IdentidadOk, CrearClave } from './screens/CrearClave';
 import { Bienvenida } from './screens/Bienvenida';
 import { HomePrivado } from './screens/HomePrivado';
+import { Splash } from './screens/Splash';
 import { Sucursales } from './screens/Sucursales';
 import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios';
 import { LoginRapido } from './screens/Login';
@@ -17,6 +18,7 @@ export default function App() {
   const [stack, setStack] = useState<Route[]>(['home']);
   const [dir, setDir] = useState<1 | -1>(1);
   const [rut, setRut] = useState('');
+  const [splash, setSplash] = useState(true);
   const [benId, setBenId] = useState('salcobrand');
   const [sesion, setSesion] = useState(false);
   const [historial, setHistorial] = useState<string[]>([]);
@@ -38,6 +40,7 @@ export default function App() {
   const alBeneficio = () => { setSesion(true); setVolverBen(false); setDir(-1); setStack((s) => s.slice(0, s.lastIndexOf('beneficio') + 1)); };
   return (
     <div className="app">
+      {splash && <Splash onFin={() => setSplash(false)} />}
       <div key={stack.length + r} className={'page ' + (dir === 1 ? 'in-r' : 'in-l')}>
         {r === 'home' && <Home nav={nav} />}
         {r === 'rut' && <LoginRut nav={nav} setRut={setRut} />}
