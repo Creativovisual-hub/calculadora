@@ -11,6 +11,13 @@ const ACCESOS = [
   { ico: 'fa-regular fa-file-lines', t: 'Certificados', d: 'Descarga tus documentos aquí', cta: 'Consultar' },
 ];
 
+const SLIDES: { pill: string; g1: string; g2: string; h1: string; p: string; cta: string; foto: string; pos?: string; ir: 'rut' | 'beneficios' }[] = [
+  { pill: 'Beneficio exclusivo', g1: '100%', g2: 'GRATIS', h1: 'Escuela de\nVerano 2026', p: '82 cursos presenciales gratuitos con la Universidad de Chile.', cta: 'Inscríbete gratis', foto: `${A}estudiantes.png`, ir: 'rut' },
+  { pill: 'Vacaciones', g1: '-30%', g2: 'COPAGO', h1: 'Verano en\nfamilia', p: 'Centros vacacionales con copago preferencial para ti y los tuyos.', cta: 'Reservar', foto: '/a/login/foto.jpg', pos: '45% 30%', ir: 'rut' },
+  { pill: 'Gastronomía', g1: '2x1', g2: 'MENÚ', h1: 'Semana\nGourmet', p: 'Menús de chef en nuestros centros vacacionales.', cta: 'Ver beneficio', foto: `${A}chef.png`, ir: 'beneficios' },
+  { pill: 'Panoramas', g1: '2D', g2: '$4.400', h1: 'Cine de\nverano', p: 'Entradas 2D de jueves a domingo para ti y tu familia.', cta: 'Ver beneficio', foto: '/a/ben/img-cinemark.jpg', ir: 'beneficios' },
+];
+
 export function HeaderPublico({ nav }: { nav: Nav }) {
   return (
     <header className="hdr">
@@ -34,7 +41,21 @@ function Dots({ n, on }: { n: number; on: number }) {
 export function Home({ nav }: { nav: Nav }) {
   const [slide, setSlide] = useState(0);
   const car = useRef<HTMLDivElement>(null);
-  useEffect(() => { const t = setInterval(() => setSlide((s) => (s + 1) % 4), 4000); return () => clearInterval(t); }, []);
+  const pista = useRef<HTMLDivElement>(null);
+  const pausa = useRef(0);
+  const alDeslizar = () => {
+    const el = pista.current; if (!el) return;
+    setSlide(Math.round(el.scrollLeft / 353));
+  };
+  // Avance automático cada 5 s; se pausa 8 s si la persona desliza
+  useEffect(() => {
+    const t = setInterval(() => {
+      const el = pista.current; if (!el || Date.now() - pausa.current < 8000) return;
+      const sig = (Math.round(el.scrollLeft / 353) + 1) % SLIDES.length;
+      el.scrollTo({ left: sig * 353, behavior: 'smooth' });
+    }, 5000);
+    return () => clearInterval(t);
+  }, []);
   return (
     <div className="screen">
       <div className="home">
@@ -42,29 +63,34 @@ export function Home({ nav }: { nav: Nav }) {
         <HeaderPublico nav={nav} />
 
         <div className="banner">
-          <button className="campana" aria-label="Escuela de Verano 2026: inscríbete gratis">
-            <img className="campana__line" src={`${A}line.svg`} alt="" />
-            <div className="campana__top">
-              <div className="pill"><i />Beneficio exclusivo</div>
-              <div className="gratis">
-                <img src={`${A}badge100.svg`} alt="" />
-                <b className="g1">100%</b>
-                <b className="g2">GRATIS</b>
-              </div>
-            </div>
-            <div className="campana__body">
-              <div className="campana__txt">
-                <div className="campana__h1">Escuela de<br />Verano 2026</div>
-                <p className="campana__p">82 cursos presenciales gratuitos en alianza con EdV Universidad de Chile.</p>
-                <span className="cta-cian">Inscríbete gratis <img src={`${A}arrow.svg`} alt="" /></span>
-              </div>
-              <div className="campana__foto"><img src={`${A}estudiantes.png`} alt="Estudiantes de la Escuela de Verano" /></div>
-            </div>
-          </button>
-          <Dots n={4} on={slide} />
+          <div className="banner__pista" ref={pista} onScroll={alDeslizar} onTouchStart={() => (pausa.current = Date.now())}>
+            {SLIDES.map((b, i) => (
+              <button key={b.h1} className="campana" aria-label={`${b.h1.replace('\n', ' ')}: ${b.p}`} aria-hidden={i !== slide} tabIndex={i === slide ? 0 : -1}
+                onClick={() => nav.push(b.ir)}>
+                <img className="campana__line" src={`${A}line.svg`} alt="" />
+                <div className="campana__top">
+                  <div className="pill"><i />{b.pill}</div>
+                  <div className="gratis">
+                    <img src={`${A}badge100.svg`} alt="" />
+                    <b className="g1">{b.g1}</b>
+                    <b className="g2">{b.g2}</b>
+                  </div>
+                </div>
+                <div className="campana__body">
+                  <div className="campana__txt">
+                    <div className="campana__h1">{b.h1.split('\n').map((l) => <span key={l}>{l}</span>)}</div>
+                    <p className="campana__p">{b.p}</p>
+                    <span className="cta-cian">{b.cta} <img src={`${A}arrow.svg`} alt="" /></span>
+                  </div>
+                  <div className="campana__foto"><img src={b.foto} alt="" style={{ objectPosition: b.pos }} /></div>
+                </div>
+              </button>
+            ))}
+          </div>
+          <Dots n={SLIDES.length} on={slide} />
         </div>
 
-        <section className="sec">
+        <section className="sec sec--primera">
           <div className="sec__head">
             <p className="t-seccion">Todo a un paso aquí</p>
             <p className="t-eyebrow">AUTOATENCIÓN</p>
