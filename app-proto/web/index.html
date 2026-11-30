@@ -16,15 +16,67 @@
 <title>Caja Los Andes · Prototipo</title>
 <link rel="manifest" href="/manifest.json" />
 <meta name="theme-color" content="#191467" />
+<link rel="preload" as="image" href="/a/splash/isotipo.svg" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Los Andes" />
 <link rel="apple-touch-icon" href="/icon-180.png" />
-  <script type="module" crossorigin src="/assets/index-Cij4e4PW.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CYLkenth.css">
+<style>
+/* ---------- Splash · Ligth-mode ---------- */
+.splash { position: fixed; z-index: 100; inset: 0; background: #fff; transition: opacity .35s ease; }
+.splash.is-fuera { opacity: 0; pointer-events: none; }
+.splash__stage { position: absolute; left: 50%; top: 50%; width: 375px; height: 812px; transform: translate(-50%, -50%); }
+.splash__isotipo { position: absolute; left: 62.5px; top: 321.52px; width: 250px; height: 168.955px; opacity: 0; transform-origin: 50% 50%;
+  animation: splIsoOp 2.8s linear forwards, splIsoTr 2.8s linear forwards; }
+@keyframes splIsoOp { 0%, 30.36% { opacity: 0; animation-timing-function: cubic-bezier(.4,0,.2,1); } 42.86%, 57.61% { opacity: 1; } 58.68%, 100% { opacity: 0; } }
+@keyframes splIsoTr { 0%, 36% { transform: none; animation-timing-function: cubic-bezier(.65,0,.35,1); } 57.61%, 100% { transform: translate(-68.382px, 1.742px) scale(.2529); } }
+.splash__logo { position: absolute; left: 87.5px; top: 382.21px; width: 200px; height: 47.588px; }
+.splash__pz { position: absolute; }
+.splash__pz img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.splash__isotype { opacity: 0; animation: splIsotype 2.8s linear forwards; }
+@keyframes splIsotype { 0%, 56.89% { opacity: 0; } 57.25%, 100% { opacity: 1; } }
+.splash__letra { opacity: 0; transform: translateX(-11.2px); animation: splLetra .37s cubic-bezier(.22,1,.36,1) both; }
+@keyframes splLetra { from { opacity: 0; transform: translateX(-11.2px); } 80% { opacity: 1; } to { opacity: 1; transform: none; } }
+.splash__trazo { position: absolute; overflow: visible; animation: splTrazoOut 2.8s linear forwards; }
+.splash__trazo path { stroke-dasharray: 0 1; }
+.splash__trazo--azul { left: 146.98px; top: 321.52px; width: 165.52px; height: 168.955px; }
+.splash__trazo--azul path { animation: splDibujo .75s cubic-bezier(.4,0,.2,1) .1s forwards; }
+.splash__trazo--celeste { left: 62.5px; top: 405.99px; width: 84.48px; height: 84.48px; }
+.splash__trazo--celeste path { animation: splDibujo .73s cubic-bezier(.4,0,.2,1) .221s forwards; }
+@keyframes splDibujo { to { stroke-dasharray: 1 1; } }
+@keyframes splTrazoOut { 0%, 33.93% { opacity: 1; animation-timing-function: cubic-bezier(.4,0,.2,1); } 44.64%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .splash__isotipo, .splash__trazo { display: none; }
+  .splash__isotype, .splash__letra { animation: none; opacity: 1; transform: none; }
+}
+</style>
+  <script type="module" crossorigin src="/assets/index-B6uihyJq.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BBsU5jcg.css">
 </head>
 <body>
+<div id="splash" class="splash" role="img" aria-label="Caja Los Andes">
+  <div class="splash__stage">
+    <img class="splash__isotipo" src="/a/splash/isotipo.svg" alt="" />
+    <div class="splash__logo">
+      <div class="splash__pz splash__isotype" style="inset:8.76% 68.38% 1.44% 0"><img src="/a/splash/isotype.svg" alt="" /></div>
+      <div class="splash__pz splash__letra" style="inset:8.86% 62.1% 72.66% 33.88%;animation-delay:1.245s"><img src="/a/splash/v0.svg" alt="" /></div>
+      <div class="splash__pz splash__letra" style="inset:8.86% 56.58% 72.66% 39.05%;animation-delay:1.263s"><img src="/a/splash/v1.svg" alt="" /></div>
+      <div class="splash__pz splash__letra" style="inset:1% 53.71% 65.39% 44.11%;animation-delay:1.284s"><img src="/a/splash/v2.svg" alt="" /></div>
+      <div class="splash__pz splash__letra" style="inset:8.86% 48.01% 72.66% 47.62%;animation-delay:1.303s"><img src="/a/splash/v3.svg" alt="" /></div>
+      <div class="splash__pz splash__letra" style="inset:0 42.34% 72.94% 56.68%;animation-delay:1.323s"><img src="/a/splash/v4.svg" alt="" /></div>
+      <div class="splash__pz splash__letra" style="inset:8.86% 36.26% 72.66% 59.27%;animation-delay:1.344s"><img src="/a/splash/v5.svg" alt="" /></div>
+      <div class="splash__pz splash__letra" style="inset:8.86% 31.75% 72.66% 64.93%;animation-delay:1.364s"><img src="/a/splash/v6.svg" alt="" /></div>
+      <div class="splash__pz splash__letra" style="inset:45.06% 11.18% -0.09% 75.64%;animation-delay:1.385s"><img src="/a/splash/v7.svg" alt="" /></div>
+      <div class="splash__pz splash__letra" style="inset:43.52% 0 1.45% 89.34%;animation-delay:1.406s"><img src="/a/splash/v8.svg" alt="" /></div>
+      <div class="splash__pz splash__letra" style="inset:45.16% 52.96% -0.19% 33.88%;animation-delay:1.425s"><img src="/a/splash/v9.svg" alt="" /></div>
+      <div class="splash__pz splash__letra" style="inset:28.94% 25.69% -0.08% 61.15%;animation-delay:1.443s"><img src="/a/splash/v10.svg" alt="" /></div>
+      <div class="splash__pz splash__letra" style="inset:44.96% 39.97% 1.1% 48.59%;animation-delay:1.464s"><img src="/a/splash/v11.svg" alt="" /></div>
+    </div>
+    <svg class="splash__trazo splash__trazo--azul" viewBox="0 0 167.52 170.955" fill="none" aria-hidden="true"><path pathLength="1" d="M166.52 169.945L81.71 13.405C72.75 -3.135 49.01 -3.135 40.05 13.405L1 85.475C47.65 85.475 85.47 123.305 85.47 169.955L164.09 169.945" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#094AFF"/></svg>
+    <svg class="splash__trazo splash__trazo--celeste" viewBox="0 0 86.48 86.48" fill="none" aria-hidden="true"><path pathLength="1" d="M85.48 1C38.83 1 1 38.82 1 85.48H39.71L84.1 3.54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#06C2FA"/></svg>
+  </div>
+</div>
 <div id="root"></div>
 </body>
 </html>

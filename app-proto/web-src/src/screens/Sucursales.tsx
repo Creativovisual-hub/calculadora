@@ -26,7 +26,25 @@ export function Sucursales({ nav }: { nav: Nav }) {
   const [q, setQ] = useState('');
   const [foco, setFoco] = useState(false);
   const [detalle, setDetalle] = useState<Suc | null>(null);
-  const [hojaAlta, setHojaAlta] = useState(false);
+  // Hoja inferior del mapa: baja (mapa completo) · media (por defecto) · alta. Se arrastra desde el asa.
+  const [nivel, setNivel] = useState<'baja' | 'media' | 'alta'>('media');
+  const [arrastre, setArrastre] = useState<number | null>(null);
+  const zona = useRef<HTMLDivElement>(null);
+  const ini = useRef<{ y: number; h: number } | null>(null);
+  const alturas = () => { const z = zona.current?.clientHeight ?? 700; return { baja: 150, media: Math.round(z * 0.46), alta: z - 72 }; };
+  const hojaAlta = nivel === 'alta';
+  const setHojaAlta = (v: boolean) => setNivel(v ? 'alta' : 'media');
+  const asa = {
+    onPointerDown: (e: React.PointerEvent) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); ini.current = { y: e.clientY, h: alturas()[nivel] }; },
+    onPointerMove: (e: React.PointerEvent) => { if (!ini.current) return; const a = alturas(); setArrastre(Math.min(a.alta, Math.max(110, ini.current.h - (e.clientY - ini.current.y)))); },
+    onPointerUp: (e: React.PointerEvent) => {
+      const s0 = ini.current; ini.current = null; if (!s0) return;
+      const a = alturas(); const h = arrastre ?? s0.h; setArrastre(null);
+      if (Math.abs(e.clientY - s0.y) < 6) { setNivel(nivel === 'media' ? 'baja' : nivel === 'baja' ? 'media' : 'media'); return; }
+      const cerca = (Object.keys(a) as ('baja' | 'media' | 'alta')[]).reduce((m, k) => (Math.abs(a[k] - h) < Math.abs(a[m] - h) ? k : m), 'media' as 'baja' | 'media' | 'alta');
+      setNivel(cerca);
+    },
+  };
   const [centrar, setCentrar] = useState(0);
 
   useEffect(() => {
@@ -54,7 +72,7 @@ export function Sucursales({ nav }: { nav: Nav }) {
       </header>
 
       {fase === 'cargando' ? <Esqueleto /> : (
-        <div className="suc__zona">
+        <div className="suc__zona" ref={zona}>
           {mostrarMapa && (
             <div className={'suc__mapa' + (fase === 'sinPermiso' ? ' is-ancho' : '')}>
               <img src={`${S}${fase === 'sinPermiso' ? 'mapa-ancho.jpg' : 'mapa.jpg'}`} alt="" />
@@ -89,8 +107,9 @@ export function Sucursales({ nav }: { nav: Nav }) {
               <button className="btn-texto" onClick={() => { setVista('lista'); setFase('listo'); }}>Continuar sin ubicación</button>
             </div>
           ) : (
-            <div className={'hoja-suc' + (vista === 'lista' && fase === 'listo' ? ' is-lista' : hojaAlta ? ' is-alta' : '') + (fase === 'permiso' ? ' is-baja' : '')}>
-              {vista === 'mapa' && <button className="hoja-suc__asa" aria-label={hojaAlta ? 'Bajar listado' : 'Subir listado'} onClick={() => setHojaAlta(!hojaAlta)}><i /></button>}
+            <div className={'hoja-suc' + (vista === 'lista' && fase === 'listo' ? ' is-lista' : ` is-${nivel}`) + (fase === 'permiso' ? ' is-permiso' : '') + (arrastre !== null ? ' is-arrastre' : '')}
+              style={vista === 'mapa' && fase !== 'permiso' ? { height: arrastre ?? alturas()[nivel] } : undefined}>
+              {vista === 'mapa' && <button className="hoja-suc__asa" aria-label={nivel === 'baja' ? 'Subir listado' : 'Bajar listado para ver el mapa'} {...asa}><i /></button>}
               <div className="hoja-suc__cab">
                 <p className="hoja-suc__t">{ubic && vista === 'mapa' ? 'Sucursales cerca de ti' : 'Sucursales'}</p>
                 <div className="buscar">

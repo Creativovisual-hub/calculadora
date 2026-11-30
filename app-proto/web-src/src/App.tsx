@@ -6,7 +6,6 @@ import { Biometria } from './screens/Biometria';
 import { IdentidadOk, CrearClave } from './screens/CrearClave';
 import { Bienvenida } from './screens/Bienvenida';
 import { HomePrivado } from './screens/HomePrivado';
-import { Splash } from './screens/Splash';
 import { Sucursales } from './screens/Sucursales';
 import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios';
 import { LoginRapido } from './screens/Login';
@@ -18,7 +17,6 @@ export default function App() {
   const [stack, setStack] = useState<Route[]>(['home']);
   const [dir, setDir] = useState<1 | -1>(1);
   const [rut, setRut] = useState('');
-  const [splash, setSplash] = useState(true);
   const [benId, setBenId] = useState('salcobrand');
   const [sesion, setSesion] = useState(false);
   const [historial, setHistorial] = useState<string[]>([]);
@@ -31,6 +29,22 @@ export default function App() {
     home: () => { setDir(-1); setStack(['home']); },
     reset: (r) => { setDir(1); setStack([r]); },
   }), [back]);
+  // Splash (está en index.html para verse antes de que cargue la app): sale cuando termina su animación
+  useEffect(() => {
+    const el = document.getElementById('splash');
+    if (!el) return;
+    let hecho = false;
+    const salir = () => {
+      if (hecho) return; hecho = true;
+      setTimeout(() => { el.classList.add('is-fuera'); dispatchEvent(new Event('splashfin')); }, 800);
+      setTimeout(() => el.remove(), 1200);
+    };
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ultima = el.querySelector('.splash__letra:last-child');
+    ultima?.addEventListener('animationend', salir);
+    const resguardo = setTimeout(salir, reducido ? 300 : 6000);
+    return () => { ultima?.removeEventListener('animationend', salir); clearTimeout(resguardo); };
+  }, []);
   // Botón/gesto "atrás" del teléfono
   useEffect(() => { const f = () => back(); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [back]);
 
@@ -40,7 +54,6 @@ export default function App() {
   const alBeneficio = () => { setSesion(true); setVolverBen(false); setDir(-1); setStack((s) => s.slice(0, s.lastIndexOf('beneficio') + 1)); };
   return (
     <div className="app">
-      {splash && <Splash onFin={() => setSplash(false)} />}
       <div key={stack.length + r} className={'page ' + (dir === 1 ? 'in-r' : 'in-l')}>
         {r === 'home' && <Home nav={nav} />}
         {r === 'rut' && <LoginRut nav={nav} setRut={setRut} />}
