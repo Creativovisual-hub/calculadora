@@ -233,3 +233,22 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 - **Borrar todo (X):** el componente Campo (`497:10193`) tiene la propiedad booleana «Mostrar borrar», que muestra un `circle-xmark` gris de 24 px. Está activa en los campos con texto en los estados Default, Foco y Error, y apagada en los vacíos (placeholder). En el estado Verificado no aparece: el campo está en reposo y el sello «Verificado» ocupa ese lugar.
 - **Dirección en texto libre:** es un campo de texto normal (Campo), sin buscador ni sugerencias, porque es un dato secundario. Ejemplo de placeholder: «Ej.: Av. Los Andes 1234, Providencia». Ya no existe el error «Elige tu dirección de la lista de sugerencias».
 - **«Editar datos» abajo:** en la tarjeta de Mi Perfil, «Editar datos» es un botón píldora secundario de ancho completo y 48 px de alto, ubicado bajo los 3 datos de contacto. Así queda en la zona del pulgar y con un área táctil amplia. Se quitó el enlace del encabezado. Aplica a V2-01, V2-06 y V2-09.
+
+### Medios de pago v2 · tarjeta, selección y eliminar
+- **Tarjeta de cuenta (`584:11531`):**
+  - El ícono es `credit-card` (antes era `building`).
+  - El chip «Seleccionada» es compacto y va en la misma línea del banco, sin ícono, para que todas las tarjetas tengan la misma altura (84/82 px).
+  - Tiene un botón «Más opciones» ⋮ (24 × 44 px).
+- **Cambiar la cuenta seleccionada (solo con el radio):**
+  - V2-11 y V2-12: «Guardar» deshabilitado.
+  - V2-13: eliges otra cuenta y «Guardar» se habilita.
+  - V2-13b: hoja de contexto «¿Cambiar tu cuenta de pago?», que muestra la cuenta de hoy y la del próximo pago, y explica:
+    - aplica desde el próximo pago;
+    - un pago en curso llega a la cuenta actual;
+    - llega un correo de confirmación;
+    - se puede volver a cambiar.
+  - V2-14: biometría.
+  - V2-15: éxito.
+- **⋮ solo para eliminar.** La selección se hace con el radio, así que el menú no la repite.
+  - V2-16 Opciones → V2-17 «¿Eliminar esta cuenta?» (botón rojo «Sí, eliminar» + «Cancelar») → V2-18 Biometría → V2-19 Éxito «Listo, eliminamos la cuenta».
+  - Casos que bloquean: V2-19b es tu cuenta seleccionada («Elegir otra cuenta») y V2-19c es tu única cuenta («Agregar otra cuenta»).
