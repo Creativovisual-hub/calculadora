@@ -155,10 +155,17 @@ function resaltar(t: string, q: string) {
   if (!q || i < 0) return t;
   return <>{t.slice(0, i)}<b>{t.slice(i, i + q.length)}</b>{t.slice(i + q.length)}</>;
 }
+/* Resultados (Enter / Ver todos): busca en todo el beneficio */
 function buscar(q: string) {
   const n = norm(q);
   if (!n) return [];
   return BENEFICIOS.filter((b) => [b.nombre, b.marca, b.titulo, b.desc, b.sub ?? '', catDe(b.cat).t].some((x) => norm(x).includes(n)));
+}
+/* Sugerencias del desplegable: solo por nombre del comercio */
+function sugerir(q: string) {
+  const n = norm(q);
+  if (!n) return [];
+  return BENEFICIOS.filter((b) => [b.nombre, b.marca].some((x) => norm(x).includes(n)));
 }
 
 /* ---------- Pantalla Beneficios (vitrina pública) ---------- */
@@ -177,14 +184,14 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
   const base = resultado ? buscar(resultado) : BENEFICIOS.filter((b) => b.cat === cat);
   const lista = aplicar(base, filtro);
   const nFiltros = (filtro.region ? 1 : 0) + filtro.subs.length;
-  const sug = useMemo(() => buscar(q), [q]);
+  const sug = useMemo(() => sugerir(q), [q]);
   const catsSug = useMemo(() => {
     const n = norm(q);
-    if (!n) return [] as { t: string; d: string; c: Cat; sub?: string }[];
-    const r: { t: string; d: string; c: Cat; sub?: string }[] = [];
-    CATS.filter((c) => c.k !== 'destacados' && norm(c.t).includes(n)).forEach((c) => r.push({ t: c.t, d: `Ver todos los beneficios de ${c.t.toLowerCase()}`, c: c.k }));
+    if (!n) return [] as { t: string; d: string; n: string; c: Cat; sub?: string }[];
+    const r: { t: string; d: string; n: string; c: Cat; sub?: string }[] = [];
+    CATS.filter((c) => c.k !== 'destacados' && norm(c.t).includes(n)).forEach((c) => r.push({ t: c.t, d: `Ver todos los beneficios de ${c.t.toLowerCase()}`, n: `${BENEFICIOS.filter((x) => x.cat === c.k).length} beneficios`, c: c.k }));
     Object.entries(SUBCATS).forEach(([c, subs]) => subs!.filter((s) => norm(s).includes(n)).forEach((s) =>
-      r.push({ t: s, d: `Categoría de ${catDe(c as Cat).t} · ${BENEFICIOS.filter((b) => b.sub === s).length} beneficios`, c: c as Cat, sub: s })));
+      r.push({ t: s, d: `Categoría de ${catDe(c as Cat).t} · ${BENEFICIOS.filter((b) => b.sub === s).length} beneficios`, n: `${catDe(c as Cat).t} · ${BENEFICIOS.filter((b) => b.sub === s).length} beneficios`, c: c as Cat, sub: s })));
     return r.slice(0, 2);
   }, [q]);
 
@@ -205,58 +212,97 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
         <div className={'bbus' + (foco ? ' is-foco' : '')}>
           <div className="bbus__caja">
             {foco || resultado
-              ? <button className="bbus__atras" aria-label="Cerrar búsqueda" onMouseDown={(e) => e.preventDefault()} onClick={() => { cerrarBusqueda(); if (!resultado) setQ(''); else { setResultado(''); setQ(''); } }}><i className="fa-solid fa-chevron-left" /></button>
+              ? <button className="bbus__atras" aria-label="Cerrar búsqueda" onMouseDown={(e) => e.preventDefault()} onClick={() => { cerrarBusqueda(); if (!resultado) setQ(''); else { setResultado(''); setQ(''); } }}><img src={`${A}bus-volver.svg`} alt="" /></button>
               : <img src={`${A}buscar.svg`} alt="" />}
             <input ref={input} value={q} placeholder="Buscar beneficio o categoría" aria-label="Buscar beneficio o categoría" enterKeyHint="search"
               onFocus={() => setFoco(true)} onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') verResultados(q); if (e.key === 'Escape') cerrarBusqueda(); }} />
-            {q && <button className="bbus__x" aria-label="Borrar búsqueda" onMouseDown={(e) => e.preventDefault()} onClick={() => { setQ(''); input.current?.focus(); }}><i className="fa-solid fa-circle-xmark" /></button>}
+            {q && <button className="bbus__x" aria-label="Limpiar búsqueda" onMouseDown={(e) => e.preventDefault()} onClick={() => { setQ(''); input.current?.focus(); }}><img src={`${A}bus-limpiar.svg`} alt="" /></button>}
           </div>
           {foco && (
             <div className="bbus__drop" onMouseDown={(e) => e.preventDefault()}>
               {!q.trim() ? (ctx.historial.length ? (
-                <div className="bdrop__sec">
+                <>
                   <div className="bdrop__fila"><p className="bdrop__h">Tus últimas búsquedas</p><button className="bdrop__link" onClick={() => ctx.setHistorial([])}>Borrar</button></div>
-                  <div className="bdrop__hist">{ctx.historial.map((h) => <button key={h} className="hchip" onClick={() => verResultados(h)}><i className="fa-regular fa-clock" />{h}</button>)}</div>
-                </div>
+                  <div className="bdrop__hist">{ctx.historial.map((h) => <button key={h} className="hchip" onClick={() => { setQ(h); input.current?.focus(); }}><i className="fa-regular fa-clock" />{h}</button>)}</div>
+                </>
               ) : (
-                <div className="bdrop__sec">
+                <>
                   <p className="bdrop__h">¿Qué quieres buscar?</p>
-                  <button className="bdrop__ayuda" onClick={() => input.current?.focus()}><b>Beneficios</b><span>Por comercio, ej: Salcobrand o Cinemark</span></button>
-                  <button className="bdrop__ayuda" onClick={() => irCat('salud')}><b>Categorías</b><span>Ej: Salud, Viajes o Educación</span></button>
-                </div>
-              )) : sug.length || catsSug.length ? (<>
-                {sug.length > 0 && (
-                  <div className="bdrop__sec">
+                  <div className="bdrop__tipos">
+                    <button className="bdrop__tipo" onClick={() => input.current?.focus()}><b>Beneficios</b><span>Por comercio, ej: Salcobrand o Cinemark</span></button>
+                    <button className="bdrop__tipo" onClick={() => input.current?.focus()}><b>Categorías</b><span>Ej: Salud, Viajes o Educación</span></button>
+                  </div>
+                </>
+              )) : sug.length || catsSug.length ? (sug.length > 3 ? (
+                /* Muchos resultados · Con títulos */
+                <>
+                  <p className="bdrop__h">Beneficios ({sug.length})</p>
+                  <div className="bdrop__lista">
+                    {sug.map((b) => (
+                      <button key={b.id} className="bfila" onClick={() => abrir(b)}>
+                        <Logo b={b} cls="bfila__logo" />
+                        <span className="bfila__txt">
+                          <span className="bfila__fila"><span className="bfila__n">{resaltar(b.nombre.replace(' · Tecnología', ''), q.trim())}</span><span className="bfila__det">{b.titulo}</span></span>
+                          <span className="bfila__sub">{catDe(b.cat).t}{b.sub ? ` · ${b.sub}` : ''}</span>
+                        </span>
+                        <img className="bfila__chev" src={`${A}bus-chevron.svg`} alt="" />
+                      </button>
+                    ))}
+                  </div>
+                  {catsSug.length > 0 && <>
+                    <span className="bdrop__div" />
+                    <p className="bdrop__h">Categorías ({catsSug.length})</p>
+                    <div className="bdrop__lista">
+                      {catsSug.map((c) => (
+                        <button key={c.t} className="bfila" onClick={() => irCat(c.c, c.sub)}>
+                          <span className="bfila__cat"><img src={`${A}bus-cat.svg`} alt="" /></span>
+                          <span className="bfila__txt"><span className="bfila__n">{resaltar(c.t, q.trim())}</span><span className="bfila__sub">{c.n}</span></span>
+                          <img className="bfila__chev" src={`${A}bus-chevron.svg`} alt="" />
+                        </button>
+                      ))}
+                    </div>
+                  </>}
+                </>
+              ) : (
+                /* Escribiendo */
+                <>
+                  {sug.length > 0 && <>
                     <p className="bdrop__h">Beneficios</p>
-                    {sug.slice(0, 4).map((b) => (
-                      <button key={b.id} className="bdrop__ben" onClick={() => abrir(b)}><Logo b={b} cls="bdrop__logo" /><span>{resaltar(b.nombre.replace(' · Tecnología', ''), q.trim())}</span></button>
-                    ))}
-                    {sug.length > 1 && <button className="bdrop__todos" onClick={() => verResultados(q)}>Ver todos los beneficios <i className="fa-solid fa-chevron-right" /></button>}
-                  </div>
-                )}
-                {catsSug.length > 0 && (
-                  <div className="bdrop__sec">
+                    <div className="bdrop__lista">
+                      {sug.map((b) => (
+                        <button key={b.id} className="bfila bfila--simple" onClick={() => abrir(b)}><Logo b={b} cls="bfila__logo" /><span className="bfila__n">{resaltar(b.nombre.replace(' · Tecnología', ''), q.trim())}</span></button>
+                      ))}
+                    </div>
+                  </>}
+                  {sug.length > 0 && catsSug.length > 0 && <span className="bdrop__div" />}
+                  {catsSug.length > 0 && <>
                     <p className="bdrop__h">Categorías</p>
-                    {catsSug.map((c) => (
-                      <button key={c.t} className="bdrop__cat" onClick={() => irCat(c.c, c.sub)}><img src={`${A}cat-${c.c}.svg`} alt="" /><span><b>{resaltar(c.t, q.trim())}</b><small>{c.d}</small></span></button>
-                    ))}
-                  </div>
-                )}
-              </>) : (
-                <div className="bdrop__sec">
+                    <div className="bdrop__lista">
+                      {catsSug.map((c) => (
+                        <button key={c.t} className="bfila bfila--simple" onClick={() => irCat(c.c, c.sub)}>
+                          <img className="bfila__icat" src={`${A}cat-${c.c}.svg`} alt="" />
+                          <span className="bfila__txt"><span className="bfila__n">{resaltar(c.t, q.trim())}</span><span className="bfila__sub">{c.d}</span></span>
+                        </button>
+                      ))}
+                    </div>
+                  </>}
+                </>
+              )) : (
+                /* Sin resultados */
+                <>
                   <div className="bdrop__vacio">
                     <span className="bdrop__lupa"><i className="fa-solid fa-magnifying-glass" /></span>
                     <div><b>No encontramos beneficios para “{q.trim()}”</b><span>Revisa cómo lo escribiste o prueba con el nombre de una tienda o categoría.</span></div>
                   </div>
-                  <p className="bdrop__h bdrop__h--sep">Busca por categoría</p>
+                  <p className="bdrop__h">Busca por categoría</p>
                   <div className="bdrop__hist">
                     {(['salud', 'viaje', 'panoramas', 'crecer', 'gastos'] as Cat[]).map((c) => (
                       <button key={c} className="hchip hchip--cat" onClick={() => irCat(c)}><img src={`${A}cat-${c}.svg`} alt="" />{catDe(c).t}</button>
                     ))}
                   </div>
-                  <button className="bdrop__todos bdrop__todos--izq" onClick={() => irCat('destacados')}>Ver todos los beneficios <i className="fa-solid fa-chevron-right" /></button>
-                </div>
+                  <button className="bdrop__todos" onClick={() => irCat('destacados')}>Ver todos los beneficios <i className="fa-solid fa-chevron-right" /></button>
+                </>
               )}
             </div>
           )}
