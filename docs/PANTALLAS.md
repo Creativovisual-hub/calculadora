@@ -191,3 +191,10 @@ Sección `404:7795` · 14 pantallas P-01 a P-14 + tablero de handoff. Detalle en
 - **Splash · E · trazo y relleno (degradado)** `670:12067`: animación de D sobre el degradado del Splash original (azul oscuro arriba → azul `#094AFF` abajo), logo, isotipo y trazo todo en blanco.
 - **Splash · F · trazo, relleno y switch glass (degradado)** `672:12067`: como E (todo blanco, degradado), el contorno del isotipo se dibuja, aparece el switch glass abajo y **al encenderse rellena el isotipo**; el switch se retira y se arma el logo (4,1 s).
 - Splash anterior (azul, «Cargando…»): `621:14477`.
+
+## Prototipo app real (Expo) · `app-proto/`
+- Es una app React Native, no un prototipo de Figma. Replica tal cual las pantallas de la página **proto** (`788:14169`): Home público, Login con RUT y clave, «Olvidé mi clave», biometría (liveness, cédula, NFC), crear clave, bienvenida, walking tour y Sucursales.
+- Cada pantalla es la exportación 2x del frame original (`download_assets`), con zonas táctiles, campos reales y temporizadores encima.
+- **Biometría:** avanza sola. **Claves y RUT:** se escriben de verdad. El RUT valida el dígito verificador.
+- **Ojo:** al escalar frames con Averta dentro del plugin (`rescale`), los textos se rompen. Hay que exportar el frame original con `download_assets` y `defaultScale: 2`.
+- Instrucciones para abrirla en el celular con Expo Go: `app-proto/README.md`.
