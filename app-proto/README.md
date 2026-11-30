@@ -43,3 +43,16 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
 ## Actualizar pantallas
 
 Las imágenes están en `assets/s/` (2x, 750 px de ancho). Si cambia una pantalla en Figma, hay que volver a exportarla con el mismo nombre. La lista de pantallas y nodos está en `src/kit.tsx` y en `docs/PANTALLAS.md`.
+
+## Instalarla como app desde la pantalla de inicio (Vercel)
+
+1. En vercel.com elige **Add New → Project** e importa el repo `calculadora`.
+2. Configura el proyecto:
+   - **Branch:** `claude/modest-hypatia-eeo6c2`. Si Vercel no te deja elegirla al importar, cámbiala después en Settings → Git → Production Branch.
+   - **Root Directory:** `app-proto`.
+3. Toca **Deploy**. `vercel.json` ya trae el comando de build y la carpeta de salida.
+4. Abre el link en el celular y agrégala a la pantalla de inicio:
+   - **iPhone (Safari):** Compartir → «Agregar a pantalla de inicio».
+   - **Android (Chrome):** menú ⋮ → «Instalar app».
+
+Queda con ícono propio y a pantalla completa. Para probarla localmente: `npm run build:web` genera `dist/`.
