@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, BackHandler, Easing, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useFonts, Figtree_500Medium } from '@expo-google-fonts/figtree';
+import { useFonts } from 'expo-font';
 import { A31, Bienvenida, Bio, Busqueda, Clave, Crear, Home, ID33, Lista, Mapa, Modal, NoAfiliado, Perm, Rut, SinPermiso, Skel, WT1, WT2 } from './src/flujos';
 
 export type RouteName =
@@ -31,7 +31,7 @@ function Slide({ dir, children }: { dir: 1 | -1 | 0; children: React.ReactNode }
 
 let seq = 1;
 export default function App() {
-  const [fonts] = useFonts({ Figtree_500Medium });
+  const [fonts, fontError] = useFonts({ Figtree_500Medium: require('./assets/fonts/Figtree-Medium.ttf') });
   const [stack, setStack] = useState<Route[]>([{ name: 'home', key: 0, dir: 0 }]);
   const popFn = (s: Route[]) => (s.length > 1 ? [...s.slice(0, -2), { ...s[s.length - 2], key: seq++, dir: -1 as const }] : s);
   const nav = useMemo<Nav>(() => ({
@@ -44,7 +44,7 @@ export default function App() {
   const back = useCallback(() => { let h = false; setStack((s) => { if (s.length > 1) { h = true; return popFn(s); } return s; }); return h; }, []);
   useEffect(() => { const sub = BackHandler.addEventListener('hardwareBackPress', back); return () => sub.remove(); }, [back]);
 
-  if (!fonts) return <View style={{ flex: 1, backgroundColor: '#FFFFFF' }} />;
+  if (!fonts && !fontError) return <View style={{ flex: 1, backgroundColor: '#FFFFFF' }} />;
   const r = stack[stack.length - 1];
   const view: Record<RouteName, React.ReactNode> = {
     home: <Home nav={nav} />,
