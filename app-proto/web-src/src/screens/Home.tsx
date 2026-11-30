@@ -71,7 +71,7 @@ export function Home({ nav }: { nav: Nav }) {
           </div>
           <div className="carrusel" ref={car}>
             {ACCESOS.map((a) => (
-              <button key={a.t} className="acceso" onClick={() => nav.push('rut')}>
+              <button key={a.t} className="acceso" onClick={() => nav.push(a.t === 'Beneficios' ? 'beneficios' : 'rut')}>
                 <span className="acceso__ico"><i className={a.ico} /></span>
                 <span className="acceso__t">{a.t}</span>
                 <span className="acceso__d">{a.d}</span>

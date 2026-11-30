@@ -4,7 +4,7 @@ import { formatRut, rutValido, rutCompleto } from '../lib/rut';
 
 const A = '/a/login/';
 
-function Atajos({ nav }: { nav: Nav }) {
+export function Atajos({ nav }: { nav: Nav }) {
   return (
     <div className="atajos">
       <button className="atajo" onClick={() => nav.push('sucursales')}>
@@ -17,7 +17,7 @@ function Atajos({ nav }: { nav: Nav }) {
   );
 }
 
-function Foto({ onBack }: { onBack?: () => void }) {
+export function Foto({ onBack }: { onBack?: () => void }) {
   return (
     <>
       <div className="login__foto"><img src={`${A}foto.jpg`} alt="" /></div>
@@ -135,6 +135,46 @@ export function LoginClave({ nav, rut, onIngresar }: { nav: Nav; rut: string; on
         </form>
         <Atajos nav={nav} />
       </section>
+    </div>
+  );
+}
+
+/* ---------- Login 4 · Ingreso rápido con foto (Face ID) ---------- */
+export function LoginRapido({ nav, onOk }: { nav: Nav; onOk: () => void }) {
+  const [fase, setFase] = useState<'' | 'scan' | 'ok'>('');
+  const ingresar = () => {
+    setFase('scan');
+    setTimeout(() => setFase('ok'), 1500);
+    setTimeout(onOk, 2300);
+  };
+  return (
+    <div className="screen login">
+      <Foto onBack={fase ? undefined : nav.back} />
+      <div className="login__spacer login__spacer--rapido" />
+      <section className="hoja hoja--rapido">
+        <h1 className="hoja__h1 rap__h1">Hola, María</h1>
+        <p className="hoja__sub">Ingresa de forma rápida y segura</p>
+        <BotonPrimario label="Ingresar" onClick={ingresar} />
+        <p className="rap__otra">¿No eres María? <button onClick={() => nav.push('rut')}>Cambiar cuenta</button></p>
+        <Atajos nav={nav} />
+      </section>
+      {fase && (
+        <div className={'faceid' + (fase === 'ok' ? ' is-ok' : '')} role="status" aria-live="polite">
+          <div className="faceid__caja">
+            {fase === 'scan' ? (
+              <svg className="faceid__ico" viewBox="0 0 64 64" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M4 18V10a6 6 0 0 1 6-6h8M46 4h8a6 6 0 0 1 6 6v8M60 46v8a6 6 0 0 1-6 6h-8M18 60h-8a6 6 0 0 1-6-6v-8" />
+                <path d="M22 24v5M42 24v5M32 25v11h-3M23 44c5 4 13 4 18 0" />
+              </svg>
+            ) : (
+              <svg className="faceid__ico faceid__check" viewBox="0 0 64 64" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 34l12 14L54 10" />
+              </svg>
+            )}
+            <span>Face ID</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

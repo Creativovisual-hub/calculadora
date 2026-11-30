@@ -20,6 +20,7 @@ export function NavBar({ active, nav }: { active: string; nav: Nav }) {
               if (it.k === active) return;
               if (it.k === 'inicio') nav.home();
               if (it.k === 'sucursales') nav.push('sucursales');
+              if (it.k === 'beneficios') nav.push('beneficios');
             }}
           >
             <i className={it.i} />
