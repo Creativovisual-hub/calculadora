@@ -289,3 +289,12 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 - **Sin sello «Verificado»:** se quitó el sello de los campos. Los 12 campos que lo usaban pasaron a Default con la X para borrar, y la variante Verificado del componente Campo (`497:10193`) quedó sin el sello.
 - **Sin aviso resumen de errores:** se quitó «Revisa los 2 datos marcados en rojo.» de V2-04 y de MP-27k D. Cada campo ya muestra su propio error.
 - **Sin alias ni aviso de seguridad en Mi Perfil v2:** se quitó el chip «Te saludamos como María» de las 10 pantallas v2 en que aparecía. También se quitó el aviso «Por tu seguridad, si cambias tu correo o celular te pediremos tu huella o rostro.» de V2-01, V2-06 y V2-09. El flujo anterior («Flujo · Mi Perfil (desde drawer)») todavía tiene el alias.
+
+### Navegación y fondo según «Mi perfil-navegacion» (`788:14107`)
+- El componente `v2/Encabezado` (`419:8407`, 87 copias en todos los flujos de Mi Perfil) quedó como la referencia:
+  - barra de estado con 9:41 (Figtree Bold 14) e íconos de señal, wifi y batería;
+  - flecha simple para volver, sin el círculo blanco con sombra;
+  - título en Figtree Bold 18, color `#131252`.
+- El área táctil de «Volver» sigue siendo de 44 px y conserva sus enlaces de prototipo.
+- Las 87 pantallas que usan ese encabezado tienen fondo sólido `#F4F4F8`.
+- Fuente: la referencia usa Averta PE y Rawson Pro, que no cargan en el plugin. El zip «averta-alt» trae Muli (Mulish), no Averta. Se mantiene Figtree.
