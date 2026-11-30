@@ -7,14 +7,20 @@ import { IdentidadOk, CrearClave } from './screens/CrearClave';
 import { Bienvenida } from './screens/Bienvenida';
 import { HomePrivado } from './screens/HomePrivado';
 import { Sucursales } from './screens/Sucursales';
+import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios';
+import { LoginRapido } from './screens/Login';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido';
 export type Nav = { push: (r: Route) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void };
 
 export default function App() {
   const [stack, setStack] = useState<Route[]>(['home']);
   const [dir, setDir] = useState<1 | -1>(1);
   const [rut, setRut] = useState('');
+  const [benId, setBenId] = useState('salcobrand');
+  const [sesion, setSesion] = useState(false);
+  const [historial, setHistorial] = useState<string[]>([]);
+  const [volverBen, setVolverBen] = useState(false);
   const back = useCallback(() => { setDir(-1); setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)); }, []);
   const nav = useMemo<Nav>(() => ({
     push: (r) => { setDir(1); setStack((s) => [...s, r]); history.pushState(null, ''); },
@@ -27,12 +33,15 @@ export default function App() {
   useEffect(() => { const f = () => back(); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [back]);
 
   const r = stack[stack.length - 1];
+  const ctx: BenCtx = { abrir: (id) => { setBenId(id); nav.push('beneficio'); }, historial, setHistorial };
+  // Tras ingresar desde un beneficio, vuelve al detalle con el beneficio desbloqueado
+  const alBeneficio = () => { setSesion(true); setVolverBen(false); setDir(-1); setStack((s) => s.slice(0, s.lastIndexOf('beneficio') + 1)); };
   return (
     <div className="app">
       <div key={stack.length + r} className={'page ' + (dir === 1 ? 'in-r' : 'in-l')}>
         {r === 'home' && <Home nav={nav} />}
         {r === 'rut' && <LoginRut nav={nav} setRut={setRut} />}
-        {r === 'clave' && <LoginClave nav={nav} rut={rut} onIngresar={() => nav.replace('bienvenida')} />}
+        {r === 'clave' && <LoginClave nav={nav} rut={rut} onIngresar={() => (volverBen ? alBeneficio() : nav.replace('bienvenida'))} />}
         {r === 'recuperar' && <Recuperar nav={nav} />}
         {r === 'noAfiliado' && <NoAfiliado nav={nav} rut={rut} />}
         {r === 'biometria' && <Biometria nav={nav} />}
@@ -41,7 +50,10 @@ export default function App() {
         {r === 'bienvenida' && <Bienvenida nav={nav} />}
         {r === 'privado' && <HomePrivado nav={nav} tourInicial />}
         {r === 'sucursales' && <Sucursales nav={nav} />}
-        {!['home', 'rut', 'clave', 'recuperar', 'noAfiliado', 'biometria', 'identidadOk', 'crearClave', 'bienvenida', 'privado', 'sucursales'].includes(r) && <Pendiente nombre={r} nav={nav} />}
+        {r === 'beneficios' && <Beneficios nav={nav} ctx={ctx} />}
+        {r === 'beneficio' && <DetalleBeneficio key={benId} nav={nav} id={benId} sesion={sesion} ctx={ctx} onObtener={() => { setVolverBen(true); nav.push('loginRapido'); }} />}
+        {r === 'loginRapido' && <LoginRapido nav={nav} onOk={alBeneficio} />}
+        {!['home', 'rut', 'clave', 'recuperar', 'noAfiliado', 'biometria', 'identidadOk', 'crearClave', 'bienvenida', 'privado', 'sucursales', 'beneficios', 'beneficio', 'loginRapido'].includes(r) && <Pendiente nombre={r} nav={nav} />}
       </div>
     </div>
   );
