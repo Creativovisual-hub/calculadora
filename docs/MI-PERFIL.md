@@ -269,8 +269,12 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
   - encabezado, leyenda y 5 reglas;
   - 4 carriles: datos de contacto, cambiar cuenta, agregar cuenta y eliminar cuenta;
   - una píldora de entrada en cada carril;
-  - sin rombos de decisión: los conectores salen directo con su etiqueta (p. ej. «Guardar · solo la dirección», «Si es la seleccionada»).
-- **Conectores reales:** son 27 copias del conector de FigJam que se pegó en el archivo (`775:13728`, ya eliminado). La API no permite crear conectores en archivos de diseño, pero sí copiar uno existente y anclarlo a frames. Están pegados a las pantallas, así que siguen a los nodos al moverlos.
+  - rombos de decisión en los 4 carriles, con el estilo de «Decisión · respuesta API» (`182:6915`): azul oscuro y texto blanco Figtree Bold 18.
+    - Datos: ¿Datos completos y válidos? → ¿Cambiaste correo o celular? → ¿Se guardó bien?
+    - Cambiar cuenta: ¿Cuántas cuentas tienes? (1 / 2 / 3) y ¿Biometría OK? (si no, vuelve sin cambios).
+    - Agregar: ¿Tienes menos de 3 cuentas? → ¿Datos válidos? → ¿Está a tu nombre? (antes de pedir biometría).
+    - Eliminar: ¿Qué cuenta quieres eliminar? (otra / la única / la seleccionada) y ¿Biometría OK?
+- **Conectores reales:** son 41 copias del conector de FigJam que se pegó en el archivo (`775:13728`, ya eliminado). La API no permite crear conectores en archivos de diseño, pero sí copiar uno existente y anclarlo a frames. Están pegados a las pantallas, así que siguen a los nodos al moverlos.
   - Azul: camino principal.
   - Rojo punteado: error o caso que bloquea.
   - Gris punteado: selectores.
