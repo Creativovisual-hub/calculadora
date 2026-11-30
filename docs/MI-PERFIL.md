@@ -263,3 +263,15 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 - **Pantallas:** son imágenes exportadas desde el archivo de diseño (sección `756:12316`). Si cambia el diseño, hay que volver a exportarlas.
 - **Notas de reglas:** arriba a la derecha (biometría, +56, hasta 3 cuentas, no eliminar la cuenta seleccionada ni la única).
 - **Ejemplo de cuentas:** TAPP es la cuenta seleccionada.
+
+### Flujo PO en el archivo de diseño (sección `756:12316`)
+- La sección se renombró a «Flujo PO · Mi Perfil v2 (editar todo junto)» y se reordenó como el tablero de FigJam:
+  - encabezado, leyenda y 5 reglas;
+  - 4 carriles: datos de contacto, cambiar cuenta, agregar cuenta y eliminar cuenta;
+  - una píldora de entrada en cada carril;
+  - rombos de decisión.
+- **Conectores reales:** son 29 copias del conector de FigJam que se pegó en el archivo (`775:13728`). La API no permite crear conectores en archivos de diseño, pero sí copiar uno existente y anclarlo a frames. Están pegados a las pantallas, así que siguen a los nodos al moverlos.
+  - Azul: camino principal.
+  - Rojo punteado: error o caso que bloquea.
+  - Gris punteado: selectores.
+- Para agregar más conectores: copiar uno de la sección y cambiar `connectorStart` / `connectorEnd`.
