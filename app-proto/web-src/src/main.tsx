@@ -5,6 +5,8 @@ import '@fontsource/figtree/600.css';
 import '@fontsource/figtree/700.css';
 import '@fontsource/figtree/800.css';
 import '@fontsource/plus-jakarta-sans/500.css';
+import '@fontsource/nunito/500.css';
+import '@fontsource/nunito/600.css';
 import '@fontsource/plus-jakarta-sans/800.css';
 import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
 import '@fortawesome/fontawesome-free/css/regular.min.css';
