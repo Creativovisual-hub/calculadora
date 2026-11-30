@@ -230,3 +230,5 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 - V2-22 con errores: «Elige el tipo de cuenta» / «Ingresa solo números, entre 8 y 12 dígitos».
 - V2-25 titular distinto: «Esta cuenta no está a tu nombre · Usa una cuenta con tu RUT 12.345.678-9.».
 - Selectores: V2-20a Elegir banco y V2-20b Tipo de cuenta.
+- **Borrar todo (X):** el componente Campo (`497:10193`) tiene la propiedad booleana «Mostrar borrar», que muestra un `circle-xmark` gris de 24 px. Está activa en los campos con texto en los estados Default, Foco y Error, y apagada en los vacíos (placeholder). En el estado Verificado no aparece: el campo está en reposo y el sello «Verificado» ocupa ese lugar.
+- **Dirección en texto libre:** es un campo de texto normal (Campo), sin buscador ni sugerencias, porque es un dato secundario. Ejemplo de placeholder: «Ej.: Av. Los Andes 1234, Providencia». Ya no existe el error «Elige tu dirección de la lista de sugerencias».
