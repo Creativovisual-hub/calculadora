@@ -55,7 +55,7 @@ p { margin: 0; }
 
 /* ---------- Home ---------- */
 .home { display: flex; flex-direction: column; align-items: center; gap: 24px; padding-bottom: calc(110px + var(--safe-bottom)); position: relative; }
-.home__montanas { position: absolute; left: -66px; top: calc(var(--safe-top) + 86px); width: 508px; height: 344px; pointer-events: none; }
+.home__montanas { animation: fadeIn .4s; position: absolute; left: -66px; top: calc(var(--safe-top) + 86px); width: 508px; height: 344px; pointer-events: none; }
 .home__montanas img { position: absolute; inset: 0 -1.84% -5.33% -1.97%; width: auto; height: auto; }
 
 .banner { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; z-index: 1; }
