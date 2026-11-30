@@ -214,6 +214,11 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 **1 · Datos de contacto**
 - V2-01 Mi Perfil → V2-02 Editar mis datos → V2-05 Biometría → V2-06 Éxito, que vuelve sola a V2-01.
 - Casos: V2-02b Primera vez (sin datos), V2-03 Falta un dato (CTA deshabilitado), V2-04 Con errores (mensajes de la industria) y V2-07 Error al guardar (aviso rojo; los cambios se conservan).
+- Siempre se editan todos los datos a la vez. Solo el correo y el celular piden biometría.
+- Si solo cambias la dirección, se guarda directo: V2-08 → V2-09 «¡Listo! Guardamos tu dirección».
+- La dirección es un solo campo con buscador. Se quitó «Depto, casa u oficina (opcional)».
+- El celular lleva el prefijo **+56 fijo** (no editable, con separador), así la persona escribe solo «9 1234 5678».
+- Ícono del celular: un teléfono de trazo regular dibujado en vector, porque la versión Free de FA6 no trae `mobile` en Regular. Reemplaza al ícono `message`.
 
 **2 · Medios de pago (hasta 3 cuentas)**
 - V2-10 1 cuenta, V2-11 2 cuentas, V2-12 3 cuentas (máximo).
