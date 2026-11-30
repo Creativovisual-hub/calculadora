@@ -288,3 +288,4 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 - En el flujo PO, la decisión ahora es «¿Algún dato mal escrito?». Si la respuesta es sí, lleva a V2-04; si es no, sigue a «¿Cambiaste correo o celular?».
 - **Sin sello «Verificado»:** se quitó el sello de los campos. Los 12 campos que lo usaban pasaron a Default con la X para borrar, y la variante Verificado del componente Campo (`497:10193`) quedó sin el sello.
 - **Sin aviso resumen de errores:** se quitó «Revisa los 2 datos marcados en rojo.» de V2-04 y de MP-27k D. Cada campo ya muestra su propio error.
+- **Sin alias ni aviso de seguridad en Mi Perfil v2:** se quitó el chip «Te saludamos como María» de las 10 pantallas v2 en que aparecía. También se quitó el aviso «Por tu seguridad, si cambias tu correo o celular te pediremos tu huella o rostro.» de V2-01, V2-06 y V2-09. El flujo anterior («Flujo · Mi Perfil (desde drawer)») todavía tiene el alias.
