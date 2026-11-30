@@ -20,7 +20,8 @@ import './styles.css';
 (function altoApp() {
   const instalada = matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
   const ajustar = () => {
-    const alto = instalada ? Math.max(innerHeight, matchMedia('(orientation: portrait)').matches ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width)) : innerHeight;
+    const fisico = matchMedia('(orientation: portrait)').matches ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
+    const alto = instalada ? Math.max(innerHeight, fisico) : innerHeight;
     document.documentElement.style.setProperty('--alto-app', `${alto}px`);
   };
   ajustar();
