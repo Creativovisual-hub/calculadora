@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Nav } from '../App';
+import { reproducir, SONIDO_BIENVENIDA } from '../ui/sonido';
 
 const A = '/a/bien/';
 
@@ -32,7 +33,7 @@ const LOGO: [string, string][] = [
 export function Bienvenida({ nav }: { nav: Nav }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    const a = setTimeout(() => setOn(true), 900);
+    const a = setTimeout(() => { setOn(true); void reproducir(SONIDO_BIENVENIDA); }, 900);
     const b = setTimeout(() => nav.reset('privado'), 3600);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, []);

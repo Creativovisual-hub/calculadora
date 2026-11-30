@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Nav } from '../App';
 import { formatRut, rutValido, rutCompleto } from '../lib/rut';
+import { desbloquearAudio, SONIDO_BIENVENIDA } from '../ui/sonido';
 
 const A = '/a/login/';
 
@@ -94,6 +95,7 @@ export function LoginClave({ nav, rut, onIngresar }: { nav: Nav; rut: string; on
   const ref = useRef<HTMLInputElement>(null);
   const ingresar = () => {
     if (!clave) return;
+    desbloquearAudio([SONIDO_BIENVENIDA]); // el sonido de la bienvenida necesita este toque en iOS
     setCargando(true); setError('');
     setTimeout(() => {
       setCargando(false);

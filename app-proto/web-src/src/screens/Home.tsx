@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import type { Nav } from '../App';
-import { NavBar } from '../ui/NavBar';
 import { Carrusel } from '../ui/Carrusel';
 import { useCargaTrasSplash, SkHome } from '../ui/Skeleton';
 
@@ -121,7 +120,6 @@ export function Home({ nav }: { nav: Nav }) {
         </section>
         </>}
       </div>
-      <NavBar active="inicio" nav={nav} />
     </div>
   );
 }

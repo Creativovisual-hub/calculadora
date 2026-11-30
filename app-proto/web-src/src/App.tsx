@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Home } from './screens/Home';
 import { LoginRut, LoginClave } from './screens/Login';
 import { Recuperar, NoAfiliado } from './screens/Recuperar';
@@ -9,26 +9,46 @@ import { HomePrivado } from './screens/HomePrivado';
 import { Sucursales } from './screens/Sucursales';
 import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios';
 import { LoginRapido } from './screens/Login';
+import { NavBar, type Tab } from './ui/NavBar';
 
 export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido';
-export type Nav = { push: (r: Route) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void };
+export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
+type Entrada = { id: number; r: Route; p?: string };
+type Anim = 'push' | 'pop' | 'fade' | 'none';
+let sec = 0;
+const nueva = (r: Route, p?: string): Entrada => ({ id: ++sec, r, p });
 
 export default function App() {
-  const [stack, setStack] = useState<Route[]>(['home']);
-  const [dir, setDir] = useState<1 | -1>(1);
+  // Pila de navegación: las pantallas anteriores quedan montadas (conservan su estado y scroll), como en una app nativa
+  const [stack, setStack] = useState<Entrada[]>(() => [nueva('home')]);
+  const [anim, setAnim] = useState<Anim>('none');
+  const [saliendo, setSaliendo] = useState<Entrada | null>(null);
   const [rut, setRut] = useState('');
-  const [benId, setBenId] = useState('salcobrand');
   const [sesion, setSesion] = useState(false);
   const [historial, setHistorial] = useState<string[]>([]);
   const [volverBen, setVolverBen] = useState(false);
-  const back = useCallback(() => { setDir(-1); setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)); }, []);
+  const [barra, setBarra] = useState(true);
+  const timer = useRef<number>(0);
+  const animar = useCallback((a: Anim) => {
+    setAnim(a); clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => { setAnim('none'); setSaliendo(null); }, 420);
+  }, []);
+  const back = useCallback(() => {
+    setStack((s) => {
+      if (s.length < 2) return s;
+      setSaliendo(s[s.length - 1]); animar('pop');
+      return s.slice(0, -1);
+    });
+  }, [animar]);
   const nav = useMemo<Nav>(() => ({
-    push: (r) => { setDir(1); setStack((s) => [...s, r]); history.pushState(null, ''); },
-    replace: (r) => { setDir(1); setStack((s) => [...s.slice(0, -1), r]); },
+    push: (r, p) => { setStack((s) => [...s, nueva(r, p)]); animar('push'); history.pushState(null, ''); },
+    replace: (r) => { setStack((s) => [...s.slice(0, -1), nueva(r)]); animar('fade'); },
     back,
-    home: () => { setDir(-1); setStack(['home']); },
-    reset: (r) => { setDir(1); setStack([r]); },
-  }), [back]);
+    home: () => { setStack([nueva('home')]); animar('fade'); },
+    reset: (r) => { setStack([nueva(r)]); animar('fade'); },
+    tab: (r) => { setStack([nueva(r)]); animar('fade'); },
+    barra: setBarra,
+  }), [back, animar]);
   // Splash (está en index.html para verse antes de que cargue la app): sale cuando termina su animación
   useEffect(() => {
     const el = document.getElementById('splash');
@@ -48,34 +68,61 @@ export default function App() {
   // Color de la zona de la hora según la pantalla: azul si su parte superior es azul, blanco si es blanca
   useEffect(() => {
     const azul: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido'];
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', azul.includes(stack[stack.length - 1]) ? '#191467' : '#ffffff');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', azul.includes(stack[stack.length - 1].r) ? '#191467' : '#ffffff');
   }, [stack]);
   // Botón/gesto "atrás" del teléfono
   useEffect(() => { const f = () => back(); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [back]);
 
-  const r = stack[stack.length - 1];
-  const ctx: BenCtx = { abrir: (id) => { setBenId(id); nav.push('beneficio'); }, historial, setHistorial };
+  const ctx: BenCtx = { abrir: (id) => nav.push('beneficio', id), historial, setHistorial };
   // Tras ingresar desde un beneficio, vuelve al detalle con el beneficio desbloqueado
-  const alBeneficio = () => { setSesion(true); setVolverBen(false); setDir(-1); setStack((s) => s.slice(0, s.lastIndexOf('beneficio') + 1)); };
+  const alBeneficio = () => {
+    setSesion(true); setVolverBen(false);
+    setStack((s) => { const i = s.map((x) => x.r).lastIndexOf('beneficio'); return i >= 0 ? s.slice(0, i + 1) : s; });
+    animar('pop');
+  };
+  const pantalla = (e: Entrada) => {
+    switch (e.r) {
+      case 'home': return <Home nav={nav} />;
+      case 'rut': return <LoginRut nav={nav} setRut={setRut} />;
+      case 'clave': return <LoginClave nav={nav} rut={rut} onIngresar={() => (volverBen ? alBeneficio() : nav.replace('bienvenida'))} />;
+      case 'recuperar': return <Recuperar nav={nav} />;
+      case 'noAfiliado': return <NoAfiliado nav={nav} rut={rut} />;
+      case 'biometria': return <Biometria nav={nav} />;
+      case 'identidadOk': return <IdentidadOk nav={nav} />;
+      case 'crearClave': return <CrearClave nav={nav} />;
+      case 'bienvenida': return <Bienvenida nav={nav} />;
+      case 'privado': return <HomePrivado nav={nav} tourInicial />;
+      case 'sucursales': return <Sucursales nav={nav} />;
+      case 'beneficios': return <Beneficios nav={nav} ctx={ctx} />;
+      case 'beneficio': return <DetalleBeneficio nav={nav} id={e.p ?? 'salcobrand'} sesion={sesion} ctx={ctx} onObtener={() => { setVolverBen(true); nav.push('loginRapido'); }} />;
+      case 'loginRapido': return <LoginRapido nav={nav} onOk={alBeneficio} />;
+      default: return <Pendiente nombre={e.r} nav={nav} />;
+    }
+  };
+  const n = stack.length;
+  const clase = (i: number) => {
+    if (i === n - 1) return anim === 'push' ? 'pg pg--entra' : anim === 'pop' ? 'pg pg--vuelve' : anim === 'fade' ? 'pg pg--fade' : 'pg';
+    if (i === n - 2 && anim === 'push') return 'pg pg--atras';
+    return 'pg pg--oculta';
+  };
+  // Barra inferior global: pestaña según la pantalla de arriba
+  const top = stack[n - 1].r;
+  const TAB: Partial<Record<Route, Tab>> = { home: 'inicio', privado: 'inicio', beneficios: 'beneficios', beneficio: 'beneficios', sucursales: 'sucursales' };
+  const tabActiva = TAB[top];
+  const enPrivado = stack[0].r === 'privado';
+  const irTab = (t: Tab) => {
+    if (t === tabActiva && n === 1) return;
+    if (t === 'inicio') nav.tab(enPrivado ? 'privado' : 'home');
+    if (t === 'beneficios') nav.tab('beneficios');
+    if (t === 'sucursales') nav.tab('sucursales');
+  };
   return (
     <div className="app">
-      <div key={stack.length + r} className={'page ' + (dir === 1 ? 'in-r' : 'in-l')}>
-        {r === 'home' && <Home nav={nav} />}
-        {r === 'rut' && <LoginRut nav={nav} setRut={setRut} />}
-        {r === 'clave' && <LoginClave nav={nav} rut={rut} onIngresar={() => (volverBen ? alBeneficio() : nav.replace('bienvenida'))} />}
-        {r === 'recuperar' && <Recuperar nav={nav} />}
-        {r === 'noAfiliado' && <NoAfiliado nav={nav} rut={rut} />}
-        {r === 'biometria' && <Biometria nav={nav} />}
-        {r === 'identidadOk' && <IdentidadOk nav={nav} />}
-        {r === 'crearClave' && <CrearClave nav={nav} />}
-        {r === 'bienvenida' && <Bienvenida nav={nav} />}
-        {r === 'privado' && <HomePrivado nav={nav} tourInicial />}
-        {r === 'sucursales' && <Sucursales nav={nav} />}
-        {r === 'beneficios' && <Beneficios nav={nav} ctx={ctx} />}
-        {r === 'beneficio' && <DetalleBeneficio key={benId} nav={nav} id={benId} sesion={sesion} ctx={ctx} onObtener={() => { setVolverBen(true); nav.push('loginRapido'); }} />}
-        {r === 'loginRapido' && <LoginRapido nav={nav} onOk={alBeneficio} />}
-        {!['home', 'rut', 'clave', 'recuperar', 'noAfiliado', 'biometria', 'identidadOk', 'crearClave', 'bienvenida', 'privado', 'sucursales', 'beneficios', 'beneficio', 'loginRapido'].includes(r) && <Pendiente nombre={r} nav={nav} />}
-      </div>
+      {stack.map((e, i) => (
+        <div key={e.id} className={clase(i)} aria-hidden={i !== n - 1}>{pantalla(e)}</div>
+      ))}
+      {saliendo && anim === 'pop' && <div key={saliendo.id} className="pg pg--sale" aria-hidden>{pantalla(saliendo)}</div>}
+      <NavBar active={tabActiva ?? 'inicio'} visible={!!tabActiva && barra} onTab={irTab} />
     </div>
   );
 }

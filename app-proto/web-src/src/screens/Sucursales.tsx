@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Nav } from '../App';
-import { NavBar } from '../ui/NavBar';
 
 const S = '/a/suc/';
 
@@ -47,6 +46,7 @@ export function Sucursales({ nav }: { nav: Nav }) {
   };
   const [centrar, setCentrar] = useState(0);
 
+  useEffect(() => { nav.barra(fase !== 'sinPermiso'); return () => nav.barra(true); }, [fase]);
   useEffect(() => {
     if (fase !== 'cargando') return;
     const t = setTimeout(() => setFase('listo'), 1400);
@@ -149,7 +149,6 @@ export function Sucursales({ nav }: { nav: Nav }) {
         </div>
       )}
 
-      {fase !== 'sinPermiso' && <NavBar active="sucursales" nav={nav} />}
 
       {fase === 'permiso' && <PermisoSistema onPermitir={permitir} onNegar={() => setFase('sinPermiso')} />}
       {detalle && <Detalle s={detalle} onCerrar={() => setDetalle(null)} />}
