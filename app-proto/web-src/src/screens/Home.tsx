@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import type { Nav } from '../App';
 import { NavBar } from '../ui/NavBar';
-import { useCarrusel } from '../ui/useCarrusel';
+import { Carrusel } from '../ui/Carrusel';
 
 const A = '/a/home/';
 
@@ -41,8 +41,6 @@ function Dots({ n, on }: { n: number; on: number }) {
 
 export function Home({ nav }: { nav: Nav }) {
   const car = useRef<HTMLDivElement>(null);
-  // Banners: avanzan solos cada 5 s
-  const { i: slide, props: pista } = useCarrusel(SLIDES.length, 353);
   return (
     <div className="screen">
       <div className="home">
@@ -50,9 +48,9 @@ export function Home({ nav }: { nav: Nav }) {
         <HeaderPublico nav={nav} />
 
         <div className="banner">
-          <div className="banner__pista" {...pista}>
-            {SLIDES.map((b, i) => (
-              <button key={b.h1} className="campana" aria-label={`${b.h1.replace('\n', ' ')}: ${b.p}`} aria-hidden={i !== slide} tabIndex={i === slide ? 0 : -1}
+          <Carrusel ancho={341} gap={12}>
+            {SLIDES.map((b) => (
+              <button key={b.h1} className="campana" aria-label={`${b.h1.replace('\n', ' ')}: ${b.p}`}
                 onClick={() => nav.push(b.ir)}>
                 <img className="campana__line" src={`${A}line.svg`} alt="" />
                 <div className="campana__top">
@@ -73,8 +71,7 @@ export function Home({ nav }: { nav: Nav }) {
                 </div>
               </button>
             ))}
-          </div>
-          <Dots n={SLIDES.length} on={slide} />
+          </Carrusel>
         </div>
 
         <section className="sec sec--primera">

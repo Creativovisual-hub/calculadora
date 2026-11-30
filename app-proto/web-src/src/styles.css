@@ -576,7 +576,9 @@ p { margin: 0; }
 
 .vbanners { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px -58px; padding: 0 16px 66px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .vbanners::-webkit-scrollbar { display: none; }
-.vbanner { width: 341px; flex: 0 0 341px; scroll-snap-align: center; text-align: left; position: relative; height: 200px; border-radius: 32px; overflow: hidden; border: 1px solid rgba(6,194,250,.4); box-shadow: 0 25px 50px -12px rgba(0,0,0,.25);
+.carr.vcarr { margin: 0 -16px; width: auto; align-self: stretch; }
+.vcarr .carr__dots { margin-top: -8px; }
+.vbanner { width: 341px; text-align: left; position: relative; height: 200px; border-radius: 32px; overflow: hidden; border: 1px solid rgba(6,194,250,.4); box-shadow: 0 25px 50px -12px rgba(0,0,0,.25);
   background: linear-gradient(149.6deg, #191467 0%, #084afe 50%, #131252 100%); }
 .vbanner__foto { position: absolute; top: -1px; bottom: -1px; left: 180px; width: 160px; border-radius: 100px 0 0 100px; overflow: hidden; background: #0f172a; }
 .vbanner__foto img { width: 100%; height: 100%; object-fit: cover; }
@@ -737,3 +739,17 @@ p { margin: 0; }
 @keyframes rascar { 0%,100% { transform: translate(0,0) rotate(-10deg); } 50% { transform: translate(-60px,-6px) rotate(-10deg); } }
 .raspa__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .raspa__sr:focus { position: absolute; width: auto; height: auto; clip: auto; right: 8px; top: -30px; font-size: 12px; color: #094aff; font-weight: 700; }
+
+/* Carrusel de banners con avance automático e indicador de tiempo */
+.carr { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.carr__vista { width: 100%; overflow: hidden; padding: 0 0 66px; margin-bottom: -58px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.carr__pista { display: flex; will-change: transform; }
+.carr__slide { flex: none; }
+.carr__slide > * { width: 100%; }
+.carr__dots { display: flex; gap: 8px; align-items: center; justify-content: center; padding: 8px; position: relative; z-index: 1; }
+.carr__dots button { width: 8px; height: 8px; border-radius: 999px; background: #667080; overflow: hidden; position: relative; transition: width .3s ease, background .3s; }
+.carr__dots button.on { width: 28px; background: #c9d2e6; }
+.carr__dots button i { position: absolute; inset: 0; background: #052ea6; border-radius: inherit; transform-origin: left center; animation: carrTiempo linear forwards; }
+@keyframes carrTiempo { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.carrusel { scroll-padding-inline: 20px; }
+.bcar, .bmarcas { scroll-padding-left: 1px; }

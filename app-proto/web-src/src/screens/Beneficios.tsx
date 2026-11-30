@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Nav } from '../App';
 import { NavBar } from '../ui/NavBar';
-import { useCarrusel } from '../ui/useCarrusel';
+import { Carrusel as CarruselBanners } from '../ui/Carrusel';
 import { Raspa } from '../ui/Raspa';
 import { HeaderPublico } from './Home';
 import { BENEFICIOS, CATS, DESTACADOS, MARCAS, MAS_USADOS, REGIONES, SUBCATS, ben, catDe, norm, type Beneficio, type Cat } from '../lib/beneficios';
@@ -65,24 +65,20 @@ const BANNERS = [
 ];
 
 function Banners({ ctx }: { ctx: BenCtx }) {
-  const { i, props } = useCarrusel(BANNERS.length, 355);
   return (
-    <>
-      <div className="vbanners" {...props}>
-        {BANNERS.map((x, k) => (
-          <button key={x.k} className="vbanner" aria-hidden={k !== i} tabIndex={k === i ? 0 : -1} onClick={() => ctx.abrir(x.id)}>
-            <div className="vbanner__foto"><img src={`${A}${x.foto}`} alt="" /></div>
-            <img className="vbanner__borde" src={`${A}banner-borde.svg`} alt="" />
-            <div className="vbanner__txt">
-              <span className="vbanner__kicker"><i />{x.k}</span>
-              <p className="vbanner__t">{x.t}</p>
-              <span className="vbanner__cta">{x.cta} <img src={`${A}flecha-cta.svg`} alt="" /></span>
-            </div>
-          </button>
-        ))}
-      </div>
-      <Dots n={BANNERS.length} on={i} />
-    </>
+    <CarruselBanners ancho={341} gap={14} className="vcarr">
+      {BANNERS.map((x) => (
+        <button key={x.k} className="vbanner" onClick={() => ctx.abrir(x.id)}>
+          <div className="vbanner__foto"><img src={`${A}${x.foto}`} alt="" /></div>
+          <img className="vbanner__borde" src={`${A}banner-borde.svg`} alt="" />
+          <div className="vbanner__txt">
+            <span className="vbanner__kicker"><i />{x.k}</span>
+            <p className="vbanner__t">{x.t}</p>
+            <span className="vbanner__cta">{x.cta} <img src={`${A}flecha-cta.svg`} alt="" /></span>
+          </div>
+        </button>
+      ))}
+    </CarruselBanners>
   );
 }
 
