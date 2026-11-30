@@ -57,13 +57,13 @@ function Carrusel({ ids, ctx }: { ids: string[]; ctx: BenCtx }) {
 
 function Banner() {
   return (
-    <div className="banner">
-      <div className="banner__foto"><img src={`${A}banner-foto.jpg`} alt="" /></div>
-      <img className="banner__borde" src={`${A}banner-borde.svg`} alt="" />
-      <div className="banner__txt">
-        <span className="banner__kicker"><i />CAMPAÑA SALUD</span>
-        <p className="banner__t">Chequear tu salud es bienestar</p>
-        <span className="banner__cta">Chequéate aquí <img src={`${A}flecha-cta.svg`} alt="" /></span>
+    <div className="vbanner">
+      <div className="vbanner__foto"><img src={`${A}banner-foto.jpg`} alt="" /></div>
+      <img className="vbanner__borde" src={`${A}banner-borde.svg`} alt="" />
+      <div className="vbanner__txt">
+        <span className="vbanner__kicker"><i />CAMPAÑA SALUD</span>
+        <p className="vbanner__t">Chequear tu salud es bienestar</p>
+        <span className="vbanner__cta">Chequéate aquí <img src={`${A}flecha-cta.svg`} alt="" /></span>
       </div>
     </div>
   );
