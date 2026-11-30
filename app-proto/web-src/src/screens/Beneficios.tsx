@@ -239,7 +239,7 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
                 <>
                   <p className="bdrop__h">Beneficios ({sug.length})</p>
                   <div className="bdrop__lista">
-                    {sug.map((b) => (
+                    {sug.slice(0, MAX).map((b) => (
                       <button key={b.id} className="bfila" onClick={() => abrir(b)}>
                         <Logo b={b} cls="bfila__logo" />
                         <span className="bfila__txt">
@@ -250,6 +250,7 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
                       </button>
                     ))}
                   </div>
+                  <button className="bdrop__todos" onClick={() => verResultados(q)}>Ver todos los beneficios ({sug.length}) <i className="fa-solid fa-chevron-right" /></button>
                   {catsSug.length > 0 && <>
                     <span className="bdrop__div" />
                     <p className="bdrop__h">Categorías ({catsSug.length})</p>
@@ -314,7 +315,7 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
             <Titulo extra={<BotonFiltros n={nFiltros} onClick={() => setHoja(true)} />}>Resultados para “{resultado}”</Titulo>
             <Chips filtro={filtro} setFiltro={setFiltro} />
             <p className="bcount"><b>{lista.length}</b> beneficio{lista.length === 1 ? '' : 's'} encontrado{lista.length === 1 ? '' : 's'}</p>
-            <Grilla lista={lista} ctx={ctx} onVacio={() => setFiltro({ region: '', subs: [] })} />
+            <Grilla key={cat + resultado + nFiltros} lista={lista} ctx={ctx} conFiltros={nFiltros > 0} onVacio={() => setFiltro({ region: '', subs: [] })} />
           </section>
         ) : (<>
           <Banners ctx={ctx} />
@@ -340,7 +341,7 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
               <Titulo extra={<BotonFiltros n={nFiltros} onClick={() => setHoja(true)} />}>Beneficios de {catDe(cat).t.toLowerCase()}</Titulo>
               <Chips filtro={filtro} setFiltro={setFiltro} />
               {nFiltros > 0 && <p className="bcount">{lista.length} beneficio{lista.length === 1 ? '' : 's'} encontrado{lista.length === 1 ? '' : 's'}</p>}
-              <Grilla lista={lista} ctx={ctx} onVacio={() => setFiltro({ region: '', subs: [] })} />
+              <Grilla key={cat + resultado + nFiltros} lista={lista} ctx={ctx} conFiltros={nFiltros > 0} onVacio={() => setFiltro({ region: '', subs: [] })} />
               {lista.length > 4 && (
                 <button className="barriba" onClick={() => scr.current?.scrollTo({ top: 0, behavior: 'smooth' })}>
                   <span><img src={`${A}flecha-arriba.svg`} alt="" /></span>Volver arriba
@@ -372,15 +373,28 @@ function Chips({ filtro, setFiltro }: { filtro: Filtro; setFiltro: (f: Filtro) =
     </div>
   );
 }
-function Grilla({ lista, ctx, onVacio }: { lista: Beneficio[]; ctx: BenCtx; onVacio: () => void }) {
+const MAX = 10;
+function Grilla({ lista, ctx, onVacio, conFiltros }: { lista: Beneficio[]; ctx: BenCtx; onVacio: () => void; conFiltros: boolean }) {
+  const [todos, setTodos] = useState(false);
   if (!lista.length) return (
     <div className="bvacio">
       <span className="bdrop__lupa"><i className="fa-solid fa-magnifying-glass" /></span>
-      <p className="bvacio__t">No hay beneficios con esos filtros</p>
-      <button className="btn-texto btn-texto--sm" onClick={onVacio}>Limpiar filtros</button>
+      {conFiltros ? <>
+        <p className="bvacio__t">No hay beneficios con esos filtros</p>
+        <button className="btn-texto btn-texto--sm" onClick={onVacio}>Limpiar filtros</button>
+      </> : <>
+        <p className="bvacio__t">Pronto sumaremos beneficios aquí</p>
+        <p className="bvacio__d">Mientras tanto, revisa las otras categorías.</p>
+      </>}
     </div>
   );
-  return <div className="bgrid">{lista.map((b) => <CardBen key={b.id} b={b} ancho onAbrir={() => ctx.abrir(b.id)} />)}</div>;
+  const ver = todos ? lista : lista.slice(0, MAX);
+  return (
+    <>
+      <div className="bgrid">{ver.map((b) => <CardBen key={b.id} b={b} ancho onAbrir={() => ctx.abrir(b.id)} />)}</div>
+      {!todos && lista.length > MAX && <button className="bvertodos" onClick={() => setTodos(true)}>Ver todos ({lista.length}) <i className="fa-solid fa-chevron-down" /></button>}
+    </>
+  );
 }
 
 /* ---------- Detalle de beneficio ---------- */
@@ -392,9 +406,6 @@ export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener }: { nav: Nav
   const como = useRef<HTMLDivElement>(null);
   const codigo = `CLA-${b.marca.slice(0, 4).toUpperCase().replace(/[^A-Z]/g, 'X')}-4821`;
   const relacionados = BENEFICIOS.filter((x) => x.id !== id && x.img && (x.cat === b.cat || DESTACADOS.includes(x.id))).slice(0, 5).map((x) => x.id);
-  const pasos = b.tipo === 'online'
-    ? ['Ingresa con tu RUT y clave.', 'Copia tu código de descuento.', 'Úsalo al pagar en la tienda online.']
-    : ['Acércate a cualquier local adherido.', 'Indica que eres afiliado a Caja Los Andes.', 'Muestra tu cédula de identidad al pagar.'];
   return (
     <div className="screen vben">
       <HeaderPublico nav={nav} />
@@ -430,9 +441,9 @@ export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener }: { nav: Nav
         )}
         <h2 className="dben__h2">Conoce el detalle</h2>
         {[
-          { t: 'Qué incluye', c: <p>{b.incluye}</p> },
-          { t: '¿Cómo obtenerlo?', c: <ol>{pasos.map((p) => <li key={p}>{p}</li>)}</ol> },
-          { t: 'Condiciones de uso', c: <p>Exclusivo para afiliados vigentes de Caja Los Andes. No acumulable con otras promociones. Sujeto a stock y a las condiciones de {b.marca}.</p> },
+          { t: 'Qué incluye', c: <ul>{b.incluye.map((x) => <li key={x}>{x}</li>)}</ul> },
+          { t: '¿Cómo obtenerlo?', c: <ul>{b.como.map((x) => <li key={x}>{x}</li>)}</ul> },
+          { t: 'Condiciones de uso', c: <ul>{b.condiciones.map((x) => <li key={x}>{x}</li>)}</ul> },
         ].map((a, i) => (
           <div key={a.t} ref={i === 1 ? como : undefined} className={'acor' + (abierto === i ? ' on' : '')}>
             <button className="acor__cab" aria-expanded={abierto === i} onClick={() => setAbierto(abierto === i ? -1 : i)}>{a.t}<i className="fa-solid fa-chevron-down" /></button>
