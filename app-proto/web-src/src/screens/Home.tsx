@@ -46,7 +46,7 @@ export function Home({ nav }: { nav: Nav }) {
   return (
     <div className="screen">
       <div className="home">
-        <div className="home__montanas"><img src={`${A}montanas.svg`} alt="" /></div>
+        {!cargando && <div className="home__montanas"><img src={`${A}montanas.svg`} alt="" /></div>}
         <HeaderPublico nav={nav} />
 
         {cargando ? <SkHome /> : <>
