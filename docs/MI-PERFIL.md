@@ -206,3 +206,22 @@ Pantallas conectadas con flechas estilo FigJam y con prototipo:
   - Correo: «Ingresa un correo válido, por ejemplo nombre@correo.cl». Vacío: «Ingresa tu correo».
   - Celular: «Ingresa un celular de 9 dígitos, por ejemplo 9 1234 5678». Vacío: «Ingresa tu celular para guardar, por ejemplo 9 1234 5678». El +56 va fijo como prefijo.
   - Dirección: «Elige tu dirección de la lista de sugerencias».
+
+## Flujo v2 · editar todo junto (sección `756:12316`)
+
+Flujo aparte, en el que los datos de contacto se editan todos en una sola pantalla. Incluye prototipo y flechas con etiqueta.
+
+**1 · Datos de contacto**
+- V2-01 Mi Perfil → V2-02 Editar mis datos → V2-05 Biometría → V2-06 Éxito, que vuelve sola a V2-01.
+- Casos: V2-02b Primera vez (sin datos), V2-03 Falta un dato (CTA deshabilitado), V2-04 Con errores (mensajes de la industria) y V2-07 Error al guardar (aviso rojo; los cambios se conservan).
+
+**2 · Medios de pago (hasta 3 cuentas)**
+- V2-10 1 cuenta, V2-11 2 cuentas, V2-12 3 cuentas (máximo).
+- Con 3 cuentas, «Agregar otra cuenta» queda deshabilitado y aparece la nota «Llegaste al máximo de 3 cuentas. Para agregar otra, primero elimina una.».
+- Cambiar cuenta principal: V2-13 → V2-14 Biometría → V2-15 Éxito.
+
+**3 · Agregar cuenta (hoja inferior)**
+- V2-20 vacía (CTA deshabilitado) → V2-21 completa → V2-23 Biometría → V2-24 Éxito (3 de 3).
+- V2-22 con errores: «Elige el tipo de cuenta» / «Ingresa solo números, entre 8 y 12 dígitos».
+- V2-25 titular distinto: «Esta cuenta no está a tu nombre · Usa una cuenta con tu RUT 12.345.678-9.».
+- Selectores: V2-20a Elegir banco y V2-20b Tipo de cuenta.
