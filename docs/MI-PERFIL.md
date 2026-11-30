@@ -252,3 +252,14 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 - **⋮ solo para eliminar.** La selección se hace con el radio, así que el menú no la repite.
   - V2-16 Opciones → V2-17 «¿Eliminar esta cuenta?» (botón rojo «Sí, eliminar» + «Cancelar») → V2-18 Biometría → V2-19 Éxito «Listo, eliminamos la cuenta».
   - Casos que bloquean: V2-19b es tu cuenta seleccionada («Elegir otra cuenta») y V2-19c es tu única cuenta («Agregar otra cuenta»).
+
+### Tablero para la PO (FigJam)
+- **Archivo:** [Mi Perfil v2 · Flujo para PO](https://www.figma.com/board/NfeLrquB5RIrG4qpVmSjQg), en el equipo «Equipo UX».
+- **Secciones:** 1 · Datos de contacto, 2 · Cambiar cuenta seleccionada, 3 · Agregar cuenta y 4 · Eliminar cuenta. Cada sección parte con una píldora de entrada y tiene una decisión en rombo donde el flujo se divide.
+- **Conectores nativos de FigJam:** cada uno está anclado a la pantalla o al rombo, así que siguen pegados al mover los nodos.
+  - Azul continuo: camino principal.
+  - Rojo punteado: error o caso que bloquea.
+  - Gris punteado: selectores.
+- **Pantallas:** son imágenes exportadas desde el archivo de diseño (sección `756:12316`). Si cambia el diseño, hay que volver a exportarlas.
+- **Notas de reglas:** arriba a la derecha (biometría, +56, hasta 3 cuentas, no eliminar la cuenta seleccionada ni la única).
+- **Ejemplo de cuentas:** TAPP es la cuenta seleccionada.
