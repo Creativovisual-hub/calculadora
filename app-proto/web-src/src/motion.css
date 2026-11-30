@@ -1,0 +1,6 @@
+.page { position: absolute; inset: 0; }
+.in-r { animation: inR .28s cubic-bezier(.2,.8,.2,1); }
+.in-l { animation: inL .28s cubic-bezier(.2,.8,.2,1); }
+@keyframes inR { from { transform: translateX(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes inL { from { transform: translateX(-40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .in-r, .in-l { animation: none; } }
