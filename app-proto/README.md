@@ -1,0 +1,58 @@
+# Prototipo app · Caja Los Andes
+
+App real (Expo · React Native). Cada pantalla es la exportación exacta del diseño en Figma (página **proto** del archivo `KYkGyj4aPR543B9RTYtMZq`). Encima de cada pantalla van las zonas táctiles, los campos donde se escribe de verdad y los temporizadores.
+
+## Cómo abrirla en tu celular
+
+1. Instala **Expo Go** en el celular, desde App Store o Google Play.
+2. En tu computador, con Node 20 o superior, ejecuta:
+
+   ```bash
+   git checkout claude/modest-hypatia-eeo6c2
+   cd app-proto
+   npm install
+   npx expo start --tunnel
+   ```
+
+3. Escanea el QR:
+   - **iPhone:** con la cámara.
+   - **Android:** desde Expo Go.
+
+Si el celular y el computador están en la misma red wifi, puedes usar `npx expo start` sin `--tunnel`.
+
+## Flujos
+
+- **Home público:** «Ingresar» lleva al login. La pestaña «Sucursales» lleva a sucursales.
+- **Login:**
+  1. Escribe el RUT. El formato se arma solo y se valida el dígito verificador.
+  2. Si el RUT está incompleto o no es válido, aparece el error.
+  3. Luego vienen «Validando» y «Ingresa tu clave». Ahí el ojo muestra u oculta la clave.
+  4. «Ingresar» lleva a la bienvenida con el switch y luego al walking tour.
+- **Olvidé mi clave:**
+  1. «¡Hola, María!» → «Comenzar».
+  2. Biometría: liveness, cédula y chip NFC avanzan solos, sin tocar nada.
+  3. Identidad verificada → «Crea tu clave». La clave se valida con las reglas y la confirmación.
+  4. Ingresa tu clave → bienvenida.
+- **No afiliado:** usa el RUT 22.222.222-2.
+- **Sucursales:**
+  - **Permiso:** «Permitir» lleva al skeleton y luego al mapa. «No permitir» lleva a «Activa tu ubicación» y de ahí a la lista.
+  - **Mapa y lista:** el switch alterna Mapa / Lista. Las tarjetas abren el detalle, y «Cómo llegar» abre Google Maps.
+  - **Búsqueda:** escribe en el buscador. «Mall…» muestra resultados; cualquier otro texto muestra «Sin resultados».
+- **Volver al inicio del prototipo:** en el home privado, toca el logo.
+
+## Actualizar pantallas
+
+Las imágenes están en `assets/s/` (2x, 750 px de ancho). Si cambia una pantalla en Figma, hay que volver a exportarla con el mismo nombre. La lista de pantallas y nodos está en `src/kit.tsx` y en `docs/PANTALLAS.md`.
+
+## Instalarla como app desde la pantalla de inicio (Vercel)
+
+1. En vercel.com elige **Add New → Project** e importa el repo `calculadora`.
+2. Configura el proyecto:
+   - **Branch:** `claude/modest-hypatia-eeo6c2`. Si Vercel no te deja elegirla al importar, cámbiala después en Settings → Git → Production Branch.
+   - **Root Directory:** `app-proto`.
+3. Toca **Deploy**. `vercel.json` ya trae el comando de build y la carpeta de salida.
+4. Abre el link en el celular y agrégala a la pantalla de inicio:
+   - **iPhone (Safari):** Compartir → «Agregar a pantalla de inicio».
+   - **Android (Chrome):** menú ⋮ → «Instalar app».
+
+Queda con ícono propio y a pantalla completa. Para probarla localmente: `npm run build:web` genera `dist/`.
