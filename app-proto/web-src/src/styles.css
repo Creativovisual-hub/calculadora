@@ -222,3 +222,52 @@ p { margin: 0; }
 .consejo { display: flex; gap: 12px; align-items: center; }
 .consejo__ico { width: 32px; height: 32px; border-radius: 16px; background: #eef3ff; display: grid; place-items: center; flex: none; }
 .consejo p { flex: 1; font-family: var(--f-figtree); font-size: 14px; line-height: 20px; color: #454a66; }
+
+/* ---------- Biometría (proveedor FaceTec/Facephi) · lienzo 375×812 de Figma ---------- */
+.bio { background: #fff; font-family: 'Nunito', var(--f-figtree); color: #25262a; }
+.bio__stage { position: relative; width: 375px; height: max(812px, 100%); margin: 0 auto; animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.bio__x { position: absolute; left: 310px; top: 62px; width: 44px; height: 44px; font-size: 20px; color: var(--primary); }
+.bio__logo { position: absolute; left: 105px; top: 707px; width: 164px; height: 39px; }
+.bio__centro { position: absolute; left: 38px; width: 299px; display: flex; flex-direction: column; align-items: center; gap: 11px; text-align: center; }
+.bio__icono { color: var(--blue); width: 84px; height: 84px; display: grid; place-items: center; line-height: 1; }
+.bio__titulo { font-weight: 600; font-size: 20px; color: #25262a; }
+.bio__titulo-m { font-weight: 500; font-size: 24px; color: #25262a; }
+.bio__ok { animation: pop .45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.bio__btn { position: absolute; left: 37px; top: 543px; width: 299px; height: 48px; border-radius: 12px; background: var(--blue); color: #fff; font-weight: 600; font-size: 18px; line-height: 24px; display: grid; place-items: center; transition: background .3s; }
+.bio__btn.is-off { background: rgba(0,118,169,.4); }
+.bio__btn--flex { position: static; flex: 1; width: auto; }
+.bio__btn-o { flex: 1; height: 48px; border-radius: 12px; border: 1.5px solid var(--blue); color: var(--blue); font-weight: 600; font-size: 18px; display: grid; place-items: center; }
+.bio__btn-o--abajo { position: absolute; left: 38px; top: 601px; width: 299px; }
+.bio__dos { position: absolute; left: 37px; top: 543px; width: 299px; display: flex; gap: 12px; }
+.bio__h { position: absolute; left: 48px; top: 109px; width: 278px; font-weight: 600; font-size: 24px; text-align: center; line-height: 1.35; }
+.bio__guia { position: absolute; left: 81px; top: 178px; width: 233px; height: 332px; }
+.bio__ovalo-foto { position: absolute; left: 27px; top: 79px; width: 320px; height: 511px; }
+.bio__ovalo-borde { position: absolute; left: 32px; top: 84px; width: 310px; height: 501px; border-radius: 50%; border: 8px solid #00b5e2; animation: anillo .9s ease-in-out infinite; }
+@keyframes anillo { 0%,100% { border-color: #00b5e2; } 50% { border-color: #44d4f7; } }
+.bio__banda { position: absolute; left: 40px; top: 140px; width: 299px; height: 48px; background: rgba(0,200,250,.7); color: #fff; font-weight: 600; font-size: 22px; line-height: 24px; display: grid; place-items: center; }
+.bio__facetec { position: absolute; left: 126px; top: 503px; width: 112px; height: 59px; object-fit: cover; }
+.bio__punto { width: 57px; height: 57px; border-radius: 50%; background: #c9d6ff; display: grid; place-items: center; animation: latido 1.2s ease-in-out infinite; }
+.bio__punto i { width: 26px; height: 26px; border-radius: 50%; background: var(--blue); }
+@keyframes latido { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.bio__barra { position: absolute; left: 90px; top: 448px; width: 195px; height: 6px; border-radius: 3px; background: #e3e6ef; overflow: hidden; }
+.bio__barra i { display: block; height: 100%; border-radius: 3px; background: var(--blue); animation: llenar linear forwards; }
+@keyframes llenar { from { width: 0; } to { width: 100%; } }
+.bio__nota { position: absolute; left: 38px; top: 470px; width: 299px; text-align: center; font-weight: 600; font-size: 16px; }
+.bio__chip { position: absolute; left: 50%; transform: translateX(-50%); top: 199px; padding: 12px 20px; border-radius: 10px; background: #00b5e2; color: #fff; font-weight: 600; font-size: 16px; line-height: 24px; white-space: nowrap; }
+.bio__marco { position: absolute; left: 50px; top: 266px; width: 275px; height: 182px; border: 2px solid #1896d3; border-radius: 8px; overflow: hidden; }
+.bio__marco.is-azul { border-color: var(--blue); }
+.bio__marco img { position: absolute; height: 692.06%; left: -82.63%; top: -483.33%; width: 268.95%; max-width: none; }
+.bio__cedula { position: absolute; left: 83px; top: 291px; width: 208px; height: 127px; object-fit: cover; }
+.bio__cedula.is-reverso { left: 85px; top: 290px; width: 206px; height: 132px; border-radius: 6px; overflow: hidden; }
+.bio__cedula.is-reverso img { position: absolute; height: 238.1%; left: -4.66%; top: -122.09%; width: 108.67%; max-width: none; }
+.bio__scan { position: absolute; left: 60px; top: 276px; width: 255px; height: 3px; border-radius: 2px; background: #06c2fa; box-shadow: 0 0 12px #06c2fa; animation: scan 1.6s ease-in-out infinite; }
+@keyframes scan { 0%,100% { transform: translateY(0); } 50% { transform: translateY(158px); } }
+.bio__enfoca { position: absolute; left: 38px; top: 460px; width: 297px; text-align: center; font-weight: 600; font-size: 16px; }
+.bio__nfc { position: absolute; left: 38px; width: 299px; display: flex; flex-direction: column; align-items: center; gap: 11px; }
+.bio__nfc img { width: 136px; height: 136px; }
+.bio__nfc .is-acerca { animation: acerca 1.6s ease-in-out infinite; }
+.bio__nfc .is-pulso { animation: latido 1s ease-in-out infinite; }
+@keyframes acerca { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+.bio__nfc-txt { font-weight: 600; font-size: 18px; width: 267px; text-align: left; }

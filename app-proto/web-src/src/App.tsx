@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Home } from './screens/Home';
 import { LoginRut, LoginClave } from './screens/Login';
 import { Recuperar, NoAfiliado } from './screens/Recuperar';
+import { Biometria } from './screens/Biometria';
 
 export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales';
 export type Nav = { push: (r: Route) => void; back: () => void; home: () => void; replace: (r: Route) => void };
@@ -29,7 +30,8 @@ export default function App() {
         {r === 'clave' && <LoginClave nav={nav} rut={rut} onIngresar={() => nav.replace('bienvenida')} />}
         {r === 'recuperar' && <Recuperar nav={nav} />}
         {r === 'noAfiliado' && <NoAfiliado nav={nav} rut={rut} />}
-        {!['home', 'rut', 'clave', 'recuperar', 'noAfiliado'].includes(r) && <Pendiente nombre={r} nav={nav} />}
+        {r === 'biometria' && <Biometria nav={nav} />}
+        {!['home', 'rut', 'clave', 'recuperar', 'noAfiliado', 'biometria'].includes(r) && <Pendiente nombre={r} nav={nav} />}
       </div>
     </div>
   );
