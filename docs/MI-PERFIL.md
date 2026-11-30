@@ -286,3 +286,5 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 - «Guardar cambios» se deshabilita solo cuando no hay nada escrito o cambiado (V2-02b).
 - V2-03 pasó de «Falta un dato» a «Sin dirección (igual guarda)»: cambió el correo, no tiene dirección y el CTA está habilitado, con el aviso «Puedes guardar aunque falte tu dirección. Agrégala cuando quieras.».
 - En el flujo PO, la decisión ahora es «¿Algún dato mal escrito?». Si la respuesta es sí, lleva a V2-04; si es no, sigue a «¿Cambiaste correo o celular?».
+- **Sin sello «Verificado»:** se quitó el sello de los campos. Los 12 campos que lo usaban pasaron a Default con la X para borrar, y la variante Verificado del componente Campo (`497:10193`) quedó sin el sello.
+- **Sin aviso resumen de errores:** se quitó «Revisa los 2 datos marcados en rojo.» de V2-04 y de MP-27k D. Cada campo ya muestra su propio error.
