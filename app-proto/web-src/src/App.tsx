@@ -6,6 +6,7 @@ import { Biometria } from './screens/Biometria';
 import { IdentidadOk, CrearClave } from './screens/CrearClave';
 import { Bienvenida } from './screens/Bienvenida';
 import { HomePrivado } from './screens/HomePrivado';
+import { Sucursales } from './screens/Sucursales';
 
 export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales';
 export type Nav = { push: (r: Route) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void };
@@ -39,7 +40,8 @@ export default function App() {
         {r === 'crearClave' && <CrearClave nav={nav} />}
         {r === 'bienvenida' && <Bienvenida nav={nav} />}
         {r === 'privado' && <HomePrivado nav={nav} tourInicial />}
-        {!['home', 'rut', 'clave', 'recuperar', 'noAfiliado', 'biometria', 'identidadOk', 'crearClave', 'bienvenida', 'privado'].includes(r) && <Pendiente nombre={r} nav={nav} />}
+        {r === 'sucursales' && <Sucursales nav={nav} />}
+        {!['home', 'rut', 'clave', 'recuperar', 'noAfiliado', 'biometria', 'identidadOk', 'crearClave', 'bienvenida', 'privado', 'sucursales'].includes(r) && <Pendiente nombre={r} nav={nav} />}
       </div>
     </div>
   );
