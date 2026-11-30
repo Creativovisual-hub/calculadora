@@ -33,7 +33,6 @@ p { margin: 0; }
   background: linear-gradient(180deg, var(--primary) 0%, var(--primary) 34.9%, var(--blue) 100%);
   border-bottom: 2px solid var(--accent);
   border-radius: 0 0 32px 32px;
-  filter: drop-shadow(0 25px 25px rgba(0,0,0,.25));
   padding: calc(var(--safe-top) + 20px) 16px 16px;
   display: flex; align-items: center; justify-content: space-between;
 }
@@ -56,7 +55,7 @@ p { margin: 0; }
 .home__montanas img { position: absolute; inset: 0 -1.84% -5.33% -1.97%; width: auto; height: auto; }
 
 .banner { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; z-index: 1; }
-.banner__pista { width: 100%; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 17px 40px; margin-bottom: -32px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.banner__pista { width: 100%; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 17px 66px; margin-bottom: -58px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .banner__pista::-webkit-scrollbar { display: none; }
 .banner__pista .campana { flex: 0 0 341px; scroll-snap-align: center; }
 .campana {
@@ -575,8 +574,10 @@ p { margin: 0; }
 .bdrop__vacio span { font-size: 11px; color: #5b6078; line-height: 16px; }
 .bdrop__lupa { width: 36px; height: 36px; border-radius: 50%; background: #eef3ff; color: #094aff; display: grid; place-items: center; flex: none; font-size: 14px; }
 
-.vbanner { position: relative; height: 200px; border-radius: 32px; overflow: hidden; border: 1px solid rgba(6,194,250,.4); box-shadow: 0 25px 50px -12px rgba(0,0,0,.25);
-  background: linear-gradient(149.6deg, #191467 0%, #084afe 50%, #131252 100%); flex: none; }
+.vbanners { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px -58px; padding: 0 16px 66px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.vbanners::-webkit-scrollbar { display: none; }
+.vbanner { width: 341px; flex: 0 0 341px; scroll-snap-align: center; text-align: left; position: relative; height: 200px; border-radius: 32px; overflow: hidden; border: 1px solid rgba(6,194,250,.4); box-shadow: 0 25px 50px -12px rgba(0,0,0,.25);
+  background: linear-gradient(149.6deg, #191467 0%, #084afe 50%, #131252 100%); }
 .vbanner__foto { position: absolute; top: -1px; bottom: -1px; left: 180px; width: 160px; border-radius: 100px 0 0 100px; overflow: hidden; background: #0f172a; }
 .vbanner__foto img { width: 100%; height: 100%; object-fit: cover; }
 .vbanner__borde { position: absolute; top: -1px; bottom: -1px; left: 178px; height: calc(100% + 2px); width: auto; }
@@ -726,3 +727,13 @@ p { margin: 0; }
 @keyframes faceScan { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
 .faceid__check path { stroke-dasharray: 70; stroke-dashoffset: 70; animation: trazar .45s ease-out forwards; }
 @keyframes trazar { to { stroke-dashoffset: 0; } }
+
+/* Tarjeta para raspar */
+.raspa { position: relative; border-radius: 12px; }
+.raspa__capa { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; touch-action: none; cursor: grab; transition: opacity .5s ease; }
+.raspa.is-listo .raspa__capa { opacity: 0; pointer-events: none; }
+.raspa.is-listo .dben__codigo-c { animation: pop .35s cubic-bezier(.3,1.4,.5,1); }
+.raspa__mano { position: absolute; right: 18px; bottom: 4px; color: #fff; font-size: 20px; pointer-events: none; animation: rascar 1.6s ease-in-out infinite; filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); }
+@keyframes rascar { 0%,100% { transform: translate(0,0) rotate(-10deg); } 50% { transform: translate(-60px,-6px) rotate(-10deg); } }
+.raspa__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.raspa__sr:focus { position: absolute; width: auto; height: auto; clip: auto; right: 8px; top: -30px; font-size: 12px; color: #094aff; font-weight: 700; }
