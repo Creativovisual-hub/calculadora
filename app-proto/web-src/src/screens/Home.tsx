@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import type { Nav } from '../App';
 import { NavBar } from '../ui/NavBar';
+import { useCarrusel } from '../ui/useCarrusel';
 
 const A = '/a/home/';
 
@@ -39,23 +40,9 @@ function Dots({ n, on }: { n: number; on: number }) {
 }
 
 export function Home({ nav }: { nav: Nav }) {
-  const [slide, setSlide] = useState(0);
   const car = useRef<HTMLDivElement>(null);
-  const pista = useRef<HTMLDivElement>(null);
-  const pausa = useRef(0);
-  const alDeslizar = () => {
-    const el = pista.current; if (!el) return;
-    setSlide(Math.round(el.scrollLeft / 353));
-  };
-  // Avance automático cada 5 s; se pausa 8 s si la persona desliza
-  useEffect(() => {
-    const t = setInterval(() => {
-      const el = pista.current; if (!el || Date.now() - pausa.current < 8000) return;
-      const sig = (Math.round(el.scrollLeft / 353) + 1) % SLIDES.length;
-      el.scrollTo({ left: sig * 353, behavior: 'smooth' });
-    }, 5000);
-    return () => clearInterval(t);
-  }, []);
+  // Banners: avanzan solos cada 5 s
+  const { i: slide, props: pista } = useCarrusel(SLIDES.length, 353);
   return (
     <div className="screen">
       <div className="home">
@@ -63,7 +50,7 @@ export function Home({ nav }: { nav: Nav }) {
         <HeaderPublico nav={nav} />
 
         <div className="banner">
-          <div className="banner__pista" ref={pista} onScroll={alDeslizar} onTouchStart={() => (pausa.current = Date.now())}>
+          <div className="banner__pista" {...pista}>
             {SLIDES.map((b, i) => (
               <button key={b.h1} className="campana" aria-label={`${b.h1.replace('\n', ' ')}: ${b.p}`} aria-hidden={i !== slide} tabIndex={i === slide ? 0 : -1}
                 onClick={() => nav.push(b.ir)}>

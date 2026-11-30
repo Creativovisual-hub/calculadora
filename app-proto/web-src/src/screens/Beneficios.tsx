@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Nav } from '../App';
 import { NavBar } from '../ui/NavBar';
+import { useCarrusel } from '../ui/useCarrusel';
+import { Raspa } from '../ui/Raspa';
 import { HeaderPublico } from './Home';
 import { BENEFICIOS, CATS, DESTACADOS, MARCAS, MAS_USADOS, REGIONES, SUBCATS, ben, catDe, norm, type Beneficio, type Cat } from '../lib/beneficios';
 
@@ -55,17 +57,32 @@ function Carrusel({ ids, ctx }: { ids: string[]; ctx: BenCtx }) {
   return <div className="bcar">{ids.map((id) => <CardBen key={id} b={ben(id)} onAbrir={() => ctx.abrir(id)} />)}</div>;
 }
 
-function Banner() {
+const BANNERS = [
+  { k: 'CAMPAÑA SALUD', t: 'Chequear tu salud es bienestar', cta: 'Chequéate aquí', foto: 'banner-foto.jpg', id: 'examedi' },
+  { k: 'VERANO', t: 'Vuela más lejos este verano', cta: 'Ver vuelos', foto: 'img-jetsmart.jpg', id: 'jetsmart' },
+  { k: 'PANORAMAS', t: 'Cine para toda la familia', cta: 'Ver cartelera', foto: 'img-cinemark.jpg', id: 'cinemark' },
+  { k: 'TECNOLOGÍA', t: 'Hasta 50% en Samsung', cta: 'Ver productos', foto: 'det-samsung.jpg', id: 'samsung' },
+];
+
+function Banners({ ctx }: { ctx: BenCtx }) {
+  const { i, props } = useCarrusel(BANNERS.length, 355);
   return (
-    <div className="vbanner">
-      <div className="vbanner__foto"><img src={`${A}banner-foto.jpg`} alt="" /></div>
-      <img className="vbanner__borde" src={`${A}banner-borde.svg`} alt="" />
-      <div className="vbanner__txt">
-        <span className="vbanner__kicker"><i />CAMPAÑA SALUD</span>
-        <p className="vbanner__t">Chequear tu salud es bienestar</p>
-        <span className="vbanner__cta">Chequéate aquí <img src={`${A}flecha-cta.svg`} alt="" /></span>
+    <>
+      <div className="vbanners" {...props}>
+        {BANNERS.map((x, k) => (
+          <button key={x.k} className="vbanner" aria-hidden={k !== i} tabIndex={k === i ? 0 : -1} onClick={() => ctx.abrir(x.id)}>
+            <div className="vbanner__foto"><img src={`${A}${x.foto}`} alt="" /></div>
+            <img className="vbanner__borde" src={`${A}banner-borde.svg`} alt="" />
+            <div className="vbanner__txt">
+              <span className="vbanner__kicker"><i />{x.k}</span>
+              <p className="vbanner__t">{x.t}</p>
+              <span className="vbanner__cta">{x.cta} <img src={`${A}flecha-cta.svg`} alt="" /></span>
+            </div>
+          </button>
+        ))}
       </div>
-    </div>
+      <Dots n={BANNERS.length} on={i} />
+    </>
   );
 }
 
@@ -258,8 +275,7 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
             <Grilla lista={lista} ctx={ctx} onVacio={() => setFiltro({ region: '', subs: [] })} />
           </section>
         ) : (<>
-          <Banner />
-          <Dots n={4} on={0} />
+          <Banners ctx={ctx} />
           <Categorias cat={cat} setCat={setCat} />
           {cat === 'destacados' ? (<>
             <Titulo>Marcas destacadas</Titulo>
@@ -330,6 +346,7 @@ export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener }: { nav: Nav
   const b = ben(id);
   const [abierto, setAbierto] = useState<number>(0);
   const [copiado, setCopiado] = useState(false);
+  const [revelado, setRevelado] = useState(false);
   const como = useRef<HTMLDivElement>(null);
   const codigo = `CLA-${b.marca.slice(0, 4).toUpperCase().replace(/[^A-Z]/g, 'X')}-4821`;
   const relacionados = BENEFICIOS.filter((x) => x.id !== id && x.img && (x.cat === b.cat || DESTACADOS.includes(x.id))).slice(0, 5).map((x) => x.id);
@@ -356,10 +373,12 @@ export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener }: { nav: Nav
         {b.tipo === 'online' && sesion ? (
           <div className="dben__codigo" role="status">
             <p className="dben__codigo-l"><i className="fa-solid fa-circle-check" /> Tu beneficio está listo, María</p>
-            <div className="dben__codigo-c"><span>{codigo}</span>
-              <button onClick={() => { navigator.clipboard?.writeText(codigo).catch(() => {}); setCopiado(true); setTimeout(() => setCopiado(false), 1600); }}>{copiado ? <><i className="fa-solid fa-check" /> Copiado</> : <><i className="fa-regular fa-copy" /> Copiar</>}</button>
-            </div>
-            <p className="dben__codigo-n">Úsalo al pagar en la tienda online de {b.marca}.</p>
+            <Raspa onRevelado={() => setRevelado(true)}>
+              <div className="dben__codigo-c"><span>{codigo}</span>
+                <button tabIndex={revelado ? 0 : -1} onClick={() => { navigator.clipboard?.writeText(codigo).catch(() => {}); setCopiado(true); setTimeout(() => setCopiado(false), 1600); }}>{copiado ? <><i className="fa-solid fa-check" /> Copiado</> : <><i className="fa-regular fa-copy" /> Copiar</>}</button>
+              </div>
+            </Raspa>
+            <p className="dben__codigo-n">{revelado ? `Úsalo al pagar en la tienda online de ${b.marca}.` : 'Raspa con tu dedo para descubrir tu código.'}</p>
           </div>
         ) : (
           <button className="btn-primario dben__cta" onClick={() => {
