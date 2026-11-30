@@ -27,7 +27,7 @@
     "splash": {
       "backgroundColor": "#FFFFFF",
       "resizeMode": "contain",
-      "image": "./assets/img/logo-azul.png"
+      "image": "./assets/splash-icon.png"
     }
   }
 }
