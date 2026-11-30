@@ -55,4 +55,4 @@ Las imágenes están en `assets/s/` (2x, 750 px de ancho). Si cambia una pantall
    - **iPhone (Safari):** Compartir → «Agregar a pantalla de inicio».
    - **Android (Chrome):** menú ⋮ → «Instalar app».
 
-Queda con ícono propio y a pantalla completa. Para probarla localmente: `npm run build:web` genera `dist/`.
+Queda con ícono propio y a pantalla completa. Vercel publica la carpeta `web/`, que ya viene compilada. Si cambias la app, ejecuta `npm run build:web` y copia `dist/` a `web/` antes de subir los cambios.
