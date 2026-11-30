@@ -15,6 +15,19 @@ import './styles.css';
 
 /* Zona segura superior (hora, batería): si la app instalada en iPhone la informa en 0,
    se usa un respaldo según el alto de pantalla para que el header no quede bajo la hora. */
+/* Alto real de la pantalla: en la app instalada iOS informa una pantalla más corta que la física
+   (queda una franja blanca abajo). Se usa el alto físico y todo lo fijo se mide desde .app. */
+(function altoApp() {
+  const instalada = matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  const ajustar = () => {
+    const alto = instalada ? Math.max(innerHeight, matchMedia('(orientation: portrait)').matches ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width)) : innerHeight;
+    document.documentElement.style.setProperty('--alto-app', `${alto}px`);
+  };
+  ajustar();
+  addEventListener('resize', ajustar);
+  addEventListener('orientationchange', () => setTimeout(ajustar, 300));
+})();
+
 (function zonaSegura() {
   const p = document.createElement('div');
   p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
