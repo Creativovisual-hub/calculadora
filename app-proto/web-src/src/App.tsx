@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Home } from './screens/Home';
+import { LoginRut, LoginClave } from './screens/Login';
+import { Recuperar, NoAfiliado } from './screens/Recuperar';
 
-export type Route = 'home' | 'rut' | 'sucursales';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales';
 export type Nav = { push: (r: Route) => void; back: () => void; home: () => void; replace: (r: Route) => void };
 
 export default function App() {
   const [stack, setStack] = useState<Route[]>(['home']);
   const [dir, setDir] = useState<1 | -1>(1);
+  const [rut, setRut] = useState('');
   const back = useCallback(() => { setDir(-1); setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)); }, []);
   const nav = useMemo<Nav>(() => ({
     push: (r) => { setDir(1); setStack((s) => [...s, r]); history.pushState(null, ''); },
@@ -22,7 +25,11 @@ export default function App() {
     <div className="app">
       <div key={stack.length + r} className={'page ' + (dir === 1 ? 'in-r' : 'in-l')}>
         {r === 'home' && <Home nav={nav} />}
-        {r !== 'home' && <Pendiente nombre={r} nav={nav} />}
+        {r === 'rut' && <LoginRut nav={nav} setRut={setRut} />}
+        {r === 'clave' && <LoginClave nav={nav} rut={rut} onIngresar={() => nav.replace('bienvenida')} />}
+        {r === 'recuperar' && <Recuperar nav={nav} />}
+        {r === 'noAfiliado' && <NoAfiliado nav={nav} rut={rut} />}
+        {!['home', 'rut', 'clave', 'recuperar', 'noAfiliado'].includes(r) && <Pendiente nombre={r} nav={nav} />}
       </div>
     </div>
   );
