@@ -1,3 +1,10 @@
+/* Averta PE (marca Caja Los Andes) */
+@font-face { font-family: 'Averta'; src: url('/fonts/averta-light.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Averta'; src: url('/fonts/averta-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Averta'; src: url('/fonts/averta-medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Averta'; src: url('/fonts/averta-semibold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Averta'; src: url('/fonts/averta-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Averta'; src: url('/fonts/averta-extrabold.woff2') format('woff2'); font-weight: 800 900; font-style: normal; font-display: swap; }
 /* Tokens del archivo Figma (Caja Los Andes) */
 :root {
   --navy: #131252;
@@ -12,10 +19,10 @@
   --navy-900: #0d0a34;
   --gris-ind: #667080;
   --ind-activo: #052ea6;
-  /* Averta no se puede usar en la web sin la licencia: Figtree como sustituto */
-  --f-averta: 'Figtree', system-ui, sans-serif;
-  --f-figtree: 'Figtree', system-ui, sans-serif;
-  --f-jakarta: 'Plus Jakarta Sans', 'Figtree', sans-serif;
+  /* Tipografía de marca: Averta PE (public/fonts, WOFF2) */
+  --f-averta: 'Averta', system-ui, sans-serif;
+  --f-figtree: 'Averta', system-ui, sans-serif;
+  --f-jakarta: 'Averta', system-ui, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -27,7 +34,7 @@ html, body { overflow: hidden; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: pan-x pan-y; }
 * { -webkit-tap-highlight-color: transparent; }
 body { background: #fff; color: var(--navy); font-family: var(--f-averta); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button { font: inherit; font-family: var(--f-averta); color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 p { margin: 0; }
 .app { position: absolute; top: 0; left: 0; right: 0; height: var(--alto-app, 100%); max-width: 480px; margin: 0 auto; transform: translateZ(0); overflow: hidden; background: #fff; }
 .screen { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
@@ -239,7 +246,7 @@ p { margin: 0; }
 .consejo p { flex: 1; font-family: var(--f-figtree); font-size: 14px; line-height: 20px; color: #454a66; }
 
 /* ---------- Biometría (proveedor FaceTec/Facephi) · lienzo 375×812 de Figma ---------- */
-.bio { background: #fff; font-family: 'Nunito', var(--f-figtree); color: #25262a; }
+.bio { background: #fff; font-family: var(--f-averta); color: #25262a; }
 .bio__stage { position: relative; width: 375px; height: max(812px, 100%); margin: 0 auto; animation: fadeIn .25s ease; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .bio__x { position: absolute; left: 310px; top: 62px; width: 44px; height: 44px; font-size: 20px; color: var(--primary); }
@@ -453,7 +460,7 @@ p { margin: 0; }
 .buscar__caja { height: 48px; padding: 10px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #083fd9; border-radius: 12px; transition: box-shadow .2s; }
 .buscar__caja.is-foco { border-color: #094aff; box-shadow: 0 0 0 1px #094aff; }
 .buscar__caja > i { width: 24px; text-align: center; color: #083fd9; font-size: 16px; }
-.buscar__caja input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; line-height: 24px; color: #25262a; }
+.buscar__caja input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-family: var(--f-averta); font-size: 16px; line-height: 24px; color: #25262a; }
 .buscar__caja input::placeholder { color: #848484; }
 .buscar__x { width: 24px; height: 24px; display: grid; place-items: center; color: #25262a; font-size: 16px; }
 .buscar__lista { position: absolute; z-index: 5; left: 0; right: 0; top: 56px; list-style: none; margin: 0; padding: 8px 16px; background: #fff; border-radius: 8px; box-shadow: 0 0 20px rgba(0,39,96,.15); animation: fadeIn .15s; }
@@ -549,7 +556,7 @@ p { margin: 0; }
 .bbus__caja > img { width: 20px; height: 20px; }
 .bbus__atras { width: 20px; height: 20px; display: grid; place-items: center; }
 .bbus__atras img { width: 20px; height: 20px; }
-.bbus__caja input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; color: #131252; caret-color: #084afe; }
+.bbus__caja input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-family: var(--f-averta); font-size: 14px; line-height: 20px; color: #131252; caret-color: #084afe; }
 .bbus__caja input::placeholder { color: #5b6078; }
 .bbus.is-foco .bbus__caja input::placeholder { color: #9aa0b4; }
 .bbus__x { width: 20px; height: 20px; border-radius: 10px; background: #c9cedc; display: grid; place-items: center; flex: none; }
@@ -606,11 +613,11 @@ p { margin: 0; }
 .vbanner__borde { position: absolute; top: -1px; bottom: -1px; left: 178px; height: calc(100% + 2px); width: auto; }
 .vbanner__txt { position: absolute; left: 19px; top: 15px; bottom: 15px; width: 150px; display: flex; flex-direction: column; justify-content: center; gap: 6px; align-items: flex-start; }
 .vbanner__kicker { display: flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: rgba(19,18,82,.6); border: 1px solid rgba(6,194,250,.5); backdrop-filter: blur(6px);
-  font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 9px; line-height: 13px; letter-spacing: .5px; color: #fff; }
+  font-family: var(--f-averta); font-weight: 800; font-size: 9px; line-height: 13px; letter-spacing: .5px; color: #fff; }
 .vbanner__kicker i { width: 6px; height: 6px; border-radius: 50%; background: #06c2fa; }
-.vbanner__t { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 20px; line-height: 23px; letter-spacing: -.4px; color: #fff; }
+.vbanner__t { font-family: var(--f-averta); font-weight: 800; font-size: 20px; line-height: 23px; letter-spacing: -.4px; color: #fff; }
 .vbanner__cta { display: flex; align-items: center; gap: 6px; padding: 8px 12px 8px 14px; border-radius: 999px; background: #06c2fa; box-shadow: 0 8px 24px -4px rgba(6,194,250,.45);
-  font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 12px; color: #131252; }
+  font-family: var(--f-averta); font-weight: 800; font-size: 12px; color: #131252; }
 .vbanner__cta img { width: 14px; height: 14px; }
 .bdots { display: flex; gap: 8px; justify-content: center; padding: 0 0 8px; margin-top: -8px; }
 .bdots i { width: 8px; height: 8px; border-radius: 999px; background: #667080; transition: width .25s, background .25s; }
@@ -689,7 +696,7 @@ p { margin: 0; }
 .hf__sel { position: relative; height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 1px solid #d1d6e5; border-radius: 12px; color: #5b6078; }
 .hf__sel.is-on { border: 2px solid #094aff; padding: 0 15px; color: #131252; }
 .hf__sel.is-on i:first-child { color: #094aff; }
-.hf__sel select { flex: 1; appearance: none; -webkit-appearance: none; border: 0; background: none; font: inherit; font-size: 14px; color: inherit; outline: 0; height: 100%; }
+.hf__sel select { flex: 1; appearance: none; -webkit-appearance: none; border: 0; background: none; font: inherit; font-family: var(--f-averta); font-size: 14px; color: inherit; outline: 0; height: 100%; }
 .hf__sel.is-on select { font-weight: 700; }
 .hf__sel i:last-child { font-size: 12px; color: #131252; pointer-events: none; }
 .hf__chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -808,9 +815,11 @@ p { margin: 0; }
 
 /* Home público: header fijo + tirar para actualizar (estilo app) */
 .home-scr { overscroll-behavior-y: none; -webkit-user-select: none; user-select: none; }
-.home > .hdr { position: sticky; top: 0; z-index: 6; }
+.home > .hdr, .vben--tirar > .hdr { position: sticky; top: 0; z-index: 6; }
+.vben--tirar { overscroll-behavior-y: none; -webkit-user-select: none; user-select: none; }
+.vben--tirar .vben__cont { will-change: transform; }
 .home__cuerpo { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 24px; will-change: transform; position: relative; z-index: 1; }
-.home__tiro { position: absolute; left: 50%; top: calc(var(--safe-top) + 92px); z-index: 5; width: 34px; height: 34px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(19,18,82,.16); display: grid; place-items: center; color: #8a90a8; font-size: 15px; pointer-events: none; transition: color .2s; }
-.home__tiro.is-listo { color: #094aff; }
-.home__cargando { position: absolute; inset: 0; z-index: 7; background: rgba(255,255,255,.72); display: grid; place-items: center; animation: fadeIn .2s; }
+.tirar__ico { position: absolute; left: 50%; top: calc(var(--safe-top) + 92px); z-index: 5; width: 34px; height: 34px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(19,18,82,.16); display: grid; place-items: center; color: #8a90a8; font-size: 15px; pointer-events: none; transition: color .2s; }
+.tirar__ico.is-listo { color: #094aff; }
+.tirar__velo { position: absolute; inset: 0; z-index: 70; background: rgba(255,255,255,.9); display: grid; place-items: center; animation: fadeIn .2s; }
 .spinner-anillo { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(9,74,255,.18); border-top-color: #094aff; animation: spin .8s linear infinite; }

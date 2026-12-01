@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Nav } from '../App';
 import { Carrusel as CarruselBanners } from '../ui/Carrusel';
+import { useTirar } from '../ui/useTirar';
 import { Raspa } from '../ui/Raspa';
 import { useCarga, SkVitrina, SkDetalle, SkGrilla, SkCarrusel, SkTitulo } from '../ui/Skeleton';
 import { HeaderPublico } from './Home';
@@ -205,13 +206,16 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
   const abrir = (b: Beneficio) => { if (q.trim()) recordar(q.trim()); cerrarBusqueda(); ctx.abrir(b.id); };
   // Skeletons: al entrar (vitrina completa) y al cambiar categoría, búsqueda o filtros (solo la lista)
   const cargando = useCarga(900);
-  const cargandoLista = useCarga(600, `${cat}|${resultado}|${filtro.region}|${filtro.subs.join()}`);
+  // Tirar para actualizar (header fijo, velo con spinner sobre toda la app)
+  const { desplaza, indicador, velo, vuelta } = useTirar(scr);
+  const cargandoLista = useCarga(600, `${cat}|${resultado}|${filtro.region}|${filtro.subs.join()}|${vuelta}`);
   const irCat = (c: Cat, sub?: string) => { cerrarBusqueda(); setQ(''); setCatS(c); setResultado(''); setFiltro({ region: '', subs: sub ? [sub] : [] }); };
 
   return (
-    <div className="screen vben" ref={scr}>
+    <div className="screen vben vben--tirar" ref={scr}>
       <HeaderPublico nav={nav} />
-      <div className="vben__cont">
+      {indicador}
+      <div className="vben__cont" style={desplaza}>
         <div className={'bbus' + (foco ? ' is-foco' : '')}>
           <div className="bbus__caja">
             {foco || resultado
@@ -323,7 +327,7 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
             </>}
           </section>
         ) : (<>
-          <Banners ctx={ctx} />
+          <Banners key={vuelta} ctx={ctx} />
           <Categorias cat={cat} setCat={setCat} />
           {cat === 'destacados' ? (<>
             <Titulo>Marcas destacadas</Titulo>
@@ -360,6 +364,7 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
           )}
         </>)}
       </div>
+      {velo}
       {hoja && <HojaFiltros cat={resultado ? 'salud' : cat} base={base} filtro={filtro} onCerrar={() => setHoja(false)} onAplicar={(f) => { setFiltro(f); setHoja(false); }} />}
     </div>
   );
