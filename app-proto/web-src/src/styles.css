@@ -805,3 +805,12 @@ p { margin: 0; }
 /* Confeti de marca */
 .confeti { position: absolute; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; }
 .confeti i { position: absolute; display: block; will-change: transform, opacity; }
+
+/* Home público: header fijo + tirar para actualizar (estilo app) */
+.home-scr { overscroll-behavior-y: none; -webkit-user-select: none; user-select: none; }
+.home > .hdr { position: sticky; top: 0; z-index: 6; }
+.home__cuerpo { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 24px; will-change: transform; position: relative; z-index: 1; }
+.home__tiro { position: absolute; left: 50%; top: calc(var(--safe-top) + 92px); z-index: 5; width: 34px; height: 34px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(19,18,82,.16); display: grid; place-items: center; color: #8a90a8; font-size: 15px; pointer-events: none; transition: color .2s; }
+.home__tiro.is-listo { color: #094aff; }
+.home__cargando { position: absolute; inset: 0; z-index: 7; background: rgba(255,255,255,.72); display: grid; place-items: center; animation: fadeIn .2s; }
+.spinner-anillo { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(9,74,255,.18); border-top-color: #094aff; animation: spin .8s linear infinite; }

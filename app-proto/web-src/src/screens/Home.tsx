@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Nav } from '../App';
 import { Carrusel } from '../ui/Carrusel';
 import { useCargaTrasSplash, SkHome } from '../ui/Skeleton';
@@ -42,16 +42,63 @@ function Dots({ n, on }: { n: number; on: number }) {
 export function Home({ nav }: { nav: Nav }) {
   const car = useRef<HTMLDivElement>(null);
   const cargando = useCargaTrasSplash(900);
+  // Tirar para actualizar: el header queda fijo, el contenido baja y aparece el ícono de recarga
+  const scr = useRef<HTMLDivElement>(null);
+  const [tiro, setTiro] = useState(0);
+  const [soltando, setSoltando] = useState(false);
+  const [actualizando, setActualizando] = useState(false);
+  const [orden, setOrden] = useState(0);
+  const UMBRAL = 70;
+  useEffect(() => {
+    const el = scr.current; if (!el) return;
+    let y0: number | null = null; let d = 0;
+    const ini = (y: number) => { if (el.scrollTop <= 0 && !actualizando) { y0 = y; d = 0; setSoltando(false); } };
+    const mov = (y: number, e?: Event) => {
+      if (y0 === null) return;
+      const dy = y - y0;
+      if (dy <= 0) { if (d) { d = 0; setTiro(0); } return; }
+      if (el.scrollTop > 0) return;
+      e?.preventDefault();
+      d = Math.min(120, dy * 0.45); setTiro(d);
+    };
+    const fin = () => {
+      if (y0 === null) return; y0 = null; setSoltando(true); setTiro(0);
+      if (d >= UMBRAL) {
+        setActualizando(true); navigator.vibrate?.(10);
+        setTimeout(() => { setOrden((o) => o + 1); setActualizando(false); }, 1400);
+      }
+      d = 0;
+    };
+    const ts = (e: TouchEvent) => ini(e.touches[0].clientY);
+    const tm = (e: TouchEvent) => mov(e.touches[0].clientY, e);
+    const md = (e: MouseEvent) => ini(e.clientY);
+    const mm = (e: MouseEvent) => { if (e.buttons === 1) mov(e.clientY); };
+    el.addEventListener('touchstart', ts, { passive: true });
+    el.addEventListener('touchmove', tm, { passive: false });
+    el.addEventListener('touchend', fin); el.addEventListener('touchcancel', fin);
+    el.addEventListener('mousedown', md); el.addEventListener('mousemove', mm); addEventListener('mouseup', fin);
+    return () => {
+      el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm);
+      el.removeEventListener('touchend', fin); el.removeEventListener('touchcancel', fin);
+      el.removeEventListener('mousedown', md); el.removeEventListener('mousemove', mm); removeEventListener('mouseup', fin);
+    };
+  }, [actualizando]);
+  const desplaza = { transform: tiro ? `translateY(${tiro}px)` : undefined, transition: soltando ? 'transform .35s cubic-bezier(.2,.9,.25,1)' : 'none' };
+  const slides = [...SLIDES.slice(orden % SLIDES.length), ...SLIDES.slice(0, orden % SLIDES.length)];
   return (
-    <div className="screen">
+    <div className="screen home-scr" ref={scr}>
       <div className="home">
-        {!cargando && <div className="home__montanas"><img src={`${A}montanas.svg`} alt="" /></div>}
+        {!cargando && <div className="home__montanas" style={desplaza}><img src={`${A}montanas.svg`} alt="" /></div>}
         <HeaderPublico nav={nav} />
+        <div className={'home__tiro' + (tiro >= UMBRAL ? ' is-listo' : '')} style={{ opacity: Math.min(1, tiro / 40), transform: `translateX(-50%) translateY(${tiro * 0.35}px) rotate(${tiro * 3}deg)` }} aria-hidden>
+          <i className="fa-solid fa-rotate-right" />
+        </div>
+        <div className="home__cuerpo" style={desplaza}>
 
         {cargando ? <SkHome /> : <>
         <div className="banner">
-          <Carrusel ancho={341} gap={12}>
-            {SLIDES.map((b) => (
+          <Carrusel key={orden} ancho={341} gap={12}>
+            {slides.map((b) => (
               <button key={b.h1} className="campana" aria-label={`${b.h1.replace('\n', ' ')}: ${b.p}`}
                 onClick={() => nav.push(b.ir)}>
                 <img className="campana__line" src={`${A}line.svg`} alt="" />
@@ -119,7 +166,9 @@ export function Home({ nav }: { nav: Nav }) {
           <Dots n={4} on={0} />
         </section>
         </>}
+        </div>
       </div>
+      {actualizando && <div className="home__cargando" role="status" aria-label="Actualizando"><span className="spinner-anillo" /></div>}
     </div>
   );
 }
