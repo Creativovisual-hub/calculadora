@@ -47,13 +47,8 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/(.*)",
       "destination": "/index.html"
     }
-  ],
-  "functions": {
-    "api/push.js": {
-      "maxDuration": 30
-    }
-  }
+  ]
 }
