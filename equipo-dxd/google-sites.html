@@ -794,6 +794,27 @@ html[data-theme=hc] .orb{display:none}
 #est .bg-shape-yellow,#est .bg-shape-sky,#est .app-navbar{display:none!important}
 @media (max-width:1023px){#est .panel-calculo{position:static!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;width:auto!important;max-height:none!important;overflow:visible!important;border-radius:16px!important;z-index:auto!important;padding:22px!important}#est .panel-calculo .panel-full-content{display:block!important}#est .panel-toggle-full,#est .panel-resumen-compacto{display:none!important}#est{padding-bottom:40px!important}}
 #est .modal-overlay{z-index:50}
+html:not([data-skin=claro]) #est #expedientesList .mini-tarea.off .stepper.tiempo-editable{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html[data-skin=claro] #est .mini-fase.arch{--phase-color:#9a5b00}html[data-skin=claro] #est .mini-fase.test{--phase-color:#0b6e80}html[data-skin=claro] #est .mini-fase.discovery{--phase-color:#1f5fd1}
+
+#est .mini-tarea.off label{opacity:1!important;color:var(--ink-soft)}
+#est .mini-tarea.off .stepper{opacity:1!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+#est .mini-tarea.off .stp-btn{visibility:hidden}
+#est .mini-tarea.off .stepper input,#est .mini-tarea.off .stp-u{color:var(--ink-soft)!important;-webkit-text-fill-color:currentColor;opacity:1!important;font-weight:500}
+#est .mini-tarea:not(.off){border-color:rgba(169,185,255,.45)!important}
+html[data-skin=claro] #est .mini-tarea{background:#fff;border:1px solid var(--line);border-radius:12px}
+html[data-skin=claro] #est .mini-tarea:not(.off){background:var(--acc-soft);border-color:#b9c7ff!important}
+html[data-skin=claro] #est .mini-tarea.off label,html[data-skin=claro] #est .mini-tarea.off .stepper input,html[data-skin=claro] #est .mini-tarea.off .stp-u{color:#5a6384!important}
+html[data-skin=claro] #est .mini-tarea:not(.off) .stepper{background:#fff!important}
+
+#est .exp-status.listo{background:rgba(255,183,3,.18)!important;color:#ffe2a3!important}
+#est .exp-status.revisado{background:rgba(22,163,74,.24)!important;color:#c6f6d5!important}
+html[data-skin=claro] #est .exp-status.listo{background:#fff4e0!important;color:#7a4a00!important}html[data-skin=claro] #est .exp-status.revisado{background:#e3f8ec!important;color:#11703d!important}
+#est .btn-rev{font-weight:700}#est .btn-rev[aria-pressed=true]{color:#7ee2a8!important}html[data-skin=claro] #est .btn-rev[aria-pressed=true]{color:#11703d!important}
+#est .revcount{margin:4px 0 14px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;background:rgba(255,183,3,.14);color:#ffe2a3}#est .revcount.ok{background:rgba(22,163,74,.2);color:#c6f6d5}
+html[data-skin=claro] #est .revcount{background:#fff4e0;color:#7a4a00}html[data-skin=claro] #est .revcount.ok{background:#e3f8ec;color:#11703d}
+#est .stepper input{width:46px!important}
+
 #est .ocr-status{margin:10px 0 0;font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px;background:rgba(127,127,170,.14)}
 
 #est{overflow:visible!important;overflow-x:clip!important}
@@ -1222,6 +1243,7 @@ html[data-skin=claro] .acard h3,html[data-skin=claro] .pushbox b,html[data-skin=
           <span id="totalHH" style="display:none;">0</span>
         </div>
 
+        <p class="revcount" id="revCount" role="status" aria-live="polite"></p>
         <div class="roles-box" id="rolesBox">
           <span class="roles-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -1776,55 +1798,68 @@ boot();
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
-// ---- Análisis por reglas (sin IA, sin tokens) ----
+// ---- Análisis por reglas (sin IA, sin tokens). Es una SUGERENCIA: la persona de UX revisa y ajusta. ----
 function analizarConReglas(textoOriginal) {
-  const t = ' ' + (textoOriginal || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + ' ';
+  const t = ' ' + (textoOriginal || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ') + ' ';
   const hay = re => re.test(t);
+  const cuenta = res => res.filter(re => re.test(t)).length;
   const sig = {
-    nuevo: hay(/\bnuev[oa]s?\b|desde cero|\bcrear\b|\blanzar|implementar|redisen|reemplaz|nueva funcionalidad|nuevo producto|nueva plataforma|nuevo modulo/),
-    ajuste: hay(/\bajust|corregir|\bbug|\berror(es)?\b|cambio menor|pequen[oa] cambio|cambiar (el |los |la |las )?(texto|copy|color|boton|label|icono)|actualizar (el )?(texto|copy)|agregar (un )?campo/),
-    complejo: hay(/\bflujo|onboarding|checkout|\bpago|registro|varios pasos|paso a paso|journey|\bproceso|tramite|solicitud|formulario|postulacion|contratacion|simulador|autenticacion|login/) || t.length > 700,
-    research: hay(/usuarios? reales|clientes reales|entrevist|research|investig|necesidad(es)? (de|del)|dolor(es)?|pain|hipotesis|descubr|comportamiento/),
-    competencia: hay(/competen|benchmark|mercado|referente|otros bancos|otras (apps|cajas|empresas)|mejores practicas/),
-    stake: hay(/stakeholder|\bnegocio|gerencia|\blegal|compliance|normativ|regulat|alinear|requerimiento|area de|areas de/),
-    datos: hay(/\bdatos?\b|metrica|analytics|\bkpi|conversion|tasa de|abandono|heuristic|auditor|reclamo|friccion/),
-    componentes: hay(/nuevo componente|componentes nuevos|nuevos componentes|design system|nuevo patron|nueva interfaz|nueva marca|rebrand|identidad visual/),
-    prototipo: hay(/prototip|\bdemo\b|maqueta|navegable|interactiv/),
-    pruebaMod: hay(/usuarios reales|clientes reales|moderad[ao]s? |test(s)? con usuarios|pruebas? con usuarios|presencial|usabilidad/),
-    pruebaNoMod: hay(/\bmaze\b|no moderad|remot[oa]|\ba\/b\b|encuesta|test rapido|validacion rapida/),
-    validar: hay(/\bvalid(ar|ado|ada|acion)|\bprobar\b|testear/)
+    nuevo: hay(/\bnuev[oa]s?\b|desde cero|\bcrear\b|\bcreacion\b|\blanzar|lanzamiento|implementar|redisen|reemplaz|reformul|digitaliz|habilitar (un|una|el|la) (nuev|flujo|servicio)|nueva funcionalidad|nuevo (producto|servicio|modulo|portal|canal|flujo)|mvp\b|sin (ir|tener que ir|acudir) a (la )?sucursal|en linea|online|autoatencion|autogestion|100% digital|desde (la )?(app|web|celular)|quiero poder|que (el|la|los|las) \w+ (pueda|puedan) (subir|pagar|solicitar|postular|contratar|resolver|descargar|cambiar|gestionar)/),
+    ajuste: hay(/\bajust|corregir|correccion|\bbug|\berror(es)?\b|cambio menor|pequen[oa] cambio|cambiar (el |los |la |las )?(texto|copy|color|boton|label|etiqueta|icono|mensaje|orden)|actualizar (el |los )?(texto|copy|contenido|monto|tasa|valor)|agregar (un |una )?(campo|link|enlace|check|texto|boton)|quitar (un |una |el |la )?(campo|boton|texto)|mejora menor|quick ?win/),
+    flujo: hay(/\bflujo|onboarding|checkout|\bpago|registro|enrolamiento|varios pasos|paso a paso|journey|\bproceso|tramite|solicitud|postulacion|formulario|contratacion|simulador|simulacion|autenticacion|\blogin\b|clave unica|validacion de identidad|firma|cotiza|reembolso|devolucion|reclamo/),
+    research: hay(/usuarios? reales|clientes reales|afiliados reales|entrevist|research|investig|necesidad(es)? (de|del)|dolor(es)?|pain|hipotesis|descubr|comportamiento|no sabemos|entender (a|por que|como)|focus group/),
+    competencia: hay(/competen|benchmark|mercado|referente|otros bancos|otras (apps|cajas|empresas|isapres|afp)|mejores practicas|como lo hacen/),
+    stake: hay(/stakeholder|\bnegocio|gerencia|\blegal|compliance|normativ|regulat|superintendencia|suseso|\bcmf\b|ley\b|alinear|requerimiento|area de|areas de|riesgo|auditoria interna|comite/),
+    datos: hay(/\bdatos?\b|metrica|analytics|\bkpi|conversion|tasa de|abandono|heuristic|auditor|reclamos?|friccion|\bnps\b|\bcsat\b|tiempo de (respuesta|gestion)|llamados al call|call ?center/),
+    componentes: hay(/nuevo componente|componentes nuevos|nuevos componentes|nuevo patron|patrones nuevos|nueva interfaz|nueva marca|rebrand|identidad visual|ilustracion|iconografia|dashboard|grafico|visualizacion de datos|tabla compleja/),
+    prototipo: hay(/prototip|\bdemo\b|maqueta|navegable|interactiv|mockup/),
+    pruebaMod: hay(/usuarios reales|clientes reales|afiliados reales|moderad[ao]s? |test(s)? con usuarios|pruebas? con usuarios|presencial|usabilidad|en sucursal/),
+    pruebaNoMod: hay(/\bmaze\b|no moderad|remot[oa]|\ba\/b\b|ab test|encuesta|test rapido|validacion rapida|prueba rapida|first click|card sorting|tree test/),
+    validar: hay(/\bvalid(ar|ado|ada|acion)|\bprobar\b|testear|medir (el )?impacto/),
+    sensible: hay(/adultos? mayor|pensionad|discapacid|accesib|lector de pantalla|baja alfabetizacion|vulnerab/),
+    multicanal: cuenta([/\bapp\b|aplicacion|movil|celular/, /\bweb\b|sitio|portal|sucursal virtual/, /sucursal|presencial|call ?center|whatsapp|totem/]) >= 2,
+    integracion: hay(/integra(r|cion)|\bapi\b|servicio externo|sistema (legado|core)|backoffice|back office|\bsap\b|proveedor externo|terceros/),
+    // dominio Caja Los Andes / DXD
+    dominio: hay(/licencia(s)? medica|credito social|credito|asignacion familiar|seguro|turismo|beneficio|ahorro|bono|subsidio|prestacion|afiliad|pensionad|empresa adherente|leasing|cuota/)
   };
   const soloAjuste = sig.ajuste && !sig.nuevo && !sig.componentes;
-  const sel = [];
+  // puntaje de complejidad (0 = muy simple, 6+ = muy complejo)
+  const score = (sig.nuevo ? 2 : 0) + (sig.flujo ? 1 : 0) + (sig.multicanal ? 1 : 0) + (sig.integracion ? 1 : 0) + (sig.stake ? 1 : 0) + (sig.sensible ? 1 : 0) + (t.length > 900 ? 1 : 0) - (soloAjuste ? 2 : 0);
+  const complejo = score >= 3 || (sig.nuevo && sig.flujo);
+  const sel = [], dias = {};
   const add = (id, razon) => { if (!sel.some(s => s.id === id)) sel.push({ id, razon }); };
 
   // Discovery
-  if (sig.competencia || (sig.nuevo && sig.complejo && !soloAjuste)) add('chk-bench', sig.competencia ? 'Menciona competencia o referentes del mercado' : 'Iniciativa nueva y compleja: conviene comparar referentes');
-  if (sig.stake || (sig.nuevo && !soloAjuste)) add('chk-stake', sig.stake ? 'Involucra negocio, áreas o requisitos a alinear' : 'Iniciativa nueva: alinear alcance con stakeholders');
-  if (sig.research) add('chk-user', 'Pide entender o validar con usuarios reales');
-  if (sig.datos || (hay(/redisen|reemplaz|mejorar/) && !soloAjuste)) add('chk-audit', sig.datos ? 'Menciona datos, métricas o fricciones actuales' : 'Mejora de algo existente: revisar estado actual');
-  // Arquitectura
-  if (sig.complejo && !soloAjuste) add('chk-flow', 'Incluye un flujo o proceso de varios pasos');
-  if (!soloAjuste || sig.complejo) {
-    if (sig.nuevo && sig.complejo) add('chk-wire-com', 'Flujo nuevo o complejo');
+  if (sig.competencia || (complejo && !soloAjuste)) add('chk-bench', sig.competencia ? 'Menciona competencia o referentes' : 'Iniciativa compleja: conviene mirar referentes');
+  if (sig.stake || (sig.nuevo && !soloAjuste)) add('chk-stake', sig.stake ? 'Involucra negocio, normativa o áreas a alinear' : 'Iniciativa nueva: alinear alcance con stakeholders');
+  if (sig.research || sig.sensible || (complejo && sig.dominio && !soloAjuste)) add('chk-user', sig.sensible ? 'Público sensible (ej. adultos mayores): entender sus necesidades' : sig.research ? 'Pide entender o validar con usuarios reales' : 'Flujo complejo de negocio: conviene escuchar a afiliados');
+  if (sig.datos || (hay(/redisen|reemplaz|mejorar|optimizar/) && !soloAjuste)) add('chk-audit', sig.datos ? 'Menciona datos, métricas, reclamos o fricciones' : 'Mejora de algo existente: revisar el estado actual');
+  // Arquitectura y wireframes
+  if ((sig.flujo || sig.multicanal) && !soloAjuste) add('chk-flow', sig.multicanal ? 'Cruza varios canales (app, web, sucursal…)' : 'Incluye un flujo o proceso de varios pasos');
+  if (!soloAjuste || sig.flujo) {
+    if (complejo) add('chk-wire-com', 'Flujo nuevo o de alta complejidad');
     else add('chk-wire-sim', 'Cambio acotado sobre un flujo simple');
   }
   // Diseño UI
-  if (sig.componentes || (sig.nuevo && sig.complejo && !soloAjuste)) add('chk-ui-new', sig.componentes ? 'Requiere componentes o patrones nuevos' : 'Pantallas nuevas que pueden requerir componentes');
+  if (sig.componentes || (complejo && sig.nuevo && !soloAjuste)) add('chk-ui-new', sig.componentes ? 'Requiere componentes o patrones nuevos' : 'Pantallas nuevas que pueden requerir componentes');
   else add('chk-ui-act', 'Se puede resolver con el Design System actual');
-  if (sig.prototipo || (sig.validar && !soloAjuste) || (sig.nuevo && sig.complejo && !soloAjuste)) add('chk-proto', sig.prototipo ? 'Pide un prototipo o maqueta navegable' : 'Necesita prototipo para validar el flujo');
+  if (sig.prototipo || (sig.validar && !soloAjuste) || (complejo && !soloAjuste)) add('chk-proto', sig.prototipo ? 'Pide un prototipo o maqueta' : 'Conviene prototipar para validar el flujo');
   // Testing & Handoff
-  if (sig.pruebaMod || (sig.research && sig.validar)) add('chk-test-mod', 'Pide validar con usuarios reales');
+  if (sig.pruebaMod || sig.sensible || (sig.research && sig.validar)) add('chk-test-mod', sig.sensible ? 'Público sensible: validar en sesiones moderadas' : 'Pide validar con usuarios reales');
   if (sig.pruebaNoMod) add('chk-test-nomod', 'Menciona pruebas remotas, rápidas o encuestas');
-  else if (!sel.some(s => s.id === 'chk-test-mod') && sig.validar && !soloAjuste) add('chk-test-nomod', 'Validación rápida sin moderador');
+  else if (!sel.some(s => s.id === 'chk-test-mod') && (sig.validar || complejo) && !soloAjuste) add('chk-test-nomod', 'Validación rápida sin moderador');
   add('chk-handoff', 'Toda historia termina en entrega a desarrollo');
 
-  const tipo = soloAjuste ? 'Ajuste acotado sobre algo existente'
-    : (sig.nuevo && sig.complejo) ? 'Iniciativa nueva con flujo complejo'
-    : sig.nuevo ? 'Iniciativa nueva de alcance medio'
-    : sig.complejo ? 'Mejora sobre un flujo existente'
-    : 'Cambio de alcance acotado';
-  return { resumen: tipo + ' (estimado por reglas, sin IA).', seleccion: sel };
+  // Ajuste sugerido de días según alcance (la persona de UX puede cambiarlos)
+  const sube = (id, d, porque) => { if (sel.some(s => s.id === id)) { dias[id] = d; const s = sel.find(x => x.id === id); s.razon += ' · ' + porque; } };
+  if (sig.multicanal) { sube('chk-ui-new', 12, 'más días por diseñar para varios canales'); sube('chk-ui-act', 5, 'más días por diseñar para varios canales'); sube('chk-flow', 4, 'flujo en varios canales'); }
+  if (sig.integracion) { sube('chk-handoff', 3, 'integraciones con otros sistemas'); sube('chk-flow', Math.max(dias['chk-flow'] || 3, 4), 'integraciones con otros sistemas'); }
+  if (sig.stake && hay(/normativ|regulat|superintendencia|suseso|\bcmf\b|legal|ley\b/)) sube('chk-stake', 5, 'requiere validación normativa o legal');
+  if (soloAjuste && !sig.flujo) { sube('chk-ui-act', 1, 'ajuste puntual'); sube('chk-handoff', 1, 'ajuste puntual'); }
+
+  const nivel = soloAjuste ? 'Ajuste acotado' : score >= 5 ? 'Iniciativa de alta complejidad' : complejo ? 'Iniciativa compleja' : sig.nuevo ? 'Iniciativa nueva de alcance medio' : 'Mejora de alcance medio';
+  const notas = [sig.multicanal && 'varios canales', sig.integracion && 'integraciones', sig.sensible && 'público sensible', sig.stake && 'negocio/normativa'].filter(Boolean);
+  return { resumen: nivel + (notas.length ? ' (' + notas.join(', ') + ')' : '') + '. Sugerencia por reglas: revisa y ajusta tareas y días.', seleccion: sel, dias };
 }
 
 // ---- Catálogo de tareas: fuente única de verdad ----
@@ -2087,6 +2122,7 @@ function crearExpediente(nombre, texto, origen) {
     texto: texto,
     origen: origen || 'archivo',
     estado: 'pendiente',
+    revisado: false,
     marcado: new Set(),
     razones: {},
     resumen: '',
@@ -2098,6 +2134,12 @@ function crearExpediente(nombre, texto, origen) {
   return exp;
 }
 
+function toggleRevisado(id) {
+  const exp = expedientes.find(x => x.id === id); if (!exp) return;
+  exp.revisado = !exp.revisado; renderAll(); recalcularTotales();
+  const b = document.querySelector(`.exp-card .btn-rev[onclick="toggleRevisado(${id})"]`); if (b) b.focus();
+  if (typeof toast === 'function') toast(exp.revisado ? 'Historia marcada como revisada' : 'Historia vuelve a "por revisar"');
+}
 function eliminarExpediente(id) {
   expedientes = expedientes.filter(x => x.id !== id);
   renderAll();
@@ -2144,7 +2186,7 @@ function renderExpedienteCard(exp) {
             <input type="checkbox" class="task-checkbox" data-exp-id="${exp.id}" data-task-id="${t.id}" ${checked} aria-label="Incluir ${escapeHtml(t.label)} en la estimación">
             ${escapeHtml(t.label)}
           </label>
-          <div class="mini-right">${badge}<div class="tiempo-badge tiempo-editable stepper" data-html2canvas-ignore="true"><button type="button" class="stp-btn" data-step="-1" ${checked ? '' : 'disabled'} aria-label="Restar un día a ${escapeHtml(t.label||'la tarea')}">−</button><input type="number" inputmode="numeric" step="1" min="1" class="dias-input" data-exp-id="${exp.id}" data-task-id="${t.id}" value="${diasActual}" ${checked ? '' : 'disabled'} aria-label="Días para ${escapeHtml(t.label||'la tarea')}"><span class="stp-u" aria-hidden="true">días</span><button type="button" class="stp-btn" data-step="1" aria-label="Sumar un día a ${escapeHtml(t.label||'la tarea')}" ${checked ? '' : 'disabled'}>+</button></div></div>
+          <div class="mini-right">${badge}<div class="tiempo-badge tiempo-editable stepper" data-html2canvas-ignore="true"><button type="button" class="stp-btn" data-step="-1" ${checked ? '' : 'disabled'} aria-label="Restar un día a ${escapeHtml(t.label||'la tarea')}">−</button><input type="number" inputmode="decimal" step="0.5" min="0.5" class="dias-input" data-exp-id="${exp.id}" data-task-id="${t.id}" value="${diasActual}" ${checked ? '' : 'disabled'} aria-label="Días para ${escapeHtml(t.label||'la tarea')}"><span class="stp-u" aria-hidden="true">días</span><button type="button" class="stp-btn" data-step="1" aria-label="Sumar un día a ${escapeHtml(t.label||'la tarea')}" ${checked ? '' : 'disabled'}>+</button></div></div>
         </div>`;
     }).join('');
 
@@ -2156,7 +2198,7 @@ function renderExpedienteCard(exp) {
             ${escapeHtml(t.label)}
           </label>
           <div class="mini-right" data-html2canvas-ignore="true">
-            <div class="tiempo-badge tiempo-editable stepper" data-html2canvas-ignore="true"><button type="button" class="stp-btn" data-step="-1" aria-label="Restar un día a ${escapeHtml(t.label||t.nombre||'la tarea')}">−</button><input type="number" inputmode="numeric" step="1" min="1" class="dias-input-custom" data-exp-id="${exp.id}" data-custom-id="${t.id}" value="${t.dias}" aria-label="Días para ${escapeHtml(t.label||t.nombre||'la tarea')}"><span class="stp-u" aria-hidden="true">días</span><button type="button" class="stp-btn" data-step="1" aria-label="Sumar un día a ${escapeHtml(t.label||t.nombre||'la tarea')}">+</button></div>
+            <div class="tiempo-badge tiempo-editable stepper" data-html2canvas-ignore="true"><button type="button" class="stp-btn" data-step="-1" aria-label="Restar un día a ${escapeHtml(t.label||t.nombre||'la tarea')}">−</button><input type="number" inputmode="decimal" step="0.5" min="0.5" class="dias-input-custom" data-exp-id="${exp.id}" data-custom-id="${t.id}" value="${t.dias}" aria-label="Días para ${escapeHtml(t.label||t.nombre||'la tarea')}"><span class="stp-u" aria-hidden="true">días</span><button type="button" class="stp-btn" data-step="1" aria-label="Sumar un día a ${escapeHtml(t.label||t.nombre||'la tarea')}">+</button></div>
             <button class="btn-del-tarea" aria-label="Quitar la tarea ${escapeHtml(t.label)}" title="Quitar tarea" onclick="eliminarTareaCustom(${exp.id}, '${t.id}')">✕</button>
           </div>
         </div>`).join('');
@@ -2184,7 +2226,7 @@ function renderExpedienteCard(exp) {
     <div class="exp-card">
       <div class="exp-head">
         <div class="exp-title">
-          <span class="exp-status ${exp.estado}">${estadoLabel(exp.estado)}</span>
+          <span class="exp-status ${exp.revisado ? 'revisado' : exp.estado}">${estadoLabel(exp.revisado ? 'revisado' : exp.estado)}</span>
           <span class="name" title="${escapeHtml(exp.nombre)}">${escapeHtml(exp.nombre)}</span>
         </div>
         <div class="exp-actions" data-html2canvas-ignore="true">
@@ -2198,7 +2240,8 @@ function renderExpedienteCard(exp) {
           <button class="btn-texto" onclick="encolarAnalisis(${exp.id})" ${exp.estado === 'analizando' ? 'disabled' : ''}>
             ${exp.estado === 'analizando' ? '<span class="spinner"></span>' : (exp.estado === 'listo' || exp.estado === 'error' ? '↻ Reanalizar' : '✨ Analizar')}
           </button>
-          <button class="btn-texto danger" onclick="eliminarExpediente(${exp.id})">✕</button>
+          ${exp.estado === 'listo' ? `<button class="btn-texto btn-rev" aria-pressed="${exp.revisado ? 'true' : 'false'}" onclick="toggleRevisado(${exp.id})">${exp.revisado ? '✓ Revisada' : 'Marcar como revisada'}</button>` : ''}
+          <button class="btn-texto danger" aria-label="Quitar la historia ${escapeHtml(exp.nombre)}" onclick="eliminarExpediente(${exp.id})">✕</button>
         </div>
       </div>
       <div class="exp-body">
@@ -2275,7 +2318,7 @@ function eliminarTareaCustom(expId, taskId) {
 }
 
 function estadoLabel(estado) {
-  return { pendiente:'Pendiente', analizando:'Analizando…', listo:'Analizado', error:'Sin analizar' }[estado] || estado;
+  return { pendiente:'Pendiente', analizando:'Analizando…', listo:'Sugerida · por revisar', error:'Sin analizar', revisado:'Revisada por UX' }[estado] || estado;
 }
 
 function escapeHtml(str) {
@@ -2355,7 +2398,7 @@ document.getElementById('expedientesList').addEventListener('change', function(e
 document.getElementById('expedientesList').addEventListener('click', function(e) {
   const b = e.target.closest('.stp-btn'); if (!b) return;
   const inp = b.parentNode.querySelector('input'); if (!inp) return;
-  const v = Math.max(1, (Math.round(parseFloat(inp.value)) || 1) + parseInt(b.dataset.step, 10));
+  const v = Math.max(0.5, (Math.round((parseFloat(inp.value) || 1) * 2) / 2) + parseInt(b.dataset.step, 10));
   inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true }));
 });
 document.getElementById('expedientesList').addEventListener('input', function(e) {
@@ -2370,7 +2413,7 @@ document.getElementById('expedientesList').addEventListener('input', function(e)
   const expId = parseInt(e.target.dataset.expId, 10);
   const exp = expedientes.find(x => x.id === expId);
   if (!exp) return;
-  const valor = Math.round(parseFloat(e.target.value));
+  const valor = Math.round(parseFloat(String(e.target.value).replace(',', '.')) * 2) / 2;
 
   if (esCatalogo) {
     const taskId = e.target.dataset.taskId;
@@ -2449,6 +2492,7 @@ function recalcularTotales() {
   document.getElementById('totalDias').textContent = total;
   document.getElementById('totalSemanas').textContent = (total / 5).toFixed(1);
   document.getElementById('totalHus').textContent = expedientes.length;
+  { const rc = document.getElementById('revCount'); if (rc) { const n = expedientes.length, r = expedientes.filter(x => x.revisado).length; rc.hidden = !n; rc.className = 'revcount' + (n && r === n ? ' ok' : ''); rc.textContent = n ? (r === n ? 'Todas las historias fueron revisadas por UX.' : 'Revisadas por UX: ' + r + ' de ' + n + '. Revisa tareas y días antes de cerrar el QBR.') : ''; } }
   renderResumenIniciativas();
   document.getElementById('sub-discovery').textContent = porFase.discovery;
   document.getElementById('sub-arch').textContent = porFase.arch;
@@ -2606,6 +2650,8 @@ async function analizarExpediente(id, intento) {
       exp.razones[item.id] = item.razon || '';
     });
     exp.resumen = parsed.resumen || '';
+    exp.diasOverride = Object.assign({}, parsed.dias || {});
+    exp.revisado = false;
     exp.estado = 'listo';
   } catch (err) {
     if (colaCancelada) {
@@ -2761,7 +2807,7 @@ function construirLibroExcel() {
   // Hoja "Resumen": todo por fórmula, apuntando a la hoja de cada iniciativa.
   // "Roles Necesarios" aquí es la PROPORCIÓN real que consume cada iniciativa
   // (puede ser 0.5, 1, 1.5...), no un mínimo forzado a 1 como el total global.
-  const resumenAoa = [["Iniciativa", "Resumen", "Cant. Tareas", "Días", "HH", "Semanas", "Roles (proporción individual)"]];
+  const resumenAoa = [["Iniciativa", "Resumen", "Cant. Tareas", "Días", "HH", "Semanas", "Roles (proporción individual)", "Revisión UX"]];
   const wsResumen = XLSX.utils.aoa_to_sheet(resumenAoa);
 
   let fila = 2;
@@ -2774,6 +2820,7 @@ function construirLibroExcel() {
     wsResumen[`E${fila}`] = { t: 'n', f: `${ref}!B${FILA_HH}`, v: meta.totalHH };
     wsResumen[`F${fila}`] = { t: 'n', f: `${ref}!B${FILA_SEMANAS}`, v: meta.totalDias / 5 };
     wsResumen[`G${fila}`] = { t: 'n', f: `${ref}!B${FILA_ROLES}`, v: meta.roles };
+    wsResumen[`H${fila}`] = { t: 's', v: exp.revisado ? 'Revisada' : 'Por revisar' };
     fila++;
   });
 
@@ -2802,7 +2849,7 @@ function construirLibroExcel() {
   };
 
   wsResumen['!cols'] = [{ wch: 28 }, { wch: 55 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 26 }];
-  wsResumen['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: filaTotal - 1, c: 6 } });
+  wsResumen['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: filaTotal - 1, c: 7 } });
 
   // Orden de pestañas: Resumen primero, luego Parámetros, luego cada iniciativa
   XLSX.utils.book_append_sheet(workbook, wsResumen, 'Resumen');
