@@ -5,13 +5,14 @@ import { Recuperar, NoAfiliado } from './screens/Recuperar';
 import { Biometria } from './screens/Biometria';
 import { IdentidadOk, CrearClave } from './screens/CrearClave';
 import { Bienvenida } from './screens/Bienvenida';
+import { MiPerfil, EditarPerfil, PERFIL_INICIAL, type DatosPerfil, type Aviso } from './screens/Perfil';
 import { HomePrivado } from './screens/HomePrivado';
 import { Sucursales } from './screens/Sucursales';
 import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios';
 import { LoginRapido } from './screens/Login';
 import { NavBar, type Tab } from './ui/NavBar';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'perfil' | 'editarPerfil';
 export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
 type Entrada = { id: number; r: Route; p?: string };
 type Anim = 'push' | 'pop' | 'fade' | 'none';
@@ -28,6 +29,8 @@ export default function App() {
   const [historial, setHistorial] = useState<string[]>([]);
   const [volverBen, setVolverBen] = useState(false);
   const [barra, setBarra] = useState(true);
+  const [perfil, setPerfil] = useState<DatosPerfil>(PERFIL_INICIAL);
+  const [avisoPerfil, setAvisoPerfil] = useState<Aviso>(null);
   const timer = useRef<number>(0);
   const animar = useCallback((a: Anim) => {
     setAnim(a); clearTimeout(timer.current);
@@ -68,13 +71,14 @@ export default function App() {
   // Color de la zona de la hora según la pantalla: azul si su parte superior es azul, blanco si es blanca
   const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido'];
   const arribaAzul = AZUL.includes(stack[stack.length - 1].r);
+  const arribaGris = ['perfil', 'editarPerfil'].includes(stack[stack.length - 1].r);
   useEffect(() => {
-    const color = arribaAzul ? '#191467' : '#ffffff';
+    const color = arribaAzul ? '#191467' : arribaGris ? '#f4f4f8' : '#ffffff';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
     // La zona de la hora muestra el fondo de la página: mismo color que la parte de arriba de la pantalla
     document.documentElement.style.backgroundColor = color;
     document.body.style.backgroundColor = color;
-  }, [arribaAzul]);
+  }, [arribaAzul, arribaGris]);
   // Botón/gesto "atrás" del teléfono
   useEffect(() => { const f = () => back(); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [back]);
 
@@ -85,6 +89,7 @@ export default function App() {
     setStack((s) => { const i = s.map((x) => x.r).lastIndexOf('beneficio'); return i >= 0 ? s.slice(0, i + 1) : s; });
     animar('pop');
   };
+  const pctx = { datos: perfil, setDatos: setPerfil, aviso: avisoPerfil, setAviso: setAvisoPerfil };
   const pantalla = (e: Entrada) => {
     switch (e.r) {
       case 'home': return <Home nav={nav} />;
@@ -101,6 +106,8 @@ export default function App() {
       case 'beneficios': return <Beneficios nav={nav} ctx={ctx} />;
       case 'beneficio': return <DetalleBeneficio nav={nav} id={e.p ?? 'salcobrand'} sesion={sesion} ctx={ctx} onObtener={() => { setVolverBen(true); nav.push('loginRapido'); }} />;
       case 'loginRapido': return <LoginRapido nav={nav} onOk={alBeneficio} />;
+      case 'perfil': return <MiPerfil nav={nav} ctx={pctx} />;
+      case 'editarPerfil': return <EditarPerfil nav={nav} ctx={pctx} abrirAgregar={e.p === 'agregar'} />;
       default: return <Pendiente nombre={e.r} nav={nav} />;
     }
   };
