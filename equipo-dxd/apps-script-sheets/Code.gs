@@ -4,7 +4,7 @@
  * Instalación (con la cuenta de Google de Caja):
  *  1. Crea una hoja de cálculo nueva: "Equipo DXD – datos".
  *  2. En la hoja: Extensiones → Apps Script. Pega este archivo en Code.gs.
- *     Agrega un archivo HTML llamado Index con el dashboard (Index.html).
+ *     Agrega dos archivos HTML: Index (estructura y lógica) y Estilos (CSS).
  *     (Opcional) Agrega un archivo Datos.gs con los datos actuales del equipo.
  *  3. Arriba elige la función "instalar" y toca Ejecutar. Autoriza los permisos.
  *     Crea las pestañas, importa los datos y programa el aviso diario de cumpleaños.
@@ -32,7 +32,10 @@ var ESQUEMA = {
 // ---------------------------------------------------------------- página
 // El dashboard vive en el archivo Index.html de este mismo proyecto (nada se descarga desde fuera de Caja).
 function doGet() {
-  var app = HtmlService.createHtmlOutputFromFile('Index').getContent();
+  // Index.html (estructura y lógica) + Estilos.html (CSS): se unen aquí.
+  var css = HtmlService.createHtmlOutputFromFile('Estilos').getContent();
+  var app = HtmlService.createHtmlOutputFromFile('Index').getContent()
+    .replace('<!--ESTILOS-->', function () { return css; });
   var html =
     '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Equipo DXD</title>' +
     '<style>html,body{margin:0;min-height:100%;background:#05062a;color:#fff;font:16px system-ui,sans-serif}' +
