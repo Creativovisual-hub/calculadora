@@ -210,7 +210,6 @@ export function EditarPerfil({ nav, ctx, abrirAgregar }: { nav: Nav; ctx: Perfil
     if (c.id === sel) setSel(nuevaSel ?? null);
     setHoja(null);
   };
-  const deshacer = (id: string) => { setBorrar(borrar.filter((x) => x !== id)); if (!selFinal && orig.sel === id) setSel(id); };
   const elegir = (c: Cuenta) => { if (borrar.includes(c.id)) return; setSel(c.id); };
 
   const agregar = (c: Cuenta) => {
@@ -250,7 +249,7 @@ export function EditarPerfil({ nav, ctx, abrirAgregar }: { nav: Nav; ctx: Perfil
     <div className="screen pf">
       <Encabezado titulo="Editar mis datos" onVolver={nav.back} />
       <AvisoCambio aviso={aviso} onCerrar={() => setAviso(null)} />
-      <main className="pf__cont">
+      <main className="pf__cont pf__cont--pie">
         <Identidad />
         <section className="pf-card pf-card--form">
           <div className="pf-card__enc">
@@ -276,28 +275,26 @@ export function EditarPerfil({ nav, ctx, abrirAgregar }: { nav: Nav; ctx: Perfil
             <h2 className="pf-card__h">Medios de pago</h2>
             <p className="pf-card__sub">Elige dónde recibes tus pagos. Puedes tener hasta 3 cuentas.</p>
           </div>
-          {cuentas.length === 0 && <Vacio />}
-          {cuentas.length > 0 && vivas.length > 0 && !selFinal && <p className="pf-nota" role="status"><i className="fa-solid fa-circle-info" />Aún no eliges dónde recibir tus pagos. Toca una cuenta para elegirla.</p>}
-          {cuentas.map((c) => {
-            const marcada = borrar.includes(c.id), elegida = c.id === sel && !marcada;
+          {vivas.length === 0 && <Vacio />}
+          {vivas.length > 0 && !selFinal && <p className="pf-nota" role="status"><i className="fa-solid fa-circle-info" />Aún no eliges dónde recibir tus pagos. Toca una cuenta para elegirla.</p>}
+          {vivas.map((c) => {
+            // Al confirmar «Sí, eliminar» la cuenta sale de la lista (sin deshacer); el cambio se confirma con biometría al guardar
+            const elegida = c.id === sel;
             return (
               <div key={c.id} className="pf-cb-wrap">
-                <div className={'pf-cb' + (elegida ? ' is-sel' : '') + (marcada ? ' is-borrar' : '')} role="radio" aria-checked={elegida} tabIndex={marcada ? -1 : 0}
+                <div className={'pf-cb' + (elegida ? ' is-sel' : '')} role="radio" aria-checked={elegida} tabIndex={0}
                   onClick={() => elegir(c)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); elegir(c); } }}>
                   {elegida ? <img className="pf-cb__radio" src={`${A}radio-on.svg`} alt="" width={24} height={24} /> : <span className="pf-cb__radio pf-cb__radio--off" />}
                   <span className="pf-cb__txt">
                     <span className="pf-cb__fila"><b>{c.banco}</b>{elegida && <span className="pf-cb__chip">Seleccionada</span>}</span>
-                    <span className="pf-cb__det">{marcada ? 'Se eliminará al guardar' : c.detalle}</span>
+                    <span className="pf-cb__det">{c.detalle}</span>
                   </span>
-                  {marcada
-                    ? <button className="pf-cb__deshacer" onClick={(e) => { e.stopPropagation(); deshacer(c.id); }}>Deshacer</button>
-                    : <button className="pf-cb__borrar" aria-label={`Eliminar ${c.banco}`} onClick={(e) => { e.stopPropagation(); tocarBorrar(c); }}><i className="fa-regular fa-trash-can" /></button>}
+                  <button className="pf-cb__borrar" aria-label={`Eliminar ${c.banco}`} onClick={(e) => { e.stopPropagation(); tocarBorrar(c); }}><i className="fa-regular fa-trash-can" /></button>
                 </div>
-                {marcada && vivas.length === 0 && <p className="pf-nota" role="status"><i className="fa-solid fa-circle-info" />Si la eliminas, no tendrás una cuenta para recibir tus pagos hasta que agregues otra.</p>}
               </div>
             );
           })}
-          <button className="pf-agregar" disabled={lleno} onClick={() => setHoja('agregar')}><i className="fa-regular fa-square-plus" />{cuentas.length === 0 ? 'Agregar cuenta' : 'Agregar otra cuenta'}</button>
+          <button className="pf-agregar" disabled={lleno} onClick={() => setHoja('agregar')}><i className="fa-regular fa-square-plus" />{vivas.length === 0 ? 'Agregar cuenta' : 'Agregar otra cuenta'}</button>
           {lleno && <p className="pf-card__nota">Llegaste al máximo de 3 cuentas. Para agregar otra, primero elimina una.</p>}
         </section>
         <div className="pf-acciones">
@@ -407,7 +404,7 @@ function HojaBorrar({ cuenta, esSel, otras, onCerrar, onBorrar }: { cuenta: Cuen
         <p className="pf-hoja__sub">
           {unica ? 'Es tu única cuenta. Si la eliminas, no tendrás dónde recibir tus pagos hasta que agregues otra.'
             : esSel ? 'Aquí recibes tus pagos. Te recomendamos elegir dónde recibirlos desde ahora.'
-              : `${cuenta.detalle.replace(/^Nueva · /, '')}. Se quitará de tu lista al guardar tus cambios.`}
+              : `${cuenta.detalle.replace(/^Nueva · /, '')}. Se quitará de tu lista y el cambio se confirma al guardar.`}
         </p>
       </div>
       {esSel && !unica && (
