@@ -331,3 +331,13 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 - U-06 «Revisa tus cambios» se rediseñó como un resumen ordenado: correo, cuenta de pago (con «Antes: TAPP») y cuenta eliminada; CTA «Confirmar datos».
 - **U-15 Mi Perfil sin cuentas** (`903:15834`) y **U-16 Editar sin cuentas** (`903:15917`): una persona puede no tener ninguna cuenta registrada. Se muestra «Aún no tienes una cuenta · Agrégala para recibir tus pagos y beneficios.»; en Mi Perfil con el enlace «Agregar cuenta» (abre Editar con la hoja U-04) y en Editar con el botón «Agregar cuenta». La primera cuenta que agregas queda seleccionada sola.
 - **Regla de la cuenta seleccionada:** si tienes otras cuentas, no se puede eliminar; su papelero se ve gris y al tocarlo aparece la nota de U-12 («Para eliminarla, primero elige otra.»).
+
+### Ajuste v3.2 · eliminar sin deshacer, biometría real y «Guardar cambios» fijo
+- **Eliminar una cuenta siempre pide confirmación** («¿Eliminar Banco de Chile?» · «Sí, eliminar» / «Cancelar»). Al confirmar, la cuenta sale de la lista; **no hay «Deshacer»** (el servicio no lo permite). El cambio se confirma con biometría al guardar.
+  - U-17 (`920:16615`): cuenta no seleccionada.
+  - U-12 (`920:16393`): la seleccionada, con otras cuentas. Recomienda elegir dónde recibir los pagos: otra cuenta (la primera, «Recomendada») o **«Ninguna por ahora»** («No podremos depositarte hasta que elijas una.»).
+  - U-13 (`920:16513`): tu única cuenta («no tendrás dónde recibir tus pagos hasta que agregues otra»).
+  - Se quitó el estado «Por eliminar / Deshacer» de U-03 y U-11.
+- **U-18 Mi Perfil sin cuenta elegida** (`920:16887`): «Aún no eliges dónde recibir tus pagos · Elegir cuenta».
+- **Biometría real:** U-07 muestra la prueba de vida del rostro del flujo de crear clave (`920:17248`, copia de «Liveness»), sin cédula ni chip. «Confirmar datos» lleva directo a ella.
+- **«Guardar cambios» siempre visible:** en las pantallas de edición va en un «Pie fijo» abajo (fijo al desplazar en el prototipo de Figma).
