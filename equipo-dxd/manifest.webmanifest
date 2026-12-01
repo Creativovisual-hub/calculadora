@@ -1,0 +1,17 @@
+{
+  "name": "Equipo DXD",
+  "short_name": "Equipo DXD",
+  "description": "Cumpleaños, anuncios, eventos, directorio y herramientas del equipo DXD.",
+  "lang": "es",
+  "start_url": "./#/inicio",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0a28",
+  "theme_color": "#0b0a28",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
