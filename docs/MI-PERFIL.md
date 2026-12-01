@@ -313,3 +313,9 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 - **Rombos:** ¿Algún dato mal escrito? (sí → error por campo, como V2-04) → ¿Cambiaste correo, celular o cuentas? (solo dirección → guarda directo, como V2-08/09) → ¿Se guardó bien? (no → aviso de error con cambios conservados, como V2-07).
 - **Componente `Cuenta bancaria` (`584:11531`):** nueva propiedad «Acción» = Menú (la de siempre, ⋮) · Eliminar (basurero; deshabilitado si está seleccionada) · Por eliminar (tachada + Deshacer). Las instancias anteriores siguen en «Menú».
 - Pendiente: el fondo de la hoja U-04 todavía muestra la lista de cuentas de la v2.
+
+### Ajuste v3.1 · contacto y medio de pago en una sola tarjeta
+- En U-01 y U-08 (Mi Perfil), «Medio de pago» va dentro de la misma tarjeta que «Datos de contacto», separado por una línea y su propio título. «Editar datos» queda al final de esa tarjeta, porque edita todo lo que está arriba.
+- En las pantallas de edición (U-02, U-03, U-05 y los fondos de U-04 y U-06) se aplicó lo mismo: un solo bloque con los campos y las cuentas.
+- Componente `Cuenta bancaria` (584:11531): se ocultó el ícono de tarjeta (quedaba pegado al de eliminar y se confundía). Si el nombre del banco es largo, la etiqueta «Seleccionada» baja a una segunda línea y la fila crece en alto.
+- Respaldo de la sección anterior: `878:14945`.
