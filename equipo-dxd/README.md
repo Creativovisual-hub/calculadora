@@ -50,3 +50,14 @@ cualquier otra página que intente incrustarlo será bloqueada.
 3. La URL queda como `https://TU-PROYECTO.web.app`.
 
 `firebase.json` aplica las mismas cabeceras que Netlify/Vercel (no indexar, solo incrustable en Google Sites).
+
+## Pantalla completa con Google Apps Script (recomendado en la red de Caja)
+
+1. Entra a https://script.google.com → **Nuevo proyecto**.
+2. Borra lo que trae `Code.gs` y pega el contenido de `apps-script/Code.gs`. Guarda.
+3. **Implementar → Nueva implementación → Tipo: Aplicación web**.
+   - Ejecutar como: **Yo**.
+   - Quién tiene acceso: **Cualquier persona** (o "Cualquier usuario de tu organización").
+4. **Implementar**, autoriza los permisos y copia la **URL de la aplicación web** (termina en `/exec`).
+
+Ese link abre el dashboard a pantalla completa y siempre muestra la última versión.
