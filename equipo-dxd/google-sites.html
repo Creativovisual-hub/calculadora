@@ -976,6 +976,10 @@ html[data-skin=claro] .acard h3,html[data-skin=claro] .pushbox b,html[data-skin=
 @media (max-width:640px){.formcard{grid-template-columns:1fr}.formcard fieldset{grid-template-columns:1fr}.dock .sec,.dock .end .nm{display:none}.dock .sec{min-width:0}.dock nav button{width:52px;height:52px}.dock .end{min-width:0}}
 @media (prefers-reduced-motion:reduce){.pills .ind{transition:none!important}main::before,.aurora,.aurora i,body::before,.opt span.v,.ring circle{animation:none!important;transition:none!important}.drawer,.folder{transition:none}}
 @media (min-width:1101px){.top .pills button{white-space:nowrap}.top>.logo,.top>.pills,.top>.me{flex-shrink:0}html.navtight #app .pills{gap:18px}html.navtight #app .top{gap:12px}html.navtight #app .top .logo b,html.navtight #app .top #motion{display:none}html.navfit #app .pills{display:none}html.navfit #app .dock{display:flex}html.navfit #app .top .logo b{display:inline}}
+#est .est-guardado{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;font-size:13px;color:var(--muted,#8f8ca8)}
+#est .est-nuevo{border:1px solid currentColor;background:none;color:inherit;font:600 13px inherit;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:36px}
+#est .est-nuevo:hover{color:#fff}html[data-skin=claro] #est .est-nuevo:hover{color:var(--acc)}
+#est .est-nuevo:focus-visible{outline:3px solid #8a92ff;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1154,6 +1158,7 @@ html[data-skin=claro] .acard h3,html[data-skin=claro] .pushbox b,html[data-skin=
           </div>
         </div>
 
+        <div class="est-guardado" id="estGuardado" hidden><span id="estGuardadoTx" role="status" aria-live="polite"></span><button type="button" class="est-nuevo" id="estNuevo">Empezar de nuevo</button></div>
         <div id="expedientesList">
           <div class="empty-state" id="emptyState">
             <span class="empty-state-icon">
@@ -2222,7 +2227,8 @@ function eliminarExpediente(id) {
 // ---- Render de la lista de expedientes ----
 function renderAll() {
   const list = document.getElementById('expedientesList');
-  const empty = document.getElementById('emptyState');
+  const empty = document.getElementById('emptyState') || renderAll.vacio;
+  if (empty) renderAll.vacio = empty;
   if (!expedientes.length) {
     list.innerHTML = '';
     list.appendChild(empty);
@@ -2959,6 +2965,63 @@ document.getElementById('btnDescargarExcel').addEventListener('click', function(
 
 recalcularTotales();
 
+// ---- Guardado automático en este navegador: al recargar la página se recupera todo ----
+(function () {
+  const K = 'equipo-estimador-v1';
+  const $e = id => document.getElementById(id);
+  let tm = null, ultimo = 0, cargando = false;
+  function foto() {
+    return { v: 1, t: Date.now(), nextId, nextCustomId,
+      capacidad: $e('capacidadInput').value, horas: $e('horasPorDiaInput').value, pegado: $e('pasteText').value,
+      expedientes: expedientes.map(e => Object.assign({}, e, { marcado: Array.from(e.marcado || []), estado: e.estado === 'analizando' ? 'pendiente' : e.estado })) };
+  }
+  function pintar() {
+    const box = $e('estGuardado'), tx = $e('estGuardadoTx'); if (!box) return;
+    box.hidden = !expedientes.length;
+    if (!ultimo) { tx.textContent = 'Se guarda automáticamente en este navegador.'; return; }
+    const h = new Date(ultimo);
+    tx.textContent = 'Guardado en este navegador · ' + h.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+  }
+  function guardar() {
+    if (cargando) return;
+    clearTimeout(tm);
+    tm = setTimeout(() => {
+      try { localStorage.setItem(K, JSON.stringify(foto())); ultimo = Date.now(); }
+      catch (e) { const tx = $e('estGuardadoTx'); if (tx) tx.textContent = 'No se pudo guardar en este navegador (modo incógnito o sin espacio).'; return; }
+      pintar();
+    }, 300);
+  }
+  function cargar() {
+    let d = null; try { d = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
+    if (!d || !Array.isArray(d.expedientes)) { pintar(); return; }
+    cargando = true;
+    try {
+      expedientes = d.expedientes.map(e => Object.assign({}, e, { marcado: new Set(e.marcado || []), razones: e.razones || {}, tareasExtra: e.tareasExtra || [], diasOverride: e.diasOverride || {} }));
+      nextId = Math.max(d.nextId || 1, ...expedientes.map(e => e.id + 1), 1);
+      nextCustomId = Math.max(d.nextCustomId || 1, 1);
+      if (d.capacidad) $e('capacidadInput').value = d.capacidad;
+      if (d.horas) $e('horasPorDiaInput').value = d.horas;
+      if (d.pegado) $e('pasteText').value = d.pegado;
+      ultimo = d.t || 0;
+      renderAll(); recalcularTotales();
+    } catch (e) { console.error('No se pudo recuperar la estimación guardada', e); }
+    cargando = false; pintar();
+  }
+  // Cada cambio del estimador pasa por estas funciones: al ejecutarse, se guarda.
+  ['recalcularTotales', 'renderAll', 'actualizarTextoExpediente', 'eliminarExpediente', 'toggleRevisado'].forEach(n => {
+    const f = window[n]; if (typeof f !== 'function') return;
+    window[n] = function () { const r = f.apply(this, arguments); guardar(); return r; };
+  });
+  const est = $e('est'); if (est) { est.addEventListener('input', guardar); est.addEventListener('change', guardar); }
+  $e('estNuevo').addEventListener('click', () => {
+    if (!confirm('¿Borrar todas las historias y empezar una estimación nueva? Esto no se puede deshacer.')) return;
+    expedientes = []; nextId = 1; nextCustomId = 1; $e('pasteText').value = '';
+    try { localStorage.removeItem(K); } catch (e) {}
+    ultimo = 0; renderAll(); recalcularTotales(); pintar();
+    if (typeof toast === 'function') toast('Estimación borrada');
+  });
+  cargar();
+})();
 
 </script>
 </body>
