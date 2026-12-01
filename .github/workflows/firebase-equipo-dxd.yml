@@ -1,0 +1,25 @@
+# Publica el dashboard Equipo DXD en Firebase Hosting cada vez que cambia la carpeta equipo-dxd.
+# Requiere en GitHub (Settings → Secrets and variables → Actions):
+#   - Secret   FIREBASE_SERVICE_ACCOUNT : JSON de una cuenta de servicio con rol "Firebase Hosting Admin"
+#   - Variable FIREBASE_PROJECT_ID      : ID del proyecto de Firebase (ej: equipo-dxd)
+name: Publicar Equipo DXD en Firebase
+on:
+  push:
+    branches: [claude/quirky-hypatia-sqppy3, main]
+    paths: ["equipo-dxd/**", ".github/workflows/firebase-equipo-dxd.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ vars.FIREBASE_PROJECT_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          entryPoint: equipo-dxd
+          channelId: live

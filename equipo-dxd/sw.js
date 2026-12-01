@@ -5,7 +5,7 @@ self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'Equipo DXD', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Equipo DXD', {
-    body: d.body || '', tag: d.tag, icon: 'icon-192.png', badge: 'icon-192.png', lang: 'es',
+    body: d.body || '', tag: d.tag, image: d.image, icon: 'icon-192.png', badge: 'icon-192.png', lang: 'es',
     data: { url: d.url || '#/anuncios' }
   }));
 });

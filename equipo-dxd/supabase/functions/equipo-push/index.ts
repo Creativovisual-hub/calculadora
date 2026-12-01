@@ -1,4 +1,4 @@
-// Envía notificaciones push del dashboard Equipo DXD (anuncios, eventos y cumpleaños).
+// Envía notificaciones push del dashboard Equipo DXD (anuncios, eventos y cumpleaños) y sube portadas.
 // Las claves VAPID se generan y guardan en el servidor la primera vez; la privada nunca sale de aquí.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
@@ -63,8 +63,22 @@ Deno.serve(async (req) => {
       if (!a) return json({ error: "no_existe" }, 404);
       if (a.pushed_at) return json({ ya_enviado: true });
       await db.from("equipo_anuncios").update({ pushed_at: new Date().toISOString() }).eq("id", a.id);
-      const r = await enviar({ title: (KIND[a.kind] || "Anuncio") + ": " + a.title, body: (a.body || "").slice(0, 160), tag: "anuncio-" + a.id, url: "#/anuncios" });
+      const r = await enviar({ title: (KIND[a.kind] || "Anuncio") + ": " + a.title, body: (a.body || "").slice(0, 160), tag: "anuncio-" + a.id, url: "#/anuncios", image: a.cover_url || undefined });
       return json(r);
+    }
+
+    if (action === "portada") {
+      const s = await sesion(body.token);
+      if (!s || !s.is_admin) return json({ error: "sin_permiso" }, 403);
+      const m = /^data:(image\/(jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(body.data || "");
+      if (!m) return json({ error: "formato_invalido" }, 400);
+      const bytes = Uint8Array.from(atob(m[3]), (c) => c.charCodeAt(0));
+      if (bytes.length > 3 * 1024 * 1024) return json({ error: "muy_grande" }, 413);
+      const ext = m[2] === "jpeg" ? "jpg" : m[2];
+      const path = new Date().toISOString().slice(0, 7) + "/" + crypto.randomUUID() + "." + ext;
+      const up = await db.storage.from("equipo-portadas").upload(path, bytes, { contentType: m[1], upsert: false, cacheControl: "31536000" });
+      if (up.error) return json({ error: up.error.message }, 500);
+      return json({ url: db.storage.from("equipo-portadas").getPublicUrl(path).data.publicUrl });
     }
 
     if (action === "prueba") {
