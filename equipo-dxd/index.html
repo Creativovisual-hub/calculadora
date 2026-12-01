@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
-<script>try{const a=JSON.parse(localStorage.getItem('equipo-a11y')||'{}'),d=document.documentElement;if(a.theme)d.dataset.theme=a.theme;if(a.size)d.dataset.size=a.size;if(a.skin)d.dataset.skin=a.skin;const q=new URLSearchParams(location.search).get('estilo');if(q==='claro')d.dataset.skin='claro';if(q==='espacial')delete d.dataset.skin}catch(e){}</script>
+<script>try{const a=JSON.parse(localStorage.getItem('equipo-a11y')||'{}'),d=document.documentElement;if(a.skin)d.dataset.skin=a.skin;const q=new URLSearchParams(location.search).get('estilo');if(q==='claro')d.dataset.skin='claro';if(q==='espacial')delete d.dataset.skin}catch(e){}</script>
 <script src="supabase.js"></script>
 <style>
 :root{--g1:#0b0870;--g2:#2622e0;--g3:#6a68f4;--g4:#b9b6f6;--a1:#d65ce6;--a2:#3a4bff;--a3:#5ac8ff;--a4:#8b3dff;--sky0:#2b1653;--sky1:#c45ad8;--sky2:#5a2fd6;--sky3:#9a3fd0}
@@ -985,7 +985,7 @@ html[data-skin=claro] .acard h3,html[data-skin=claro] .pushbox b,html[data-skin=
 <body>
 
 <div id="auth">
-  <header class="top"><div class="logo"><span class="mk"><img src="logo.svg" alt="" onerror="this.remove()"><span class="wm">DXD</span></span><div><b>Equipo</b><small>Directorio</small></div></div><div class="me" style="margin-left:auto"><button class="ico a11yBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11y" title="Accesibilidad" aria-label="Opciones de accesibilidad"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5M12 14.5l-3.5 6.5M12 14.5l3.5 6.5"/></svg></button></div></header>
+  <header class="top"><div class="logo"><span class="mk"><img src="logo.svg" alt="" onerror="this.remove()"><span class="wm">DXD</span></span><div><b>Equipo</b><small>Directorio</small></div></div><div class="me" style="margin-left:auto"><button class="ico a11yBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11y" title="Estilo visual" aria-label="Estilo visual: Espacial o Claro"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/></svg></button></div></header>
   <main class="authmain">
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <form class="glass authcard" id="loginForm" novalidate hidden>
@@ -1024,7 +1024,7 @@ html[data-skin=claro] .acard h3,html[data-skin=claro] .pushbox b,html[data-skin=
     </nav>
     <div class="me">
       <button class="ico bell" id="bell" type="button" title="Anuncios y eventos" aria-label="Anuncios y eventos"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bdg2" id="bellN" hidden></span></button>
-      <button class="ico a11yBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11y" title="Accesibilidad" aria-label="Opciones de accesibilidad"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5M12 14.5l-3.5 6.5M12 14.5l3.5 6.5"/></svg></button>
+      <button class="ico a11yBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11y" title="Estilo visual" aria-label="Estilo visual: Espacial o Claro"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/></svg></button>
       <button class="ico" id="motion" type="button" aria-pressed="false" title="Pausar animación del fondo" aria-label="Pausar animación del fondo"><svg class="i" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
       <button class="ico" id="chPw" type="button" title="Cambiar mi clave" aria-label="Cambiar mi clave"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg></button>
       <button class="ico" id="logout" type="button" title="Salir" aria-label="Salir"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
@@ -1347,23 +1347,10 @@ html[data-skin=claro] .acard h3,html[data-skin=claro] .pushbox b,html[data-skin=
 </div>
 
 <div class="glass a11y" id="a11y" role="dialog" aria-labelledby="a11yT" hidden>
-  <div class="hd"><h2 id="a11yT">Accesibilidad</h2><button class="ico" type="button" id="a11yX" aria-label="Cerrar opciones de accesibilidad">✕</button></div>
+  <div class="hd"><h2 id="a11yT">Estilo visual</h2><button class="ico" type="button" id="a11yX" aria-label="Cerrar estilo visual">✕</button></div>
   <fieldset><legend>ESTILO</legend>
     <label class="ch"><input type="radio" name="skin" value=""><span>Espacial<small>Oscuro, con degradado animado</small></span></label>
     <label class="ch"><input type="radio" name="skin" value="claro"><span>Claro<small>Fondo blanco, tarjetas limpias</small></span></label>
-  </fieldset>
-  <fieldset><legend>COLORES</legend>
-    <label class="ch"><input type="radio" name="theme" value=""><span>Vibrante<small>Morados y azules de la marca</small></span><span class="sw3" aria-hidden="true"><i style="background:#d65ce6"></i><i style="background:#3a4bff"></i><i style="background:#5ac8ff"></i></span></label>
-    <label class="ch"><input type="radio" name="theme" value="cb"><span>Daltonismo<small>Azul y naranja, fáciles de distinguir</small></span><span class="sw3" aria-hidden="true"><i style="background:#0072b2"></i><i style="background:#e69f00"></i><i style="background:#56b4e9"></i></span></label>
-    <label class="ch"><input type="radio" name="theme" value="hc"><span>Alto contraste<small>Blanco y negro, bordes marcados</small></span><span class="sw3" aria-hidden="true"><i style="background:#000;border:2px solid #fff"></i><i style="background:#fff"></i></span></label>
-  </fieldset>
-  <fieldset><legend>TAMAÑO DEL TEXTO</legend>
-    <label class="ch"><input type="radio" name="size" value="">Normal</label>
-    <label class="ch"><input type="radio" name="size" value="l">Grande</label>
-    <label class="ch"><input type="radio" name="size" value="xl">Muy grande</label>
-  </fieldset>
-  <fieldset><legend>MOVIMIENTO</legend>
-    <label class="ch"><input type="checkbox" id="a11yMove">Fondo en movimiento</label>
   </fieldset>
 </div>
 <div class="gpop" id="gpop" role="menu" hidden></div>
@@ -1595,12 +1582,12 @@ $('drawer').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...$
   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
 const PALS={'':['#e23bd0','#3a4bff','#ff4d6d','#1fae7f','#8b3dff','#f08a1c','#1a9fd0','#d4398f','#e8c400','#2f6bff'],cb:['#0072b2','#e69f00','#56b4e9','#009e73','#d55e00','#cc79a7','#f0e442']};
 function setStill(on){const d=document.documentElement,b=$('motion');d.classList.toggle('still',on);b.setAttribute('aria-pressed',on);const t=on?'Reanudar animación del fondo':'Pausar animación del fondo';b.title=t;b.setAttribute('aria-label',t);
-  b.innerHTML=on?'<svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>';$('a11yMove').checked=!on;try{localStorage.setItem('equipo-still',on?'1':'0')}catch(e){}}
+  b.innerHTML=on?'<svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>';try{localStorage.setItem('equipo-still',on?'1':'0')}catch(e){}}
 (()=>{let st=null;try{st=localStorage.getItem('equipo-still')}catch(e){}setStill(st==='1'||(st===null&&matchMedia('(prefers-reduced-motion: reduce)').matches));
-  $('motion').onclick=()=>setStill(!document.documentElement.classList.contains('still'));$('a11yMove').onchange=e=>setStill(!e.target.checked);
+  $('motion').onclick=()=>setStill(!document.documentElement.classList.contains('still'));
   const d=document.documentElement,panel=$('a11y');let opener=null;
-  const save=()=>{try{localStorage.setItem('equipo-a11y',JSON.stringify({theme:d.dataset.theme||'',size:d.dataset.size||'',skin:d.dataset.skin||''}))}catch(e){}};
-  const sync=()=>{for(const r of panel.querySelectorAll('input[name=theme]'))r.checked=r.value===(d.dataset.theme||'');for(const r of panel.querySelectorAll('input[name=size]'))r.checked=r.value===(d.dataset.size||'');for(const r of panel.querySelectorAll('input[name=skin]'))r.checked=r.value===(d.dataset.skin||'')};
+  const save=()=>{try{localStorage.setItem('equipo-a11y',JSON.stringify({skin:d.dataset.skin||''}))}catch(e){}};
+  const sync=()=>{for(const r of panel.querySelectorAll('input[name=skin]'))r.checked=r.value===(d.dataset.skin||'')};
   panel.addEventListener('change',e=>{const t=e.target;if(t.name==='theme'){if(t.value)d.dataset.theme=t.value;else delete d.dataset.theme;save();if(me)renderAll();toast('Colores: '+t.parentNode.querySelector('span').firstChild.textContent)}
     if(t.name==='skin'){if(t.value)d.dataset.skin=t.value;else delete d.dataset.skin;save();requestAnimationFrame(moveInd);toast('Estilo: '+(t.value?'Claro':'Espacial'))}
     if(t.name==='size'){if(t.value)d.dataset.size=t.value;else delete d.dataset.size;save();requestAnimationFrame(moveInd);if(me&&cur==='home')renderHome()}});
