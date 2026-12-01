@@ -83,6 +83,13 @@ var ESCRIBE = {
 };
 
 var ACCIONES = {
+  // Todo lo que el dashboard necesita al abrir, en una sola llamada (más rápido).
+  equipo_inicio: function (u) {
+    return {
+      me: ACCIONES.equipo_me(u), team: ACCIONES.equipo_list(u), stakes: ACCIONES.equipo_stakeholders_list(u),
+      recursos: ACCIONES.equipo_recursos_list(u), anuncios: ACCIONES.equipo_anuncios_list(u)
+    };
+  },
   equipo_me: function (u) {
     return { user: u.usuario, is_admin: u.admin, must_change: false, email: u.correo, app_url: ScriptApp.getService().getUrl() };
   },
@@ -296,6 +303,7 @@ function instalar() {
         return cols.map(function (c) { var v = o[c]; if (c === 'admin') return v === true || v === 'sí' ? 'sí' : 'no'; return v == null ? '' : String(v); });
       });
       sh.getRange(2, 1, vals.length, cols.length).setValues(vals);
+      limpiarCache_(n);
     });
   }
 
@@ -332,7 +340,28 @@ function hoja_(n) {
   return sh;
 }
 
+// Caché: dentro de una misma llamada y entre llamadas (2 minutos). Se borra al guardar
+// desde el dashboard y al editar la hoja a mano (onEdit).
+var FILAS_ = {};
+var CACHE_SEG = 120;
+function limpiarCache_(n) {
+  delete FILAS_[n];
+  try { CacheService.getScriptCache().remove('f:' + n); } catch (e) {}
+}
+function onEdit() {
+  try { CacheService.getScriptCache().removeAll(Object.keys(ESQUEMA).map(function (n) { return 'f:' + n; })); } catch (e) {}
+}
 function filas_(n) {
+  if (FILAS_[n]) return FILAS_[n];
+  var c = null;
+  try { c = CacheService.getScriptCache().get('f:' + n); } catch (e) {}
+  if (c) { FILAS_[n] = JSON.parse(c); return FILAS_[n]; }
+  var out = leer_(n);
+  FILAS_[n] = out;
+  try { var j = JSON.stringify(out); if (j.length < 90000) CacheService.getScriptCache().put('f:' + n, j, CACHE_SEG); } catch (e) {}
+  return out;
+}
+function leer_(n) {
   var sh = hoja_(n), v = sh.getDataRange().getDisplayValues();
   if (v.length < 2) return [];
   var head = v[0].map(function (h) { return String(h).trim(); });
@@ -361,17 +390,19 @@ function guardar_(n, col, val, cambios) {
   var fila = sh.getRange(x._fila, 1, 1, head.length), vals = fila.getDisplayValues()[0];
   head.forEach(function (h, j) { if (cambios.hasOwnProperty(h)) vals[j] = cambios[h] == null ? '' : String(cambios[h]); });
   fila.setNumberFormat('@').setValues([vals]);
+  limpiarCache_(n);
 }
 
 function agregar_(n, o) {
   var sh = hoja_(n), head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
   var fila = sh.getLastRow() + 1;
   sh.getRange(fila, 1, 1, head.length).setNumberFormat('@').setValues([head.map(function (h) { return o[h] == null ? '' : String(o[h]); })]);
+  limpiarCache_(n);
 }
 
 function borrar_(n, col, val) {
   var x = buscar_(n, col, val);
-  if (x) hoja_(n).deleteRow(x._fila);
+  if (x) { hoja_(n).deleteRow(x._fila); limpiarCache_(n); }
 }
 
 function conId_(n, id, o) {

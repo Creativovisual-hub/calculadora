@@ -1388,7 +1388,7 @@ function showPw(forced){$('app').hidden=true;$('auth').hidden=false;$('loginForm
   $('pwSub').textContent=forced?'Por seguridad, cambia la clave temporal por una tuya (mínimo 8 caracteres).':'Cambia tu clave (mínimo 8 caracteres). Se cerrará tu sesión en otros dispositivos.';setTimeout(()=>$('pwForm').o.focus(),30)}
 function sinAcceso(m){const c=(String(m).split(':')[1]||'').trim();$('app').hidden=true;$('auth').hidden=false;$('loginForm').hidden=true;$('pwForm').hidden=true;let b=$('noAcc');if(!b){b=el('div','glass authcard');b.id='noAcc';b.setAttribute('role','alert');$('loginForm').after(b)}b.textContent='';b.append(el('h1',null,'Aún no tienes acceso'),el('p',null,c?'Entraste con '+c+', pero ese correo no está registrado en el equipo. Pide a una persona administradora que lo agregue en Administración.':'No pudimos ver tu cuenta de Google. Entra con tu cuenta de Caja y recarga la página.'))}
 async function boot(){if(GS){token='gs';$('chPw').hidden=true;$('logout').hidden=true;sinAcceso(':');const c=$('noAcc');c.removeAttribute('role');c.setAttribute('aria-live','polite');c.textContent='';c.append(el('h1',null,'Entrando…'),el('p',null,'Estamos revisando tu cuenta de Google de Caja.'))}else{const s=getS();if(!s||!s.token){showLogin();return}token=s.token}
-  try{me=await rpc('equipo_me')}catch(e){showLogin.det=e.message;if(e.code!=='28000')showLogin('No se pudo conectar.');return}
+  try{if(GS){const r=await rpc('equipo_inicio');me=r.me;load.pre=r}else me=await rpc('equipo_me')}catch(e){showLogin.det=e.message;if(e.code!=='28000')showLogin('No se pudo conectar.');return}
   if(me.must_change){showPw(true);return}
   $('auth').hidden=true;$('app').hidden=false;document.querySelectorAll('[data-admin]').forEach(b=>b.hidden=!me.is_admin);requestAnimationFrame(moveInd);await load();go(viewFromHash()||'start',{replace:true,initial:true})}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');$('loginErr').textContent='';
@@ -1417,7 +1417,9 @@ const ICON={mail:'<path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/>',phone:'<pat
 const svg=k=>'<svg class="i" viewBox="0 0 24 24">'+ICON[k]+'</svg>';
 function copyBtn(v,lab){const b=el('button','copy','Copiar');b.type='button';b.setAttribute('aria-label','Copiar '+lab);b.onclick=e=>{e.stopPropagation();navigator.clipboard&&navigator.clipboard.writeText(v).then(()=>toast('Copiado: '+v))};return b}
 // ---------- datos ----------
-async function load(){const q=(f,d)=>rpc(f).then(r=>r||d,()=>null);const[t,k,r,a]=await Promise.all([q('equipo_list',[]),q('equipo_stakeholders_list',[]),q('equipo_recursos_list',[]),q('equipo_anuncios_list',[])]);
+async function load(){const q=(f,d)=>rpc(f).then(r=>r||d,()=>null);let t,k,r,a;
+  if(GS){let x=load.pre;load.pre=null;if(!x)x=await rpc('equipo_inicio').catch(()=>null);x=x||{};[t,k,r,a]=[x.team,x.stakes,x.recursos,x.anuncios]}
+  else[t,k,r,a]=await Promise.all([q('equipo_list',[]),q('equipo_stakeholders_list',[]),q('equipo_recursos_list',[]),q('equipo_anuncios_list',[])]);
   if(t)team=t;else{team=[];toast('No se pudo cargar el equipo')}stakes=k||[];recursos=r||[];anuncios=a||[];
   const mp=team.find(x=>x.username===me.user)||{username:me.user};$('meAv').textContent='';$('meAv').appendChild(avatar(mp,44));$('meName').textContent=nm(mp)+(me.is_admin?' · Admin':'');renderAll()}
 function renderAll(){requestAnimationFrame(moveInd);renderRecursos();renderAnuncios();renderStart();renderHome();renderOrg();renderDir();renderMe();if(me.is_admin)renderAdm()}
