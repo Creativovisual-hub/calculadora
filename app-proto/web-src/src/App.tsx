@@ -69,7 +69,11 @@ export default function App() {
   const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido'];
   const arribaAzul = AZUL.includes(stack[stack.length - 1].r);
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', arribaAzul ? '#191467' : '#ffffff');
+    const color = arribaAzul ? '#191467' : '#ffffff';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+    // La zona de la hora muestra el fondo de la página: mismo color que la parte de arriba de la pantalla
+    document.documentElement.style.backgroundColor = color;
+    document.body.style.backgroundColor = color;
   }, [arribaAzul]);
   // Botón/gesto "atrás" del teléfono
   useEffect(() => { const f = () => back(); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [back]);
@@ -119,8 +123,6 @@ export default function App() {
   };
   return (
     <div className="app">
-      {/* Zona de la hora: siempre del color de la parte de arriba de la pantalla actual */}
-      <div className={'barra-sis' + (arribaAzul ? ' is-azul' : '')} aria-hidden />
       {stack.map((e, i) => (
         <div key={e.id} className={clase(i)} aria-hidden={i !== n - 1}>{pantalla(e)}</div>
       ))}

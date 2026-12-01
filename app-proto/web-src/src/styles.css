@@ -20,7 +20,9 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body, #root { height: var(--alto-app, 100%); margin: 0; background: #fff; }
+html, body, #root { height: var(--alto-app, 100%); margin: 0; }
+html, body { background: #191467; }
+#root { background: transparent; }
 html, body { overflow: hidden; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: pan-x pan-y; }
 * { -webkit-tap-highlight-color: transparent; }
@@ -799,6 +801,3 @@ p { margin: 0; }
 .skcard--grid { width: auto; }
 .skcard__c { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 12px; }
 
-/* Zona de la hora (sistema): azul en pantallas con header azul, blanca en las blancas */
-.barra-sis { position: absolute; z-index: 60; left: 0; right: 0; top: 0; height: var(--safe-top); background: #fff; pointer-events: none; transition: background-color .3s; }
-.barra-sis.is-azul { background: #191467; }
