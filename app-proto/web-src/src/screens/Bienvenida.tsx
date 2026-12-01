@@ -33,9 +33,12 @@ const LOGO: [string, string][] = [
 export function Bienvenida({ nav }: { nav: Nav }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    const a = setTimeout(() => { setOn(true); navigator.vibrate?.(30); void reproducir(SONIDO_BIENVENIDA); }, 900);
+    // Logo sonoro calzado con la animación: su clic (0,2 s) cae cuando se enciende el switch (0,9 s)
+    // y su acorde principal (0,9 s) cuando aparece «bienvenida» (switch + 0,7 s)
+    const s = setTimeout(() => void reproducir(SONIDO_BIENVENIDA, 0.5), 700);
+    const a = setTimeout(() => { setOn(true); navigator.vibrate?.(30); }, 900);
     const b = setTimeout(() => nav.reset('privado'), 3900);
-    return () => { clearTimeout(a); clearTimeout(b); };
+    return () => { clearTimeout(s); clearTimeout(a); clearTimeout(b); };
   }, []);
   return (
     <div className="screen bien">

@@ -25,7 +25,6 @@ export async function reproducir(url: string, volumen = 1) {
   if (!ctx || !buf) return;
   const src = ctx.createBufferSource(); const g = ctx.createGain();
   g.gain.value = volumen; src.buffer = buf; src.connect(g).connect(ctx.destination); src.start();
-  navigator.vibrate?.(30);
 }
 
 export const SONIDO_BIENVENIDA = '/a/audio/logo-sonoro.mp3';
