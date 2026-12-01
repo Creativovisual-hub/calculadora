@@ -286,8 +286,6 @@ function correo_(asunto, cuerpo, ruta, excepto) {
 function instalar() {
   var ss = libro_();
   Object.keys(ESQUEMA).forEach(function (n) { hoja_(n); });
-  var def = ss.getSheetByName('Hoja 1') || ss.getSheetByName('Sheet1');
-  if (def && ss.getSheets().length > 1 && def.getLastRow() === 0) ss.deleteSheet(def);
 
   if (typeof DATOS !== 'undefined') {
     ['Personas', 'Fichas', 'Anuncios', 'Stakeholders', 'Recursos'].forEach(function (n) {
@@ -321,7 +319,7 @@ function hoja_(n) {
   var ss = libro_(), sh = ss.getSheetByName(n);
   if (!sh) {
     sh = ss.insertSheet(n);
-    sh.getRange('A:Z').setNumberFormat('@'); // todo como texto: Sheets no cambia fechas ni números
+    sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).setNumberFormat('@'); // todo como texto: Sheets no cambia fechas ni números
     sh.getRange(1, 1, 1, ESQUEMA[n].length).setValues([ESQUEMA[n]]).setFontWeight('bold');
     sh.setFrozenRows(1);
   } else {
