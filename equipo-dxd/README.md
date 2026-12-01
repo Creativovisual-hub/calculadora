@@ -58,6 +58,7 @@ cualquier otra página que intente incrustarlo será bloqueada.
 3. **Implementar → Nueva implementación → Tipo: Aplicación web**.
    - Ejecutar como: **Yo**.
    - Quién tiene acceso: **Cualquier persona** (o "Cualquier usuario de tu organización").
-4. **Implementar**, autoriza los permisos y copia la **URL de la aplicación web** (termina en `/exec`).
+4. **Implementar** y copia la **URL de la aplicación web** (termina en `/exec`). No pide permisos.
 
 Ese link abre el dashboard a pantalla completa y siempre muestra la última versión.
+El navegador descarga el dashboard desde GitHub y, si esa dirección está bloqueada, desde jsDelivr.
