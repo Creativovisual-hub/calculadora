@@ -38,13 +38,18 @@ const PASOS: [Paso, number][] = [
   [{ k: 'ok', texto: 'Escaneo de documento completado' }, 1400],
 ];
 
-export function Biometria({ nav }: { nav: Nav }) {
+/* soloRostro: para confirmar cambios (Mi Perfil) basta la prueba de vida del rostro, sin cédula ni chip */
+const FIN_ROSTRO = PASOS.findIndex(([p]) => p.k === 'ok');
+
+export function Biometria({ nav, soloRostro, onFin }: { nav: Nav; soloRostro?: boolean; onFin?: () => void }) {
   const [i, setI] = useState(0);
+  const ultimo = soloRostro ? FIN_ROSTRO : PASOS.length - 1;
   useEffect(() => {
-    const t = setTimeout(() => (i < PASOS.length - 1 ? setI(i + 1) : nav.replace('identidadOk')), PASOS[i][1]);
+    const t = setTimeout(() => (i < ultimo ? setI(i + 1) : onFin ? onFin() : nav.replace('identidadOk')), PASOS[i][1]);
     return () => clearTimeout(t);
   }, [i]);
-  const [p, ms] = PASOS[i];
+  const [p0, ms] = PASOS[i];
+  const p: Paso = soloRostro && p0.k === 'ok' ? { ...p0, texto: '¡Eres tú!' } : p0;
   return (
     <div className="screen bio">
       <div className="bio__stage" key={i}>

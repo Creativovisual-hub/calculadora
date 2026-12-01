@@ -950,3 +950,8 @@ p { margin: 0; }
 .pf-bio__picto .spinner-anillo { width: 48px; height: 48px; }
 .pf-bio.is-ok .pf-bio__picto { background: #094aff; color: #fff; font-size: 40px; animation: pop .35s cubic-bezier(.3,1.4,.5,1); }
 .pf-acciones .btn-primario .spinner-anillo { border-color: rgba(255,255,255,.35); border-top-color: #fff; }
+.pf-bio__picto--borrar { color: #094aff; font-size: 36px; }
+.pf-elegir { display: flex; flex-direction: column; gap: 10px; }
+.pf-elegir__op { display: flex; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid #e6eaf4; background: #fff; transition: border-color .2s; }
+.pf-elegir__op.is-on { border: 2px solid #094aff; padding: 13px 15px; }
+.pf-elegir__rec { background: #eef3ff; color: #094aff; font-weight: 600; font-size: 12px; line-height: 18px; border-radius: 999px; padding: 2px 8px; }
