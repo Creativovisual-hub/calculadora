@@ -955,3 +955,6 @@ p { margin: 0; }
 .pf-elegir__op { display: flex; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid #e6eaf4; background: #fff; transition: border-color .2s; }
 .pf-elegir__op.is-on { border: 2px solid #094aff; padding: 13px 15px; }
 .pf-elegir__rec { background: #eef3ff; color: #094aff; font-weight: 600; font-size: 12px; line-height: 18px; border-radius: 999px; padding: 2px 8px; }
+/* Guardar cambios siempre visible */
+.pf__cont--pie { padding-bottom: 0; }
+.pf__cont--pie .pf-acciones { position: sticky; bottom: 0; z-index: 4; margin: 0 -16px; padding: 12px 16px calc(16px + var(--safe-bottom)); background: #f4f4f8; box-shadow: 0 -6px 16px rgba(19,18,82,.08); }
