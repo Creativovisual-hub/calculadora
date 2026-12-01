@@ -12,7 +12,7 @@ import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios'
 import { LoginRapido } from './screens/Login';
 import { NavBar, type Tab } from './ui/NavBar';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'perfil' | 'editarPerfil';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'perfil' | 'editarPerfil' | 'perfilBio';
 export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
 type Entrada = { id: number; r: Route; p?: string };
 type Anim = 'push' | 'pop' | 'fade' | 'none';
@@ -31,6 +31,8 @@ export default function App() {
   const [barra, setBarra] = useState(true);
   const [perfil, setPerfil] = useState<DatosPerfil>(PERFIL_INICIAL);
   const [avisoPerfil, setAvisoPerfil] = useState<Aviso>(null);
+  const [avisoEditar, setAvisoEditar] = useState<Aviso>(null);
+  const [pendiente, setPendiente] = useState<DatosPerfil | null>(null);
   const timer = useRef<number>(0);
   const animar = useCallback((a: Anim) => {
     setAnim(a); clearTimeout(timer.current);
@@ -89,7 +91,21 @@ export default function App() {
     setStack((s) => { const i = s.map((x) => x.r).lastIndexOf('beneficio'); return i >= 0 ? s.slice(0, i + 1) : s; });
     animar('pop');
   };
-  const pctx = { datos: perfil, setDatos: setPerfil, aviso: avisoPerfil, setAviso: setAvisoPerfil };
+  const pctx = { datos: perfil, setDatos: setPerfil, aviso: avisoPerfil, setAviso: setAvisoPerfil, avisoEditar, setAvisoEditar,
+    confirmar: (d: DatosPerfil) => { setPendiente(d); setAvisoEditar(null); nav.push('perfilBio'); } };
+  // Tras la biometría: guarda y vuelve a Mi Perfil con el aviso (o a Editar con el error, si falla)
+  const finBioPerfil = () => {
+    const volverA = (r: Route) => setStack((s) => { const i = s.map((x) => x.r).lastIndexOf(r); return i >= 0 ? s.slice(0, i + 1) : s; });
+    if (pendiente && /error/i.test(pendiente.dir)) {
+      setAvisoEditar({ tipo: 'error', t: 'Ups, no pudimos guardar tus cambios', d: 'Siguen aquí. Inténtalo de nuevo.' });
+      volverA('editarPerfil');
+    } else {
+      if (pendiente) setPerfil(pendiente);
+      setAvisoPerfil({ tipo: 'ok', t: '¡Listo! Guardamos tus cambios', d: 'Tus datos y tus cuentas quedaron al día.' });
+      volverA('perfil');
+    }
+    setPendiente(null); animar('fade');
+  };
   const pantalla = (e: Entrada) => {
     switch (e.r) {
       case 'home': return <Home nav={nav} />;
@@ -107,6 +123,7 @@ export default function App() {
       case 'beneficio': return <DetalleBeneficio nav={nav} id={e.p ?? 'salcobrand'} sesion={sesion} ctx={ctx} onObtener={() => { setVolverBen(true); nav.push('loginRapido'); }} />;
       case 'loginRapido': return <LoginRapido nav={nav} onOk={alBeneficio} />;
       case 'perfil': return <MiPerfil nav={nav} ctx={pctx} />;
+      case 'perfilBio': return <Biometria nav={nav} soloRostro onFin={finBioPerfil} />;
       case 'editarPerfil': return <EditarPerfil nav={nav} ctx={pctx} abrirAgregar={e.p === 'agregar'} />;
       default: return <Pendiente nombre={e.r} nav={nav} />;
     }

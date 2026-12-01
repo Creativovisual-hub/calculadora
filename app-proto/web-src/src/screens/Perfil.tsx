@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Nav } from '../App';
 
@@ -21,7 +21,10 @@ export const PERFIL_INICIAL: DatosPerfil = {
   sel: 'tapp',
 };
 
-export type PerfilCtx = { datos: DatosPerfil; setDatos: (d: DatosPerfil) => void; aviso: Aviso; setAviso: (a: Aviso) => void };
+export type PerfilCtx = {
+  datos: DatosPerfil; setDatos: (d: DatosPerfil) => void; aviso: Aviso; setAviso: (a: Aviso) => void;
+  avisoEditar: Aviso; setAvisoEditar: (a: Aviso) => void; confirmar: (d: DatosPerfil) => void;
+};
 
 const MAX = 3;
 const BANCOS = ['Banco de Chile', 'BancoEstado', 'Banco Santander', 'Banco BCI', 'Scotiabank', 'Banco Itaú', 'Banco Falabella', 'Banco Ripley', 'TAPP'];
@@ -82,14 +85,14 @@ function enApp(el: React.ReactElement) {
   return app ? createPortal(el, app) : el;
 }
 
-function Vacio({ onAgregar }: { onAgregar?: () => void }) {
+function Vacio({ onAgregar, titulo = 'Aún no tienes una cuenta', texto = 'Agrégala para recibir tus pagos y beneficios.', enlace = 'Agregar cuenta' }: { onAgregar?: () => void; titulo?: string; texto?: string; enlace?: string }) {
   return (
     <div className="pf-vacio">
       <i className="fa-regular fa-credit-card" />
       <div>
-        <b>Aún no tienes una cuenta</b>
-        <span>Agrégala para recibir tus pagos y beneficios.</span>
-        {onAgregar && <button className="pf-vacio__link" onClick={onAgregar}>Agregar cuenta</button>}
+        <b>{titulo}</b>
+        <span>{texto}</span>
+        {onAgregar && <button className="pf-vacio__link" onClick={onAgregar}>{enlace}</button>}
       </div>
     </div>
   );
@@ -126,7 +129,9 @@ export function MiPerfil({ nav, ctx }: { nav: Nav; ctx: PerfilCtx }) {
               <span className="pf-cuenta__txt"><b>{cuenta.banco === 'TAPP' ? 'Cuenta TAPP' : cuenta.banco}</b><span>{cuenta.detalle.replace(/^Nueva · /, '')}</span></span>
               <img src={`${A}chevron.svg`} alt="" width={20} height={20} />
             </button>
-          ) : <Vacio onAgregar={() => nav.push('editarPerfil', 'agregar')} />}
+          ) : datos.cuentas.length
+            ? <Vacio titulo="Aún no eliges dónde recibir tus pagos" texto="Elige una de tus cuentas para que podamos depositarte." enlace="Elegir cuenta" onAgregar={() => nav.push('editarPerfil')} />
+            : <Vacio onAgregar={() => nav.push('editarPerfil', 'agregar')} />}
           <button className="pf-editar" onClick={() => nav.push('editarPerfil')}><i className="fa-regular fa-pen-to-square" />Editar datos</button>
         </section>
       </main>
@@ -172,7 +177,7 @@ function Selector({ label, value, opciones, onChange, error, placeholder }: { la
 }
 
 /* ---------- U-02 … U-07, U-09, U-11 … U-14, U-16 · Editar mis datos ---------- */
-type Hoja = null | 'agregar' | 'revisar' | 'bio';
+type Hoja = null | 'agregar' | 'revisar' | { borrar: Cuenta };
 
 export function EditarPerfil({ nav, ctx, abrirAgregar }: { nav: Nav; ctx: PerfilCtx; abrirAgregar?: boolean }) {
   const orig = ctx.datos;
@@ -182,10 +187,10 @@ export function EditarPerfil({ nav, ctx, abrirAgregar }: { nav: Nav; ctx: Perfil
   const [cuentas, setCuentas] = useState<Cuenta[]>(orig.cuentas);
   const [sel, setSel] = useState<string | null>(orig.sel);
   const [borrar, setBorrar] = useState<string[]>([]);
-  const [nota, setNota] = useState<string | null>(null); // cuenta con la nota «primero elige otra»
   const [tocado, setTocado] = useState({ correo: false, cel: false });
   const [hoja, setHoja] = useState<Hoja>(abrirAgregar ? 'agregar' : null);
-  const [aviso, setAviso] = useState<Aviso>(null);
+  const aviso = ctx.avisoEditar, setAviso = ctx.setAvisoEditar;
+  useEffect(() => { ctx.setAvisoEditar(null); }, []);
   const [guardando, setGuardando] = useState(false);
 
   const errCorreo = tocado.correo && !correoOk(correo) ? 'Falta el final del correo. Ej.: nombre@correo.cl' : '';
@@ -198,15 +203,15 @@ export function EditarPerfil({ nav, ctx, abrirAgregar }: { nav: Nav; ctx: Perfil
   const hayCambios = cambioCorreo || cambioCel || cambioDir || cambioCuentas;
   const hayError = !correoOk(correo) || !celOk(cel);
 
-  const tocarBorrar = (c: Cuenta) => {
-    if (borrar.includes(c.id)) return;
-    // La seleccionada no se borra si hay otras: primero eliges otra (U-12). La única sí se puede borrar (U-13).
-    if (c.id === sel && vivas.length > 1) { setNota(c.id); return; }
-    setNota(null);
+  // Borrar siempre pide confirmación; si es la seleccionada, recomienda elegir otra o «ninguna por ahora»
+  const tocarBorrar = (c: Cuenta) => { if (!borrar.includes(c.id)) setHoja({ borrar: c }); };
+  const confirmarBorrar = (c: Cuenta, nuevaSel?: string | null) => {
     setBorrar([...borrar, c.id]);
+    if (c.id === sel) setSel(nuevaSel ?? null);
+    setHoja(null);
   };
-  const deshacer = (id: string) => setBorrar(borrar.filter((x) => x !== id));
-  const elegir = (c: Cuenta) => { if (borrar.includes(c.id)) return; setSel(c.id); setNota(null); };
+  const deshacer = (id: string) => { setBorrar(borrar.filter((x) => x !== id)); if (!selFinal && orig.sel === id) setSel(id); };
+  const elegir = (c: Cuenta) => { if (borrar.includes(c.id)) return; setSel(c.id); };
 
   const agregar = (c: Cuenta) => {
     setCuentas([...cuentas, c]);
@@ -220,16 +225,12 @@ export function EditarPerfil({ nav, ctx, abrirAgregar }: { nav: Nav; ctx: Perfil
       cuentas: cuentas.filter((c) => !borrar.includes(c.id)).map((c) => ({ ...c, nueva: false })),
       sel: selFinal,
     };
+    // Correo, celular o cuentas: se confirma con la biometría real (rostro)
+    if (!directo) { setHoja(null); ctx.confirmar(nuevo); return; }
     // Para probar el error al guardar (U-11): escribe «error» en la dirección
-    if (/error/i.test(dir)) {
-      setHoja(null);
-      setAviso({ tipo: 'error', t: 'Ups, no pudimos guardar tus cambios', d: 'Siguen aquí. Inténtalo de nuevo.' });
-      return;
-    }
+    if (/error/i.test(dir)) { setAviso({ tipo: 'error', t: 'Ups, no pudimos guardar tus cambios', d: 'Siguen aquí. Inténtalo de nuevo.' }); return; }
     ctx.setDatos(nuevo);
-    ctx.setAviso(directo
-      ? { tipo: 'ok', t: '¡Listo! Guardamos tu dirección', d: 'Ya está al día.' }
-      : { tipo: 'ok', t: '¡Listo! Guardamos tus cambios', d: 'Tus datos y tus cuentas quedaron al día.' });
+    ctx.setAviso({ tipo: 'ok', t: '¡Listo! Guardamos tu dirección', d: 'Ya está al día.' });
     nav.back();
   };
 
@@ -276,9 +277,9 @@ export function EditarPerfil({ nav, ctx, abrirAgregar }: { nav: Nav; ctx: Perfil
             <p className="pf-card__sub">Elige dónde recibes tus pagos. Puedes tener hasta 3 cuentas.</p>
           </div>
           {cuentas.length === 0 && <Vacio />}
+          {cuentas.length > 0 && vivas.length > 0 && !selFinal && <p className="pf-nota" role="status"><i className="fa-solid fa-circle-info" />Aún no eliges dónde recibir tus pagos. Toca una cuenta para elegirla.</p>}
           {cuentas.map((c) => {
             const marcada = borrar.includes(c.id), elegida = c.id === sel && !marcada;
-            const bloqueada = elegida && vivas.length > 1;
             return (
               <div key={c.id} className="pf-cb-wrap">
                 <div className={'pf-cb' + (elegida ? ' is-sel' : '') + (marcada ? ' is-borrar' : '')} role="radio" aria-checked={elegida} tabIndex={marcada ? -1 : 0}
@@ -290,9 +291,8 @@ export function EditarPerfil({ nav, ctx, abrirAgregar }: { nav: Nav; ctx: Perfil
                   </span>
                   {marcada
                     ? <button className="pf-cb__deshacer" onClick={(e) => { e.stopPropagation(); deshacer(c.id); }}>Deshacer</button>
-                    : <button className={'pf-cb__borrar' + (bloqueada ? ' is-off' : '')} aria-label={`Eliminar ${c.banco}`} onClick={(e) => { e.stopPropagation(); tocarBorrar(c); }}><i className="fa-regular fa-trash-can" /></button>}
+                    : <button className="pf-cb__borrar" aria-label={`Eliminar ${c.banco}`} onClick={(e) => { e.stopPropagation(); tocarBorrar(c); }}><i className="fa-regular fa-trash-can" /></button>}
                 </div>
-                {nota === c.id && elegida && <p className="pf-nota" role="status"><i className="fa-solid fa-circle-info" />{c.banco} es tu cuenta para pagos. Para eliminarla, primero elige otra.</p>}
                 {marcada && vivas.length === 0 && <p className="pf-nota" role="status"><i className="fa-solid fa-circle-info" />Si la eliminas, no tendrás una cuenta para recibir tus pagos hasta que agregues otra.</p>}
               </div>
             );
@@ -310,12 +310,15 @@ export function EditarPerfil({ nav, ctx, abrirAgregar }: { nav: Nav; ctx: Perfil
 
       {hoja === 'agregar' && <HojaAgregar onCerrar={() => setHoja(null)} onAgregar={agregar} />}
       {hoja === 'revisar' && (
-        <HojaRevisar onCerrar={() => setHoja(null)} onConfirmar={() => setHoja('bio')}
+        <HojaRevisar onCerrar={() => setHoja(null)} onConfirmar={() => guardar(false)}
           correo={cambioCorreo ? correo.trim() : null} cel={cambioCel ? `+56 ${fmtCel(cel)}` : null} dir={cambioDir ? dir.trim() : null}
-          sel={selFinal !== orig.sel ? nombre(selFinal) ?? null : null} antes={selFinal !== orig.sel ? nombre(orig.sel) ?? null : null}
+          cambioSel={selFinal !== orig.sel} sel={nombre(selFinal) ?? null} antes={nombre(orig.sel) ?? null}
           nuevas={nuevas} borradas={cuentas.filter((c) => borrar.includes(c.id))} />
       )}
-      {hoja === 'bio' && <HojaBio onCerrar={() => setHoja(null)} onOk={() => guardar(false)} />}
+      {hoja && typeof hoja === 'object' && (
+        <HojaBorrar cuenta={hoja.borrar} esSel={hoja.borrar.id === selFinal} otras={vivas.filter((c) => c.id !== hoja.borrar.id)}
+          onCerrar={() => setHoja(null)} onBorrar={(nuevaSel) => confirmarBorrar(hoja.borrar, nuevaSel)} />
+      )}
     </div>
   );
 }
@@ -358,17 +361,19 @@ function HojaAgregar({ onCerrar, onAgregar }: { onCerrar: () => void; onAgregar:
 }
 
 /* U-06 · Revisa tus cambios */
-function HojaRevisar({ onCerrar, onConfirmar, correo, cel, dir, sel, antes, nuevas, borradas }: {
+function HojaRevisar({ onCerrar, onConfirmar, correo, cel, dir, cambioSel, sel, antes, nuevas, borradas }: {
   onCerrar: () => void; onConfirmar: () => void; correo: string | null; cel: string | null; dir: string | null;
-  sel: Cuenta | null; antes: Cuenta | null; nuevas: Cuenta[]; borradas: Cuenta[];
+  cambioSel: boolean; sel: Cuenta | null; antes: Cuenta | null; nuevas: Cuenta[]; borradas: Cuenta[];
 }) {
   type Fila = { k: string; ico: string; l: string; v: string; subs: string[]; navy?: boolean };
   const filas: Fila[] = [];
   if (correo) filas.push({ k: 'correo', ico: 'fa-envelope', l: 'Correo electrónico', v: correo, subs: [] });
   if (cel) filas.push({ k: 'cel', ico: 'fa-mobile-screen', l: 'Teléfono celular', v: cel, subs: [] });
   if (dir) filas.push({ k: 'dir', ico: 'fa-map', l: 'Dirección', v: dir, subs: [] });
-  if (sel) filas.push({ k: 'sel', ico: 'fa-credit-card', l: 'Recibirás tus pagos en', v: sel.banco, subs: [sel.detalle.replace(/^Nueva · /, ''), ...(antes ? [`Antes: ${antes.banco} · ${antes.detalle.split('· ').pop()}`] : [])] });
-  nuevas.filter((n) => n.id !== sel?.id).forEach((n) => filas.push({ k: n.id, ico: 'fa-square-plus', l: 'Agregarás', v: n.banco, subs: [n.detalle.replace(/^Nueva · /, '')] }));
+  const antesTxt = antes ? [`Antes: ${antes.banco} · ${antes.detalle.split('· ').pop()}`] : [];
+  if (cambioSel && sel) filas.push({ k: 'sel', ico: 'fa-credit-card', l: 'Recibirás tus pagos en', v: sel.banco, subs: [sel.detalle.replace(/^Nueva · /, ''), ...antesTxt] });
+  if (cambioSel && !sel) filas.push({ k: 'sel', ico: 'fa-credit-card', l: 'Recibirás tus pagos en', v: 'Ninguna por ahora', subs: ['Elige una cuenta cuando quieras.', ...antesTxt] });
+  nuevas.filter((n) => !cambioSel || n.id !== sel?.id).forEach((n) => filas.push({ k: n.id, ico: 'fa-square-plus', l: 'Agregarás', v: n.banco, subs: [n.detalle.replace(/^Nueva · /, '')] }));
   borradas.forEach((b) => filas.push({ k: b.id, ico: 'fa-trash-can', l: 'Eliminarás', v: b.banco, subs: [b.detalle], navy: true }));
   return (
     <Hoja onCerrar={onCerrar} etiqueta="Revisa tus cambios">
@@ -390,31 +395,39 @@ function HojaRevisar({ onCerrar, onConfirmar, correo, cel, dir, sel, antes, nuev
   );
 }
 
-/* U-07 · Biometría una sola vez */
-function HojaBio({ onCerrar, onOk }: { onCerrar: () => void; onOk: () => void }) {
-  const [fase, setFase] = useState<'pedir' | 'leyendo' | 'ok'>('pedir');
-  const t = useRef<number[]>([]);
-  useEffect(() => () => t.current.forEach(clearTimeout), []);
-  const leer = () => {
-    setFase('leyendo');
-    t.current.push(window.setTimeout(() => { setFase('ok'); navigator.vibrate?.(30); }, 1300));
-    t.current.push(window.setTimeout(onOk, 2000));
-  };
+/* Confirmar eliminación de una cuenta */
+function HojaBorrar({ cuenta, esSel, otras, onCerrar, onBorrar }: { cuenta: Cuenta; esSel: boolean; otras: Cuenta[]; onCerrar: () => void; onBorrar: (nuevaSel?: string | null) => void }) {
+  const [elegida, setElegida] = useState<string | null>(otras[0]?.id ?? null);
+  const unica = otras.length === 0;
   return (
-    <Hoja onCerrar={fase === 'pedir' ? onCerrar : () => {}} etiqueta="Confirma que eres tú">
-      <div className={'pf-bio' + (fase !== 'pedir' ? ' is-' + fase : '')}>
-        <span className="pf-bio__picto">
-          {fase === 'pedir' ? <img src={`${A}identidad.svg`} alt="" width={64} height={64} />
-            : fase === 'leyendo' ? <span className="spinner-anillo" aria-label="Verificando" />
-              : <i className="fa-solid fa-check" aria-label="Verificado" />}
-        </span>
-        <h2 className="pf-hoja__t">{fase === 'ok' ? '¡Eres tú!' : 'Confirma que eres tú'}</h2>
-        <p className="pf-hoja__sub">{fase === 'leyendo' ? 'Mirando tu rostro…' : fase === 'ok' ? 'Guardando tus cambios.' : 'Usa tu huella o rostro para guardar el cambio.'}</p>
+    <Hoja onCerrar={onCerrar} etiqueta={`Eliminar ${cuenta.banco}`}>
+      <div className="pf-bio">
+        <span className="pf-bio__picto pf-bio__picto--borrar"><i className="fa-regular fa-trash-can" /></span>
+        <h2 className="pf-hoja__t">¿Eliminar {cuenta.banco}?</h2>
+        <p className="pf-hoja__sub">
+          {unica ? 'Es tu única cuenta. Si la eliminas, no tendrás dónde recibir tus pagos hasta que agregues otra.'
+            : esSel ? 'Aquí recibes tus pagos. Te recomendamos elegir dónde recibirlos desde ahora.'
+              : `${cuenta.detalle.replace(/^Nueva · /, '')}. Se quitará de tu lista al guardar tus cambios.`}
+        </p>
       </div>
-      {fase === 'pedir' && <>
-        <button className="btn-primario" onClick={leer}>Usar huella o rostro</button>
-        <button className="pf-sec" onClick={leer}>Usar mi clave</button>
-      </>}
+      {esSel && !unica && (
+        <div className="pf-elegir" role="radiogroup" aria-label="Dónde recibir tus pagos">
+          {[...otras, null].map((c, k) => {
+            const id = c ? c.id : null, on = elegida === id;
+            return (
+              <button key={id ?? 'ninguna'} className={'pf-elegir__op' + (on ? ' is-on' : '')} role="radio" aria-checked={on} onClick={() => setElegida(id)}>
+                {on ? <img src={`${A}radio-on.svg`} alt="" width={24} height={24} /> : <span className="pf-cb__radio pf-cb__radio--off" />}
+                <span className="pf-cb__txt">
+                  <span className="pf-cb__fila"><b>{c ? c.banco : 'Ninguna por ahora'}</b>{c && k === 0 && <span className="pf-elegir__rec">Recomendada</span>}</span>
+                  <span className="pf-cb__det">{c ? c.detalle.replace(/^Nueva · /, '') : 'No podremos depositarte hasta que elijas una.'}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <button className="btn-primario" onClick={() => onBorrar(esSel ? elegida : undefined)}>Sí, eliminar</button>
+      <button className="pf-sec" onClick={onCerrar}>Cancelar</button>
     </Hoja>
   );
 }
