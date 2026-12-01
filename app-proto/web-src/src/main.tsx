@@ -25,3 +25,6 @@ createRoot(document.getElementById('root')!).render(<App />);
 // Sin zoom por pellizco (iOS ignora user-scalable en algunos casos); el doble toque lo bloquea touch-action
 document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 document.addEventListener('touchmove', (e) => { if ((e as TouchEvent & { scale?: number }).scale !== undefined && (e as TouchEvent & { scale?: number }).scale !== 1) e.preventDefault(); }, { passive: false });
+
+// Service worker (notificaciones push de prueba)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
