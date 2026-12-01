@@ -298,3 +298,18 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 - El área táctil de «Volver» sigue siendo de 44 px y conserva sus enlaces de prototipo.
 - Las 87 pantallas que usan ese encabezado tienen fondo sólido `#F4F4F8`.
 - Fuente: la referencia usa Averta PE y Rawson Pro, que no cargan en el plugin. El zip «averta-alt» trae Muli (Mulish), no Averta. Se mantiene Figtree.
+
+## Flujo v3 · editar todo junto, incluidas las cuentas (sección `870:14458`)
+
+«Flujo PO · Mi Perfil v3 (edición unificada: contacto + cuentas)», bajo la sección v2 (que queda como respaldo). Ya no existe la pantalla aparte de Medio de pago: «Editar datos» abre una sola pantalla con contacto y cuentas.
+
+- **U-01 Mi Perfil:** solo lectura, con un único «Editar datos».
+- **U-02 Editar mis datos:** bloque «Datos de contacto» (correo, celular +56, dirección) y bloque «Medios de pago» a ancho completo (hasta 3 cuentas, radio para elegir dónde recibes los pagos, basurero para eliminar, «Agregar otra cuenta»). Aviso: «Si cambias tu correo, celular o tus cuentas, te pediremos tu huella o rostro una sola vez.»
+- **U-03 Con cambios:** cambia la cuenta seleccionada y una cuenta queda «por eliminar» (tachada, borde punteado, «Se eliminará al guardar» + «Deshacer»). Nada se borra hasta guardar. La cuenta seleccionada no se puede eliminar (basurero deshabilitado).
+- **U-04 Agregar cuenta (hoja):** misma hoja de siempre; «Agregar a mi lista» suma la cuenta sin pedir biometría (se confirma al guardar).
+- **U-05 Cuenta nueva · 3 de 3:** la cuenta nueva aparece con «Nueva» en el detalle; «Agregar otra cuenta» deshabilitado con la nota del máximo.
+- **U-06 Revisa tus cambios (hoja):** resumen de todo (cuenta de hoy → desde el próximo pago, correo nuevo, cuenta a eliminar, pago en curso, correo de confirmación) → «Confirmar con huella o rostro» / «Seguir editando».
+- **U-07 Biometría una sola vez** → **U-08 Éxito** «¡Listo! Guardamos tus cambios», vuelve sola a Mi Perfil.
+- **Rombos:** ¿Algún dato mal escrito? (sí → error por campo, como V2-04) → ¿Cambiaste correo, celular o cuentas? (solo dirección → guarda directo, como V2-08/09) → ¿Se guardó bien? (no → aviso de error con cambios conservados, como V2-07).
+- **Componente `Cuenta bancaria` (`584:11531`):** nueva propiedad «Acción» = Menú (la de siempre, ⋮) · Eliminar (basurero; deshabilitado si está seleccionada) · Por eliminar (tachada + Deshacer). Las instancias anteriores siguen en «Menú».
+- Pendiente: el fondo de la hoja U-04 todavía muestra la lista de cuentas de la v2.
