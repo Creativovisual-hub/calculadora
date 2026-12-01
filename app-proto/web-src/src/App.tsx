@@ -20,7 +20,13 @@ const nueva = (r: Route, p?: string): Entrada => ({ id: ++sec, r, p });
 
 export default function App() {
   // Pila de navegación: las pantallas anteriores quedan montadas (conservan su estado y scroll), como en una app nativa
-  const [stack, setStack] = useState<Entrada[]>(() => [nueva('home')]);
+  // ?abrir=ID (al tocar una notificación): parte en la Vitrina con ese beneficio abierto
+  const [stack, setStack] = useState<Entrada[]>(() => {
+    const id = new URLSearchParams(location.search).get('abrir');
+    if (!id) return [nueva('home')];
+    history.replaceState(null, '', '/');
+    return [nueva('beneficios'), nueva('beneficio', id)];
+  });
   const [anim, setAnim] = useState<Anim>('none');
   const [saliendo, setSaliendo] = useState<Entrada | null>(null);
   const [rut, setRut] = useState('');
@@ -75,6 +81,16 @@ export default function App() {
     document.documentElement.style.backgroundColor = color;
     document.body.style.backgroundColor = color;
   }, [arribaAzul]);
+  // Notificación tocada con la app ya abierta
+  useEffect(() => {
+    const f = (e: MessageEvent) => {
+      if (e.data?.tipo !== 'abrir') return;
+      const id = new URL(e.data.url, location.href).searchParams.get('abrir');
+      if (id) { setStack([nueva('beneficios'), nueva('beneficio', id)]); animar('fade'); }
+    };
+    navigator.serviceWorker?.addEventListener('message', f);
+    return () => navigator.serviceWorker?.removeEventListener('message', f);
+  }, [animar]);
   // Botón/gesto "atrás" del teléfono
   useEffect(() => { const f = () => back(); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [back]);
 

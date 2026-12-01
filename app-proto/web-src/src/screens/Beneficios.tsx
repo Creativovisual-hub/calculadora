@@ -5,6 +5,7 @@ import { useTirar } from '../ui/useTirar';
 import { Raspa } from '../ui/Raspa';
 import { useCarga, SkVitrina, SkDetalle, SkGrilla, SkCarrusel, SkTitulo } from '../ui/Skeleton';
 import { HeaderPublico } from './Home';
+import { programarPush, pushDisponible, esIOS, instalada } from '../lib/pushPrueba';
 import { BENEFICIOS, CATS, DESTACADOS, MARCAS, MAS_USADOS, REGIONES, SUBCATS, ben, catDe, norm, type Beneficio, type Cat } from '../lib/beneficios';
 
 const A = '/a/ben/';
@@ -170,6 +171,38 @@ function sugerir(q: string) {
 }
 
 /* ---------- Pantalla Beneficios (vitrina pública) ---------- */
+/* Prueba aislada: notificación push de un descuento a los 15 s */
+function PruebaPush() {
+  const [estado, setEstado] = useState<'' | 'enviando' | 'listo' | 'local' | 'error' | 'permiso' | 'instalar'>('');
+  const [seg, setSeg] = useState(0);
+  useEffect(() => { if (seg <= 0) return; const t = setTimeout(() => setSeg(seg - 1), 1000); return () => clearTimeout(t); }, [seg]);
+  const probar = async () => {
+    if (!pushDisponible()) { setEstado(esIOS() && !instalada() ? 'instalar' : 'error'); return; }
+    setEstado('enviando');
+    try {
+      const r = await programarPush(ben('jetsmart'), 15);
+      setEstado(r === 'servidor' ? 'listo' : 'local'); setSeg(15);
+    } catch (e) { setEstado((e as Error).message === 'permiso' ? 'permiso' : 'error'); }
+  };
+  const msg = {
+    '': 'Te llegará un aviso de descuento en 15 segundos. Puedes salir de la app.',
+    enviando: 'Preparando el aviso…',
+    listo: seg > 0 ? `Llega en ${seg} s. Bloquea el teléfono o sal de la app.` : '¿Te llegó? Tócala para abrir el beneficio.',
+    local: seg > 0 ? `Llega en ${seg} s. Mantén la app abierta.` : '¿Te llegó?',
+    error: 'No pudimos programar el aviso. Inténtalo de nuevo.',
+    permiso: 'Activa las notificaciones para Caja Los Andes en Ajustes.',
+    instalar: 'En iPhone, primero agrega la app a tu pantalla de inicio y ábrela desde ahí.',
+  }[estado];
+  const ocupado = estado === 'enviando' || seg > 0;
+  return (
+    <div className="ppush">
+      <span className="ppush__ico"><i className="fa-regular fa-bell" /></span>
+      <div className="ppush__txt"><b>Prueba de notificación</b><span role="status">{msg}</span></div>
+      <button className="ppush__btn" disabled={ocupado} onClick={probar}>{seg > 0 ? `${seg} s` : estado === 'enviando' ? '…' : 'Probar'}</button>
+    </div>
+  );
+}
+
 export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
   const [cat, setCatS] = useState<Cat>('destacados');
   const [filtro, setFiltro] = useState<Filtro>({ region: '', subs: [] });
@@ -316,6 +349,7 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
           )}
         </div>
         {foco && <div className="bbus__velo" onClick={cerrarBusqueda} />}
+        {!cargando && !resultado && <PruebaPush />}
 
         {cargando ? <SkVitrina /> : resultado ? (
           <section className="bsec">
