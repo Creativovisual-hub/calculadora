@@ -1370,20 +1370,24 @@ html[data-skin=claro] .acard h3,html[data-skin=claro] .pushbox b,html[data-skin=
 (() => {
 'use strict';
 const SUPABASE_URL='https://wmgdqegwwtxydsrubjka.supabase.co',SUPABASE_KEY='sb_publishable_Lc_U7a9MxoyE_XyemPOjDA_zK4o9T-e',LS='equipo-session-v1';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+const GS=!!(window.google&&google.script&&google.script.run);// dentro de Apps Script: datos en Google Sheets
+const sb=GS||!window.supabase?null:window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const $=id=>document.getElementById(id);
 let token=null,me=null,team=[],cur='start';
 const getS=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}};
 const setS=v=>{try{v?localStorage.setItem(LS,JSON.stringify(v)):localStorage.removeItem(LS)}catch(e){}};
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3200)}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-async function rpc(fn,args){const r=await sb.rpc(fn,Object.assign({p_token:token},args||{}));
+function gsCall(fn,args){return new Promise(ok=>google.script.run.withSuccessHandler(r=>ok(r||{data:null})).withFailureHandler(e=>ok({error:{message:String(e&&e.message||e),code:''}})).api(fn,args||{}))}
+async function rpc(fn,args){const r=GS?await gsCall(fn,args):await sb.rpc(fn,Object.assign({p_token:token},args||{}));
+  if(GS&&r.error&&r.error.code==='no_registrado'){sinAcceso(r.error.message);const e=new Error(r.error.message);e.code='28000';throw e}
   if(r.error){const m=r.error.message||'';if(r.error.code==='28000'||/no_session/.test(m)){setS(null);showLogin('Tu sesión venció. Vuelve a entrar.')}const e=new Error(m);e.code=r.error.code;throw e}return r.data}
 // ---------- acceso ----------
-function showLogin(msg){$('app').hidden=true;$('auth').hidden=false;$('pwForm').hidden=true;$('loginForm').hidden=false;$('loginErr').textContent=msg||'';setTimeout(()=>$('loginForm').u.focus(),30)}
+function showLogin(msg){if(GS){sinAcceso(':');const b=$('noAcc');b.textContent='';b.append(el('h1',null,'No se pudo conectar'),el('p',null,(msg&&!/sesi/i.test(msg)?msg+' ':'')+'Recarga la página en unos segundos.'));return}$('app').hidden=true;$('auth').hidden=false;$('pwForm').hidden=true;$('loginForm').hidden=false;$('loginErr').textContent=msg||'';setTimeout(()=>$('loginForm').u.focus(),30)}
 function showPw(forced){$('app').hidden=true;$('auth').hidden=false;$('loginForm').hidden=true;$('pwForm').hidden=false;$('pwCancel').hidden=forced;$('pwErr').textContent='';$('pwForm').reset();
   $('pwSub').textContent=forced?'Por seguridad, cambia la clave temporal por una tuya (mínimo 8 caracteres).':'Cambia tu clave (mínimo 8 caracteres). Se cerrará tu sesión en otros dispositivos.';setTimeout(()=>$('pwForm').o.focus(),30)}
-async function boot(){const s=getS();if(!s||!s.token){showLogin();return}token=s.token;
+function sinAcceso(m){const c=(String(m).split(':')[1]||'').trim();$('app').hidden=true;$('auth').hidden=false;$('loginForm').hidden=true;$('pwForm').hidden=true;let b=$('noAcc');if(!b){b=el('div','glass authcard');b.id='noAcc';b.setAttribute('role','alert');$('loginForm').after(b)}b.textContent='';b.append(el('h1',null,'Aún no tienes acceso'),el('p',null,c?'Entraste con '+c+', pero ese correo no está registrado en el equipo. Pide a una persona administradora que lo agregue en Administración.':'No pudimos ver tu cuenta de Google. Entra con tu cuenta de Caja y recarga la página.'))}
+async function boot(){if(GS){token='gs';$('chPw').hidden=true;$('logout').hidden=true}else{const s=getS();if(!s||!s.token){showLogin();return}token=s.token}
   try{me=await rpc('equipo_me')}catch(e){if(e.code!=='28000')showLogin('No se pudo conectar. Intenta de nuevo.');return}
   if(me.must_change){showPw(true);return}
   $('auth').hidden=true;$('app').hidden=false;document.querySelectorAll('[data-admin]').forEach(b=>b.hidden=!me.is_admin);requestAnimationFrame(moveInd);await load();go(viewFromHash()||'start',{replace:true,initial:true})}
@@ -1413,7 +1417,8 @@ const ICON={mail:'<path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/>',phone:'<pat
 const svg=k=>'<svg class="i" viewBox="0 0 24 24">'+ICON[k]+'</svg>';
 function copyBtn(v,lab){const b=el('button','copy','Copiar');b.type='button';b.setAttribute('aria-label','Copiar '+lab);b.onclick=e=>{e.stopPropagation();navigator.clipboard&&navigator.clipboard.writeText(v).then(()=>toast('Copiado: '+v))};return b}
 // ---------- datos ----------
-async function load(){try{team=await rpc('equipo_list')||[]}catch(e){team=[];toast('No se pudo cargar el equipo')}try{stakes=await rpc('equipo_stakeholders_list')||[]}catch(e){stakes=[]}try{recursos=await rpc('equipo_recursos_list')||[]}catch(e){recursos=[]}try{anuncios=await rpc('equipo_anuncios_list')||[]}catch(e){anuncios=[]}
+async function load(){const q=(f,d)=>rpc(f).then(r=>r||d,()=>null);const[t,k,r,a]=await Promise.all([q('equipo_list',[]),q('equipo_stakeholders_list',[]),q('equipo_recursos_list',[]),q('equipo_anuncios_list',[])]);
+  if(t)team=t;else{team=[];toast('No se pudo cargar el equipo')}stakes=k||[];recursos=r||[];anuncios=a||[];
   const mp=team.find(x=>x.username===me.user)||{username:me.user};$('meAv').textContent='';$('meAv').appendChild(avatar(mp,44));$('meName').textContent=nm(mp)+(me.is_admin?' · Admin':'');renderAll()}
 function renderAll(){requestAnimationFrame(moveInd);renderRecursos();renderAnuncios();renderStart();renderHome();renderOrg();renderDir();renderMe();if(me.is_admin)renderAdm()}
 function bdays(){return team.filter(p=>p.birthday).map(p=>({p,nb:nextBday(p.birthday)})).sort((a,b)=>a.nb.days-b.nb.days)}
@@ -1669,13 +1674,18 @@ function openEdit(p){const d=$('drawer');d.textContent='';const f=el('form');f.n
 // ---------- administración ----------
 function genPw(){const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(12);crypto.getRandomValues(r);return Array.from(r,x=>a[x%a.length]).join('')}
 $('genPw').onclick=()=>{$('addForm').p.value=genPw()};
-$('addForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,u=f.u.value.trim().toLowerCase(),pw=f.p.value;$('addErr').textContent='';$('addOk').textContent='';
+if(GS){const pl=$('addForm').p.closest('label');pl.firstChild.textContent='CORREO DE CAJA';$('addForm').p.type='email';$('addForm').p.placeholder='nombre@cajalosandes.cl';$('addForm').p.removeAttribute('minlength');$('genPw').hidden=true}
+$('addForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,u=f.u.value.trim().toLowerCase(),pw=f.p.value.trim();$('addErr').textContent='';$('addOk').textContent='';
+  if(GS){if(!/^[a-z0-9._-]{3,20}$/.test(u)){$('addErr').textContent='Usuario: 3 a 20 caracteres, solo minúsculas, números, punto o guion.';return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pw)){$('addErr').textContent='Escribe su correo de Caja.';return}
+    try{await rpc('equipo_admin_add_user',{p_username:u,p_email:pw.toLowerCase(),p_admin:f.a.checked});const c=el('div','cred');c.append('Listo. ',el('code',null,pw),' ya puede entrar con su cuenta de Google de Caja.');$('addOk').appendChild(c);f.reset();await load()}
+    catch(err){$('addErr').textContent=/usuario_existe/.test(err.message)?'Ese usuario ya existe.':/correo_existe/.test(err.message)?'Ese correo ya está registrado.':'No se pudo agregar.'}return}
   if(!/^[a-z0-9._-]{3,20}$/.test(u)){$('addErr').textContent='Usuario: 3 a 20 caracteres, solo minúsculas, números, punto o guion.';return}if(pw.length<8){$('addErr').textContent='La clave temporal debe tener al menos 8 caracteres.';return}
   try{await rpc('equipo_admin_add_user',{p_username:u,p_temp:pw,p_admin:f.a.checked});const c=el('div','cred');c.append('Listo. Envíale por un canal privado: usuario ',el('code',null,u),' · clave temporal ',el('code',null,pw),'. Al entrar creará su propia clave.');$('addOk').appendChild(c);f.reset();await load()}
   catch(err){$('addErr').textContent=/usuario_existe/.test(err.message)?'Ese usuario ya existe.':'No se pudo agregar.'}});
-function renderAdm(){const box=$('admRows');box.textContent='';for(const p of team){const r=el('div','row');r.appendChild(avatar(p,36));const n=el('div','n');n.append(el('b',null,nm(p)),el('small',null,'@'+p.username+' · '+(p.is_admin?'Administrador':'Integrante')+' · ficha '+((p.full_name&&p.birthday&&p.email)?'completa':'incompleta')));r.appendChild(n);
+function renderAdm(){const box=$('admRows');box.textContent='';for(const p of team){const r=el('div','row');r.appendChild(avatar(p,36));const n=el('div','n');n.append(el('b',null,nm(p)),el('small',null,'@'+p.username+(GS?' · '+(p.correo||'sin correo'):'')+' · '+(p.is_admin?'Administrador':'Integrante')+' · ficha '+((p.full_name&&p.birthday&&p.email)?'completa':'incompleta')));r.appendChild(n);
     const ed=el('button','btn sm','Ficha');ed.type='button';ed.onclick=()=>openEdit(p);r.appendChild(ed);
-    if(p.username!==me.user){const rs=el('button','btn sm','Nueva clave');rs.type='button';rs.title='Nueva clave temporal';rs.setAttribute('aria-label','Nueva clave temporal para '+p.username);
+    if(GS){const ce=el('button','btn sm','Correo');ce.type='button';ce.setAttribute('aria-label','Cambiar correo de '+p.username);ce.onclick=async()=>{const v=prompt('Correo de Caja de @'+p.username+':',p.correo||'');if(v==null)return;try{await rpc('equipo_admin_set_email',{p_username:p.username,p_email:v.trim().toLowerCase()});toast('Correo actualizado');load()}catch(e){toast(/correo_existe/.test(e.message)?'Ese correo ya está registrado':'Correo no válido')}};r.appendChild(ce)}
+    if(p.username!==me.user){const rs=el('button','btn sm','Nueva clave');rs.hidden=GS;rs.type='button';rs.title='Nueva clave temporal';rs.setAttribute('aria-label','Nueva clave temporal para '+p.username);
       rs.onclick=async()=>{const pw=genPw();if(!confirm('¿Generar una clave temporal nueva para @'+p.username+'? Se cerrarán sus sesiones.'))return;try{await rpc('equipo_admin_reset_password',{p_username:p.username,p_temp:pw});prompt('Clave temporal para @'+p.username+' (cópiala y envíala por un canal privado):',pw)}catch(e){toast('No se pudo restablecer')}};
       const rm=el('button','btn sm danger','Quitar');rm.type='button';rm.onclick=async()=>{if(!confirm('¿Quitar el acceso de @'+p.username+'? Se borra su usuario y su ficha.'))return;try{await rpc('equipo_admin_remove_user',{p_username:p.username});toast('Acceso quitado');load()}catch(e){toast('No se pudo quitar')}};r.append(rs,rm)}
     box.appendChild(r)}}
@@ -1782,10 +1792,10 @@ function editAnuncio(a){const d=$('drawer');d.textContent='';d.classList.add('wi
     rm.onclick=()=>{cover='';pint()};
     fi.onchange=async()=>{const file=fi.files[0];if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)){st.textContent='Usa una imagen JPG, PNG o WebP.';return}
       st.textContent='Preparando imagen…';try{const dataUrl=await achicarImagen(file,1600,.82);st.textContent='Subiendo…';
-        const r=await fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'portada',token,data:dataUrl})}).then(r=>r.json());
+        const r=GS?await rpc('equipo_portada',{p_data:dataUrl}):await fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'portada',token,data:dataUrl})}).then(r=>r.json());
         if(!r.url)throw new Error(r.error||'error');cover=r.url;st.textContent='Imagen lista';pint()}catch(e){st.textContent='No se pudo subir la imagen. Intenta con otra.'}fi.value=''};
     setTimeout(pint,0)}fld('url','LINK PARA MÁS INFO (opcional)','url',500,'https://');
-  let push=null;if(!a.id){const pl=el('label','chk');push=el('input');push.type='checkbox';push.checked=true;pl.append(push,' Enviar notificación push a todo el equipo');izq.appendChild(pl)}
+  let push=null;if(!a.id){const pl=el('label','chk');push=el('input');push.type='checkbox';push.checked=true;pl.append(push,GS?' Avisar por correo a todo el equipo':' Enviar notificación push a todo el equipo');izq.appendChild(pl)}
   der.appendChild(el('p','wtitle','Vista previa · así lo verá el equipo'));const pv=el('div','pvbox');pv.setAttribute('aria-hidden','true');der.appendChild(pv);
   const val=n=>f.elements[n].value.trim();const iso=v=>v?new Date(v).toISOString():'';
   function upd(){pv.textContent='';pv.appendChild(anuncioCard({kind:val('kind'),title:val('title'),body:val('body'),place:val('place'),url:val('url'),cover_url:cover,event_at:iso(val('event_at')),end_at:iso(val('end_at')),author:(team.find(p=>p.username===me.user)||{}).full_name||me.user},{preview:true}))}
@@ -1798,7 +1808,8 @@ function editAnuncio(a){const d=$('drawer');d.textContent='';d.classList.add('wi
     if(data.url&&!/^https:\/\/\S+$/i.test(data.url)){msg.textContent='El link debe empezar con https://';f.elements.url.focus();return}
     if(data.end_at&&data.event_at&&data.end_at<data.event_at){msg.textContent='El término debe ser después del inicio.';f.elements.end_at.focus();return}
     sv.disabled=true;sv.textContent=a.id?'Guardando…':'Publicando…';let id;try{id=await rpc('equipo_anuncio_save',{p_id:a.id||null,p_data:data})}catch(err){msg.textContent='No se pudo guardar.';sv.disabled=false;sv.textContent=a.id?'Guardar':'Publicar';return}
-    toast(a.id?'Guardado':(push&&push.checked?'Publicado · enviando notificaciones…':'Publicado'));closePerson();loadAnuncios();
+    toast(a.id?'Guardado':(push&&push.checked?(GS?'Publicado · enviando correos…':'Publicado · enviando notificaciones…'):'Publicado'));closePerson();loadAnuncios();
+    if(GS){if(push&&push.checked)rpc('equipo_anuncio_avisar',{p_id:id}).then(r=>{if(r&&r.enviadas!=null)toast('Correo enviado a '+r.enviadas+(r.enviadas===1?' persona':' personas'))}).catch(()=>toast('Se publicó, pero no se pudo enviar el correo'));return}
     if(push&&push.checked)fetch(PUSH_FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'anuncio',token,id})}).then(r=>r.json()).then(r=>{if(r&&r.enviadas!=null)toast('Notificación enviada a '+r.enviadas+(r.enviadas===1?' dispositivo':' dispositivos'))}).catch(()=>toast('Se publicó, pero no se pudo enviar la notificación'))};
   openDrawer(a.id?'Editar evento o anuncio':'Nuevo evento o anuncio')}
 $('bell').onclick=()=>go('anun');
@@ -1807,7 +1818,7 @@ const esIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let swReg=null,instalarEvt=null;
 const pushPosible=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol==='https:'||location.hostname==='localhost';
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;renderPushBox()}).catch(()=>{swReg=null;renderPushBox()})}
+if(!GS&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;renderPushBox()}).catch(()=>{swReg=null;renderPushBox()})}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalarEvt=e;renderPushBox()});
 addEventListener('appinstalled',()=>{instalarEvt=null;toast('App instalada en tu dispositivo');renderPushBox()});
 navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.url)location.hash=e.data.url});
@@ -1819,6 +1830,7 @@ async function activarPush(){try{if(!swReg)throw new Error('sw');const perm=awai
 async function desactivarPush(){try{const sub=swReg&&await swReg.pushManager.getSubscription();if(sub){await rpc('equipo_push_unsubscribe',{p_endpoint:sub.endpoint});await sub.unsubscribe()}toast('Notificaciones desactivadas')}catch(e){}renderPushBox()}
 async function renderPushBox(){const B=$('pushBox');if(!B)return;B.textContent='';const t=el('div','tx'),acts=el('div','pacts');B.append(t,acts);
   const titulo=(x,y)=>{t.append(el('b',null,x),el('span',null,y))};
+  if(GS){titulo('Avisos por correo','Los cumpleaños del día y los anuncios importantes llegan a tu correo de Caja. Lo nuevo también aparece en la campana de arriba.');return}
   if(instalarEvt){const ib=el('button','btn','Instalar app');ib.type='button';ib.onclick=async()=>{instalarEvt.prompt();await instalarEvt.userChoice;instalarEvt=null;renderPushBox()};acts.appendChild(ib)}
   if(esIOS&&!instalada()){titulo('Instala la app para recibir avisos','En iPhone: toca Compartir y luego "Agregar a pantalla de inicio". Abre Equipo DXD desde ese ícono y activa las notificaciones aquí.');return}
   if(!swReg||!('PushManager' in window)){titulo('Avisos en la campana','En esta versión (Google Sites) el navegador no permite notificaciones push. Los anuncios, eventos y cumpleaños nuevos aparecen en la campana de arriba y en el Inicio.');return}
