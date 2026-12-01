@@ -2,10 +2,8 @@
 # Requiere en GitHub (Settings → Secrets and variables → Actions):
 #   - Secret   FIREBASE_SERVICE_ACCOUNT : JSON de una cuenta de servicio con rol "Firebase Hosting Admin"
 name: Publicar Equipo DXD en Firebase
+# Solo manual (Actions > Run workflow): en la red de Caja *.web.app está bloqueado y se usa Google Sites.
 on:
-  push:
-    branches: [claude/quirky-hypatia-sqppy3, main]
-    paths: ["equipo-dxd/**", ".github/workflows/firebase-equipo-dxd.yml"]
   workflow_dispatch:
 permissions:
   contents: read

@@ -1819,7 +1819,7 @@ async function renderPushBox(){const B=$('pushBox');if(!B)return;B.textContent='
   const titulo=(x,y)=>{t.append(el('b',null,x),el('span',null,y))};
   if(instalarEvt){const ib=el('button','btn','Instalar app');ib.type='button';ib.onclick=async()=>{instalarEvt.prompt();await instalarEvt.userChoice;instalarEvt=null;renderPushBox()};acts.appendChild(ib)}
   if(esIOS&&!instalada()){titulo('Instala la app para recibir avisos','En iPhone: toca Compartir y luego "Agregar a pantalla de inicio". Abre Equipo DXD desde ese ícono y activa las notificaciones aquí.');return}
-  if(!swReg||!('PushManager' in window)){titulo('Notificaciones no disponibles aquí','Ábrelo desde el link publicado (Firebase o Vercel) o instálalo como app para recibir avisos de cumpleaños y eventos.');return}
+  if(!swReg||!('PushManager' in window)){titulo('Avisos en la campana','En esta versión (Google Sites) el navegador no permite notificaciones push. Los anuncios, eventos y cumpleaños nuevos aparecen en la campana de arriba y en el Inicio.');return}
   const sub=await swReg.pushManager.getSubscription();
   if(Notification.permission==='denied'){titulo('Notificaciones bloqueadas','Las bloqueaste en este navegador. Actívalas desde la configuración del sitio (ícono del candado junto a la dirección).');return}
   if(sub){titulo('Notificaciones activadas','Te avisaremos de cumpleaños, eventos y anuncios en este dispositivo.');const off=el('button','btn sm','Desactivar');off.type='button';off.onclick=desactivarPush;acts.appendChild(off)}
@@ -1851,9 +1851,9 @@ function editRecurso(r){const d=$('drawer');d.textContent='';const f=el('form','
 boot();
 })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script>
 // ---- Análisis por reglas (sin IA, sin tokens). Es una SUGERENCIA: la persona de UX revisa y ajusta. ----
 function analizarConReglas(textoOriginal) {
@@ -1958,7 +1958,7 @@ document.getElementById('toggleDetalle').addEventListener('click', function() {
 
 // ---- Utilidades de archivo ----
 if (typeof pdfjsLib !== 'undefined') {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 }
 
 async function extraerTextoPDF(arrayBuffer) {
@@ -1978,7 +1978,7 @@ function cargarTesseract(){if(window.Tesseract)return Promise.resolve();if(_tess
   _tessPromise=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>ok();sc.onerror=()=>{_tessPromise=null;ko(new Error('No se pudo cargar el lector de texto en imágenes (revisa tu conexión).'))};document.head.appendChild(sc)});return _tessPromise}
 function estadoOCR(msg){const el=document.getElementById('ocrStatus');if(!el)return;el.textContent=msg||'';el.hidden=!msg}
 async function leerConOCR(fuentes,nombre){await cargarTesseract();estadoOCR('Preparando lector de texto para '+nombre+'…');
-  let actual=0;const worker=await Tesseract.createWorker('spa',1,{logger:m=>{if(m.status==='recognizing text')estadoOCR('Leyendo '+nombre+(fuentes.length>1?' · página '+actual+' de '+fuentes.length:'')+' · '+Math.round(m.progress*100)+'%')}});
+  let actual=0;const worker=await Tesseract.createWorker('spa',1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa@1.0.0/4.0.0_best_int',logger:m=>{if(m.status==='recognizing text')estadoOCR('Leyendo '+nombre+(fuentes.length>1?' · página '+actual+' de '+fuentes.length:'')+' · '+Math.round(m.progress*100)+'%')}});
   try{const textos=[];for(const f of fuentes){actual++;const r=await worker.recognize(f);textos.push(r.data.text)}return textos.join('\n\n')}finally{await worker.terminate();estadoOCR('')}}
 async function paginasPDFComoImagen(arrayBuffer){const pdf=await pdfjsLib.getDocument({data:arrayBuffer}).promise;const lienzos=[];
   for(let i=1;i<=Math.min(pdf.numPages,15);i++){const pg=await pdf.getPage(i);const vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;lienzos.push(c)}return lienzos}
