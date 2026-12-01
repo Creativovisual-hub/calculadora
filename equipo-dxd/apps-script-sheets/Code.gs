@@ -19,7 +19,7 @@
 
 var FUENTES = [
   'https://raw.githubusercontent.com/creativovisual-hub/calculadora/claude/quirky-hypatia-sqppy3/equipo-dxd/google-sites.html',
-  'https://cdn.jsdelivr.net/gh/creativovisual-hub/calculadora@claude/quirky-hypatia-sqppy3/equipo-dxd/google-sites.html'
+  'https://cdn.jsdelivr.net/gh/creativovisual-hub/calculadora@d46909fc4340c8676b02102e910f489d348cfd4e/equipo-dxd/google-sites.html'
 ];
 var ZONA = 'America/Santiago';
 
