@@ -32,11 +32,11 @@ export function HomePrivado({ nav, tourInicial }: { nav: Nav; tourInicial: boole
             <p className="priv__hola">¡Hola, María!</p>
             <p className="priv__rut">RUT: 12.345.678-9</p>
           </div>
-          <div className="avatar">
+          <button className="avatar" aria-label="Mi perfil" onClick={() => nav.push('perfil')}>
             <img src={`${A}avatar-fondo.svg`} alt="" />
             <span>🏔️</span>
             <img className="avatar__online" src={`${A}en-linea.svg`} alt="En línea" />
-          </div>
+          </button>
         </div>
       </header>
 
