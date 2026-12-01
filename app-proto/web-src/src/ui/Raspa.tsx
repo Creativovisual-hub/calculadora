@@ -27,7 +27,7 @@ export function Raspa({ children, onRevelado }: { children: ReactNode; onRevelad
     ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 6;
     for (let x = -h; x < w; x += 16) { ctx.beginPath(); ctx.moveTo(x, h); ctx.lineTo(x + h, 0); ctx.stroke(); }
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '700 15px Figtree, sans-serif';
+    ctx.font = '700 15px Averta, sans-serif';
     ctx.fillText('Raspa aquí para ver tu código', w / 2, h / 2);
   }, []);
 
