@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Nav } from '../App';
 import { formatRut, rutValido, rutCompleto } from '../lib/rut';
 
@@ -18,9 +18,19 @@ export function Atajos({ nav }: { nav: Nav }) {
 }
 
 export function Foto({ onBack }: { onBack?: () => void }) {
+  // La foto llega hasta detrás del borde superior de la hoja blanca: sin franja de color entre ambas
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const foto = ref.current; const hoja = foto?.parentElement?.querySelector<HTMLElement>('.hoja');
+    if (!foto || !hoja) return;
+    const ajustar = () => foto.style.setProperty('--foto-alto', `${hoja.offsetTop + 40}px`);
+    ajustar();
+    const ro = new ResizeObserver(ajustar); ro.observe(hoja); ro.observe(foto.parentElement!);
+    return () => ro.disconnect();
+  }, []);
   return (
     <>
-      <div className="login__foto"><img src={`${A}foto.jpg`} alt="" /></div>
+      <div className="login__foto" ref={ref}><img src={`${A}foto.jpg`} alt="" /></div>
       {onBack && <button className="login__back" aria-label="Volver" onClick={onBack}><i className="fa-solid fa-arrow-left" /></button>}
       <img className="login__logo" src={`${A}logo.svg`} alt="Caja Los Andes" />
     </>

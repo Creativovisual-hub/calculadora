@@ -158,9 +158,9 @@ p { margin: 0; }
 .navbar-wrap.is-oculta .navbar { pointer-events: none; }
 
 /* ---------- Login (1.x RUT · 2.x clave) ---------- */
-.login { background: var(--navy); display: flex; flex-direction: column; min-height: 100%; }
-.login__foto { position: absolute; left: 0; right: 0; top: 0; height: 498px; overflow: hidden; }
-.login__foto img { position: absolute; height: 100%; left: -37.85%; top: -10.13%; width: 175.7%; max-width: none; object-fit: cover; }
+.login { background: #fff; display: flex; flex-direction: column; min-height: 100%; position: relative; }
+.login__foto { position: absolute; left: 0; right: 0; top: 0; height: var(--foto-alto, 498px); min-height: 498px; overflow: hidden; background: #2f6fd6; }
+.login__foto img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 30%; }
 .login__logo { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--safe-top) + 54px); width: 150px; height: 35.7px; z-index: 1; }
 .login__back { position: absolute; z-index: 2; left: 8px; top: calc(var(--safe-top) + 50px); width: 44px; height: 44px; color: #fff; font-size: 20px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
 .login__spacer { flex: 1 0 auto; min-height: 290px; }
@@ -801,3 +801,7 @@ p { margin: 0; }
 .skcard--grid { width: auto; }
 .skcard__c { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 12px; }
 
+
+/* Confeti de marca */
+.confeti { position: absolute; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; }
+.confeti i { position: absolute; display: block; will-change: transform, opacity; }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { confeti } from './confeti';
 
 /* Tarjeta para raspar: cubre el contenido con una capa de marca que se borra con el dedo.
    Al despejar ~45 % se revela completa. */
@@ -44,12 +45,17 @@ export function Raspa({ children, onRevelado }: { children: ReactNode; onRevelad
     ultimo.current = p;
     if (++trazos.current % 6 === 0) medir();
   };
+  const revelar = () => {
+    setListo(true); navigator.vibrate?.(20); onRevelado();
+    const r = caja.current!.getBoundingClientRect();
+    confeti(r.left + r.width / 2, r.top + r.height / 2);
+  };
   const medir = () => {
     const c = lienzo.current!;
     const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
     let vacio = 0, n = 0;
     for (let k = 3; k < d.length; k += 4 * 40) { n++; if (d[k] < 40) vacio++; }
-    if (vacio / n > 0.35) { setListo(true); navigator.vibrate?.(20); onRevelado(); }
+    if (vacio / n > 0.35) { revelar(); }
   };
 
   return (
@@ -62,7 +68,7 @@ export function Raspa({ children, onRevelado }: { children: ReactNode; onRevelad
         onPointerUp={() => { ultimo.current = null; if (!listo) medir(); }}
       />
       {!tocado && <span className="raspa__mano" aria-hidden><i className="fa-solid fa-hand-pointer" /></span>}
-      {!listo && <button className="raspa__sr" onClick={() => { setListo(true); onRevelado(); }}>Mostrar código</button>}
+      {!listo && <button className="raspa__sr" onClick={revelar}>Mostrar código</button>}
     </div>
   );
 }
