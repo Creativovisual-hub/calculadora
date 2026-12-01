@@ -319,3 +319,13 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 - En las pantallas de edición (U-02, U-03, U-05 y los fondos de U-04 y U-06) se aplicó lo mismo: un solo bloque con los campos y las cuentas.
 - Componente `Cuenta bancaria` (584:11531): se ocultó el ícono de tarjeta (quedaba pegado al de eliminar y se confundía). Si el nombre del banco es largo, la etiqueta «Seleccionada» baja a una segunda línea y la fila crece en alto.
 - Respaldo de la sección anterior: `878:14945`.
+
+### Casos de error y limitaciones (v3, fila inferior de la sección `870:14458`)
+- **U-09 Error en el campo** (`899:15458`): correo sin dominio y celular incompleto, cada uno con su mensaje en rojo bajo el campo; «Guardar cambios» deshabilitado hasta corregir.
+- **U-10 Solo dirección** (`899:15594`): se guarda directo, sin resumen ni biometría; aviso «¡Listo! Guardamos tu dirección».
+- **U-11 Error al guardar** (`899:15684`): aviso rojo «Ups, no pudimos guardar tus cambios · Siguen aquí. Inténtalo de nuevo.»; los cambios se conservan.
+- **U-12 Límite · cuenta seleccionada** (`899:15745`): la cuenta donde recibes tus pagos no se puede eliminar; nota «Para eliminarla, primero elige otra.»
+- **U-13 Límite · única cuenta** (`899:15860`): con una sola cuenta no se puede eliminar; nota «Necesitas al menos una cuenta para recibir tus pagos.»
+- **U-14 Agregar cuenta con errores** (`899:15975`): «Elige el tipo de cuenta.» y «Ingresa solo números, entre 8 y 12 dígitos.»; «Agregar a mi lista» deshabilitado.
+- El máximo de 3 cuentas sigue en U-05. Las pastillas de caso del flujo ahora dicen «Caso · ver U-09/U-10/U-11».
+- U-06 «Revisa tus cambios» se rediseñó como un resumen ordenado: correo, cuenta de pago (con «Antes: TAPP») y cuenta eliminada; CTA «Confirmar datos».
