@@ -329,3 +329,5 @@ Flujo aparte, en el que los datos de contacto se editan todos en una sola pantal
 - **U-14 Agregar cuenta con errores** (`899:15975`): «Elige el tipo de cuenta.» y «Ingresa solo números, entre 8 y 12 dígitos.»; «Agregar a mi lista» deshabilitado.
 - El máximo de 3 cuentas sigue en U-05. Las pastillas de caso del flujo ahora dicen «Caso · ver U-09/U-10/U-11».
 - U-06 «Revisa tus cambios» se rediseñó como un resumen ordenado: correo, cuenta de pago (con «Antes: TAPP») y cuenta eliminada; CTA «Confirmar datos».
+- **U-15 Mi Perfil sin cuentas** (`903:15834`) y **U-16 Editar sin cuentas** (`903:15917`): una persona puede no tener ninguna cuenta registrada. Se muestra «Aún no tienes una cuenta · Agrégala para recibir tus pagos y beneficios.»; en Mi Perfil con el enlace «Agregar cuenta» (abre Editar con la hoja U-04) y en Editar con el botón «Agregar cuenta». La primera cuenta que agregas queda seleccionada sola.
+- **Regla de la cuenta seleccionada:** no se puede eliminar; su papelero se ve gris y al tocarlo aparece la nota de U-12 («Para eliminarla, primero elige otra.»).
