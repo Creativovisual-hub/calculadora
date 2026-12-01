@@ -4,6 +4,7 @@
  * Instalación (con la cuenta de Google de Caja):
  *  1. Crea una hoja de cálculo nueva: "Equipo DXD – datos".
  *  2. En la hoja: Extensiones → Apps Script. Pega este archivo en Code.gs.
+ *     Agrega un archivo HTML llamado Index con el dashboard (Index.html).
  *     (Opcional) Agrega un archivo Datos.gs con los datos actuales del equipo.
  *  3. Arriba elige la función "instalar" y toca Ejecutar. Autoriza los permisos.
  *     Crea las pestañas, importa los datos y programa el aviso diario de cumpleaños.
@@ -17,10 +18,6 @@
  * y los administradores.
  */
 
-var FUENTES = [
-  'https://raw.githubusercontent.com/creativovisual-hub/calculadora/claude/quirky-hypatia-sqppy3/equipo-dxd/google-sites.html',
-  'https://cdn.jsdelivr.net/gh/creativovisual-hub/calculadora@d46909fc4340c8676b02102e910f489d348cfd4e/equipo-dxd/google-sites.html'
-];
 var ZONA = 'America/Santiago';
 
 var ESQUEMA = {
@@ -33,14 +30,16 @@ var ESQUEMA = {
 };
 
 // ---------------------------------------------------------------- página
+// El dashboard vive en el archivo Index.html de este mismo proyecto (nada se descarga desde fuera de Caja).
 function doGet() {
+  var app = HtmlService.createHtmlOutputFromFile('Index').getContent();
   var html =
     '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Equipo DXD</title>' +
     '<style>html,body{margin:0;min-height:100%;background:#05062a;color:#fff;font:16px system-ui,sans-serif}' +
     '#m{display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px;box-sizing:border-box}</style></head>' +
     '<body><div id="m" role="status">Cargando Equipo DXD…</div><script>' +
-    'var F=' + JSON.stringify(FUENTES) + ';' +
-    // Inserta el dashboard sin reemplazar la ventana, para no perder google.script.run.
+    'var T=' + JSON.stringify(app).replace(/</g, '\\u003c') + ';' +
+    // Inserta el dashboard en esta misma ventana para conservar google.script.run.
     'function poner(t){var d=new DOMParser().parseFromString(t,"text/html"),D=document;' +
     'Array.prototype.forEach.call(d.documentElement.attributes,function(a){D.documentElement.setAttribute(a.name,a.value)});' +
     'D.title=d.title;D.body.textContent="";' +
@@ -51,10 +50,7 @@ function doGet() {
     '(function corre(i){if(i>=s.length)return;var v=s[i],x=D.createElement("script");' +
     'Array.prototype.forEach.call(v.attributes,function(a){x.setAttribute(a.name,a.value)});' +
     'if(v.src){x.onload=x.onerror=function(){corre(i+1)};v.parentNode.replaceChild(x,v)}else{x.textContent=v.textContent;v.parentNode.replaceChild(x,v);corre(i+1)}})(0)}' +
-    '(function n(i){if(i>=F.length){document.getElementById("m").textContent="No se pudo cargar el dashboard. Revisa tu conexión y recarga la página.";return}' +
-    'fetch(F[i]+(i===0?"?t="+Date.now():""),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()})' +
-    '.then(function(t){if(t.indexOf("<html")<0)throw 0;poner(t)}).catch(function(){n(i+1)})})(0);' +
-    '</script></body></html>';
+    'poner(T);</script></body></html>';
   return HtmlService.createHtmlOutput(html)
     .setTitle('Equipo DXD')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
