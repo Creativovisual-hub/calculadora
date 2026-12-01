@@ -28,4 +28,4 @@ export async function reproducir(url: string, volumen = 1) {
   navigator.vibrate?.(30);
 }
 
-export const SONIDO_BIENVENIDA = '/a/audio/bienvenida-final.mp3';
+export const SONIDO_BIENVENIDA = '/a/audio/bienvenida-cierre.mp3';
