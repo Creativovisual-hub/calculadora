@@ -38,6 +38,16 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
   - **Permiso:** «Permitir» lleva al skeleton y luego al mapa. «No permitir» lleva a «Activa tu ubicación» y de ahí a la lista.
   - **Mapa y lista:** el switch alterna Mapa / Lista. Las tarjetas abren el detalle, y «Cómo llegar» abre Google Maps.
   - **Búsqueda:** escribe en el buscador. «Mall…» muestra resultados; cualquier otro texto muestra «Sin resultados».
+- **Mi perfil (v4):** en el home privado, toca el avatar. Tiene tres áreas:
+  - **Datos de contacto:** correo y teléfono se cambian en una hoja. Después llega **un solo código**: al correo si cambió el correo (o los dos), o por SMS si solo cambió el teléfono. Al final se pide la biometría una sola vez.
+  - **Domicilio:** se cambia en su propia hoja (región, comuna, calle y depto). Se guarda sin código ni biometría.
+  - **Medios de pago:** tienen su propia pantalla. Para cambiar la cuenta seleccionada o agregar una (hasta 3) se pide huella o rostro, o la clave. El menú ⋮ permite recibir los pagos en esa cuenta o eliminarla.
+  - **Versión por campo:** abajo, en Mi perfil, «ver cada dato por separado» cambia a la otra versión. Ahí correo y teléfono tienen cada uno su Editar, su hoja y su propio código. También se puede abrir directo con `?perfil=separado`.
+  - **Casos para probar:**
+    - «Pegar código» pega el código correcto, `Hb7Kq2Xm9P`. Cualquier otro código de 10 caracteres es incorrecto, y al tercer intento se pausa la verificación.
+    - El código `Vencido123` simula un código vencido.
+    - Un correo que contenga «falla» hace fallar la primera biometría.
+    - Un correo o una calle que contenga «error» simula un error al guardar.
 - **Volver al inicio del prototipo:** en el home privado, toca el logo.
 
 ## Actualizar pantallas

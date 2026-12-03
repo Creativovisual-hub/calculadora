@@ -5,14 +5,14 @@ import { Recuperar, NoAfiliado } from './screens/Recuperar';
 import { Biometria } from './screens/Biometria';
 import { IdentidadOk, CrearClave } from './screens/CrearClave';
 import { Bienvenida } from './screens/Bienvenida';
-import { MiPerfil, EditarPerfil, PERFIL_INICIAL, type DatosPerfil, type Aviso } from './screens/Perfil';
+import { MiPerfil, MedioPago, PERFIL_INICIAL, type DatosPerfil, type Aviso, type PerfilCtx, type ModoContacto } from './screens/Perfil';
 import { HomePrivado } from './screens/HomePrivado';
 import { Sucursales } from './screens/Sucursales';
 import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios';
 import { LoginRapido } from './screens/Login';
 import { NavBar, type Tab } from './ui/NavBar';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'perfil' | 'editarPerfil' | 'perfilBio';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'perfil' | 'medioPago' | 'perfilBio';
 export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
 type Entrada = { id: number; r: Route; p?: string };
 type Anim = 'push' | 'pop' | 'fade' | 'none';
@@ -31,8 +31,9 @@ export default function App() {
   const [barra, setBarra] = useState(true);
   const [perfil, setPerfil] = useState<DatosPerfil>(PERFIL_INICIAL);
   const [avisoPerfil, setAvisoPerfil] = useState<Aviso>(null);
-  const [avisoEditar, setAvisoEditar] = useState<Aviso>(null);
-  const [pendiente, setPendiente] = useState<DatosPerfil | null>(null);
+  const alBio = useRef<(() => void) | null>(null);
+  // Versión del flujo de contacto: ?perfil=separado abre la de cada dato por separado
+  const [modoPerfil, setModoPerfil] = useState<ModoContacto>(() => (new URLSearchParams(location.search).get('perfil') === 'separado' ? 'separado' : 'juntos'));
   const timer = useRef<number>(0);
   const animar = useCallback((a: Anim) => {
     setAnim(a); clearTimeout(timer.current);
@@ -73,7 +74,7 @@ export default function App() {
   // Color de la zona de la hora según la pantalla: azul si su parte superior es azul, blanco si es blanca
   const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido'];
   const arribaAzul = AZUL.includes(stack[stack.length - 1].r);
-  const arribaGris = ['perfil', 'editarPerfil'].includes(stack[stack.length - 1].r);
+  const arribaGris = ['perfil', 'medioPago'].includes(stack[stack.length - 1].r);
   useEffect(() => {
     const color = arribaAzul ? '#191467' : arribaGris ? '#f4f4f8' : '#ffffff';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
@@ -91,22 +92,15 @@ export default function App() {
     setStack((s) => { const i = s.map((x) => x.r).lastIndexOf('beneficio'); return i >= 0 ? s.slice(0, i + 1) : s; });
     animar('pop');
   };
-  const pctx = { datos: perfil, setDatos: setPerfil, aviso: avisoPerfil, setAviso: setAvisoPerfil, avisoEditar, setAvisoEditar,
-    confirmar: (d: DatosPerfil) => { setPendiente(d); setAvisoEditar(null); nav.push('perfilBio'); } };
-  // Tras la biometría: guarda y vuelve a Mi Perfil con el aviso (o a Editar con el error, si falla)
+  // Mi perfil: la biometría (solo rostro) confirma el cambio; al terminar vuelve a la pantalla que la pidió y aplica el cambio
+  const pctx: PerfilCtx = { datos: perfil, setDatos: setPerfil, aviso: avisoPerfil, setAviso: setAvisoPerfil,
+    pedirBio: (onOk) => { alBio.current = onOk; nav.push('perfilBio'); } };
   const finBioPerfil = () => {
-    const volverA = (r: Route) => setStack((s) => { const i = s.map((x) => x.r).lastIndexOf(r); return i >= 0 ? s.slice(0, i + 1) : s; });
-    if (pendiente && /error/i.test(pendiente.dir)) {
-      setAvisoEditar({ tipo: 'error', t: 'Ups, no pudimos guardar tus cambios', d: 'Siguen aquí. Inténtalo de nuevo.' });
-      volverA('editarPerfil');
-    } else {
-      if (pendiente) setPerfil(pendiente);
-      setAvisoPerfil({ tipo: 'ok', t: '¡Listo! Guardamos tus cambios', d: 'Tus datos y tus cuentas quedaron al día.' });
-      volverA('perfil');
-    }
-    setPendiente(null); animar('fade');
+    const cb = alBio.current; alBio.current = null;
+    back();
+    cb?.();
   };
-  const pantalla = (e: Entrada) => {
+  const pantalla = (e: Entrada, activo = true) => {
     switch (e.r) {
       case 'home': return <Home nav={nav} />;
       case 'rut': return <LoginRut nav={nav} setRut={setRut} />;
@@ -122,9 +116,9 @@ export default function App() {
       case 'beneficios': return <Beneficios nav={nav} ctx={ctx} />;
       case 'beneficio': return <DetalleBeneficio nav={nav} id={e.p ?? 'salcobrand'} sesion={sesion} ctx={ctx} onObtener={() => { setVolverBen(true); nav.push('loginRapido'); }} />;
       case 'loginRapido': return <LoginRapido nav={nav} onOk={alBeneficio} />;
-      case 'perfil': return <MiPerfil nav={nav} ctx={pctx} />;
+      case 'perfil': return <MiPerfil nav={nav} ctx={pctx} activo={activo} modo={modoPerfil} onModo={setModoPerfil} />;
       case 'perfilBio': return <Biometria nav={nav} soloRostro onFin={finBioPerfil} />;
-      case 'editarPerfil': return <EditarPerfil nav={nav} ctx={pctx} abrirAgregar={e.p === 'agregar'} />;
+      case 'medioPago': return <MedioPago nav={nav} ctx={pctx} activo={activo} abrirAgregar={e.p === 'agregar'} />;
       default: return <Pendiente nombre={e.r} nav={nav} />;
     }
   };
@@ -146,11 +140,12 @@ export default function App() {
     if (t === 'sucursales') nav.tab('sucursales');
   };
   return (
-    <div className="app">
+    // .app no se desplaza nunca (cada pantalla y cada hoja tienen su propio scroll); el foco de un campo o el teclado podían moverla
+    <div className="app" onScroll={(e) => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0; }}>
       {stack.map((e, i) => (
-        <div key={e.id} className={clase(i)} aria-hidden={i !== n - 1}>{pantalla(e)}</div>
+        <div key={e.id} className={clase(i)} aria-hidden={i !== n - 1}>{pantalla(e, i === n - 1)}</div>
       ))}
-      {saliendo && anim === 'pop' && <div key={saliendo.id} className="pg pg--sale" aria-hidden>{pantalla(saliendo)}</div>}
+      {saliendo && anim === 'pop' && <div key={saliendo.id} className="pg pg--sale" aria-hidden>{pantalla(saliendo, false)}</div>}
       <NavBar active={tabActiva ?? 'inicio'} visible={!!tabActiva && barra} onTab={irTab} />
     </div>
   );
