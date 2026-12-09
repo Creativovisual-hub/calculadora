@@ -5,7 +5,7 @@ import { useTirar } from '../ui/useTirar';
 import { Raspa } from '../ui/Raspa';
 import { useCarga, SkVitrina, SkDetalle, SkGrilla, SkCarrusel, SkTitulo } from '../ui/Skeleton';
 import { HeaderPublico } from './Home';
-import { BENEFICIOS, CATS, DESTACADOS, MARCAS, MAS_USADOS, REGIONES, SUBCATS, ben, catDe, norm, type Beneficio, type Cat } from '../lib/beneficios';
+import { BENEFICIOS, CATS, DESTACADOS, MAS_USADOS, REGIONES, SUBCATS, ben, catDe, norm, type Beneficio, type Cat } from '../lib/beneficios';
 
 const A = '/a/ben/';
 
@@ -48,10 +48,6 @@ function Titulo({ children, extra }: { children: React.ReactNode; extra?: React.
       {extra}
     </div>
   );
-}
-
-function Dots({ n, on }: { n: number; on: number }) {
-  return <div className="bdots" aria-hidden>{Array.from({ length: n }, (_, i) => <i key={i} className={i === on ? 'on' : ''} />)}</div>;
 }
 
 function Carrusel({ ids, ctx }: { ids: string[]; ctx: BenCtx }) {
@@ -177,7 +173,6 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
   const [foco, setFoco] = useState(false);
   const [q, setQ] = useState('');
   const [resultado, setResultado] = useState('');
-  const [marca, setMarca] = useState(0);
   const scr = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -330,17 +325,6 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
           <Banners key={vuelta} ctx={ctx} />
           <Categorias cat={cat} setCat={setCat} />
           {cat === 'destacados' ? (<>
-            <Titulo>Marcas destacadas</Titulo>
-            <div className="bmarcas" onScroll={(e) => { const el = e.currentTarget; setMarca(Math.min(3, Math.round(el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth) * 3))); }}>
-              {MARCAS.map((m) => (
-                <button key={m.id} className="bmarca" onClick={() => ctx.abrir(m.id)}>
-                  <span className="bmarca__logo"><img src={`${A}${m.logo}`} alt="" /></span>
-                  <b>{m.t}</b><span>{m.m}</span>
-                </button>
-              ))}
-            </div>
-            <Dots n={4} on={marca} />
-            <div style={{ height: 12 }} />
             {cargandoLista ? <><SkTitulo /><SkCarrusel /></> : <>
               <Titulo>Beneficios destacados</Titulo>
               <Carrusel ids={DESTACADOS} ctx={ctx} />

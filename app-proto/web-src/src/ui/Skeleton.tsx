@@ -45,15 +45,13 @@ const SkCirculos = () => (
   <div className="skrow">{Array.from({ length: 5 }, (_, i) => <div key={i} className="skcirc"><Sk w={64} h={64} r={32} /><Linea w={52} h={10} /></div>)}</div>
 );
 
-/* Vitrina de beneficios: banner · categorías · marcas · carruseles */
+/* Vitrina de beneficios: banner · categorías · carruseles */
 export function SkVitrina() {
   return (
     <div className="sk-col" aria-busy="true" aria-label="Cargando beneficios">
       <Sk h={200} r={32} />
       <div className="skdots"><Sk w={24} h={8} r={4} /><Sk w={8} h={8} r={4} /><Sk w={8} h={8} r={4} /><Sk w={8} h={8} r={4} /></div>
       <SkCirculos />
-      <SkTitulo />
-      <div className="skrow">{Array.from({ length: 4 }, (_, i) => <div key={i} className="skcirc"><Sk w={96} h={96} r={18} /><Linea w={70} h={12} /></div>)}</div>
       <SkTitulo />
       <SkCarrusel />
     </div>
