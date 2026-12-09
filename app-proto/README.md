@@ -48,6 +48,11 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
     - El código `Vencido123` simula un código vencido.
     - Un correo que contenga «falla» hace fallar la primera biometría.
     - Un correo o una calle que contenga «error» simula un error al guardar.
+- **Mi perfil v2 · verificar cada dato:** ábrelo con `?perfil=verificar`, o abajo en Mi perfil toca «ver verificar cada dato».
+  - «Editar datos» abre la pantalla «Editar mis datos». Ahí se cambian correo, teléfono y dirección, y se guarda todo de una vez.
+  - Cada dato cambiado muestra «Sin verificar» y su botón «Verificar». El correo y la dirección se verifican con un código al correo, y el teléfono con un código por SMS.
+  - «Guardar cambios» se activa cuando todos los datos cambiados están verificados. Pide la biometría una sola vez y vuelve a Mi perfil con «¡Listo! Guardamos tus datos».
+  - Sirven los mismos casos de prueba: `Hb7Kq2Xm9P`, tres códigos incorrectos para pausar la verificación, «falla» en el correo y «error» en el correo o la dirección.
 - **Volver al inicio del prototipo:** en el home privado, toca el logo.
 
 ## Actualizar pantallas

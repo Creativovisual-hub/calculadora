@@ -1028,3 +1028,19 @@ p { margin: 0; }
 .pf-dato .pf-dato__txt { flex: 1; }
 .pf-chip-editar--fila { align-self: center; }
 .pf-demo { text-align: center; margin: 4px 0 0; }
+
+/* ---------- Mi perfil v2 · verificar cada dato ---------- */
+.pf-btn-editar { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 22px; border: 1.5px solid #094aff; color: #094aff; font-weight: 700; font-size: 15px; background: #fff; }
+.pf-btn-editar:active { background: #eef2ff; }
+.pf__cont--ed { min-height: calc(100% - 66px - var(--safe-top)); }
+.pf__cont--ed .pf-acciones { margin-top: auto; }
+.pf-ed { display: flex; gap: 12px; align-items: flex-start; padding-top: 14px; }
+.pf-ed__ico { flex: none; width: 24px; height: 50px; margin-top: 32px; display: grid; place-items: center; color: #094aff; font-size: 20px; }
+.pf-ed__campo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.pf-ver { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.pf-ver__pend { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #b35c00; }
+.pf-ver__pend i { font-size: 15px; }
+.pf-ver__btn { flex: none; min-height: 36px; padding: 0 16px; border-radius: 18px; border: 1.5px solid #094aff; color: #094aff; font-weight: 700; font-size: 14px; background: #fff; }
+.pf-ver__btn:active { background: #eef2ff; }
+.pf-ver.is-ok { justify-content: flex-start; gap: 6px; font-size: 14px; font-weight: 600; color: #006e62; }
+.pf-ver.is-ok i { font-size: 15px; }

@@ -144,8 +144,11 @@ type HojaPerfil =
   | { k: 'bioFallo' }
   | { k: 'domicilio' };
 type Borrador = { correo: string; cel: string; verificado: boolean };
-/* juntos: correo + teléfono en una hoja (v4). separado: cada dato con su Editar, su hoja y su código (v4 · por campo). */
-export type ModoContacto = 'juntos' | 'separado';
+/* juntos: correo + teléfono en una hoja (v4). separado: cada dato con su Editar, su hoja y su código (v4 · por campo).
+   verificar: pantalla «Editar mis datos» con correo, celular y dirección; cada dato cambiado se verifica con su código (v2 · verificar cada dato). */
+export type ModoContacto = 'juntos' | 'separado' | 'verificar';
+const SIGUIENTE: Record<ModoContacto, ModoContacto> = { juntos: 'separado', separado: 'verificar', verificar: 'juntos' };
+const NOMBRE_MODO: Record<ModoContacto, string> = { juntos: 'correo y teléfono juntos', separado: 'cada dato por separado', verificar: 'verificar cada dato' };
 type Campo = 'correo' | 'cel';
 
 export function MiPerfil({ nav, ctx, activo, modo, onModo }: { nav: Nav; ctx: PerfilCtx; activo: boolean; modo: ModoContacto; onModo: (m: ModoContacto) => void }) {
@@ -157,6 +160,7 @@ export function MiPerfil({ nav, ctx, activo, modo, onModo }: { nav: Nav; ctx: Pe
   const intentosBio = useRef(0);
   const [campo, setCampo] = useState<Campo | undefined>(undefined);
   const separado = modo === 'separado';
+  const verificar = modo === 'verificar';
 
   const abrirContacto = (c?: Campo) => { setBorr({ correo: datos.correo, cel: datos.cel, verificado: false }); setCampo(c); ctx.setAviso(null); setHoja({ k: 'contacto', campo: c }); };
   const cambioCorreo = borr.correo.trim() !== datos.correo;
@@ -205,6 +209,26 @@ export function MiPerfil({ nav, ctx, activo, modo, onModo }: { nav: Nav; ctx: Pe
         <Identidad />
         {banner && <p className="pf-banner" role="status"><i className="fa-solid fa-circle-check" />{banner}</p>}
 
+        {verificar ? (
+          <section className="pf-card">
+            <h2 className="pf-card__h pf-card__h--solo">Datos de contacto</h2>
+            <ul className="pf-lista">
+              <li className="pf-dato">
+                <span className="pf-dato__ico"><i className="fa-regular fa-envelope" /></span>
+                <span className="pf-dato__txt"><span className="pf-dato__l">Correo electrónico</span><span className="pf-dato__v">{datos.correo}</span></span>
+              </li>
+              <li className="pf-dato">
+                <span className="pf-dato__ico"><img src={`${A}celular.svg`} alt="" width={24} height={24} /></span>
+                <span className="pf-dato__txt"><span className="pf-dato__l">Teléfono celular</span><span className="pf-dato__v">+56 {datos.cel}</span></span>
+              </li>
+              <li className="pf-dato">
+                <span className="pf-dato__ico"><img src={`${A}ubicacion.svg`} alt="" width={22} height={22} /></span>
+                <span className="pf-dato__txt"><span className="pf-dato__l">Dirección</span><span className="pf-dato__v">{fmtDom(datos.dom) || 'Sin dirección'}</span></span>
+              </li>
+            </ul>
+            <button className="pf-btn-editar" onClick={() => { ctx.setAviso(null); nav.push('editarDatos'); }}><i className="fa-regular fa-pen-to-square" />Editar datos</button>
+          </section>
+        ) : <>
         <section className="pf-card">
           <div className="pf-card__top">
             <h2 className="pf-card__h">Datos de contacto</h2>
@@ -237,6 +261,7 @@ export function MiPerfil({ nav, ctx, activo, modo, onModo }: { nav: Nav; ctx: Pe
             </li>
           </ul>
         </section>
+        </>}
 
         <section className="pf-card">
           <h2 className="pf-card__h pf-card__h--solo">Medios de pago</h2>
@@ -262,8 +287,8 @@ export function MiPerfil({ nav, ctx, activo, modo, onModo }: { nav: Nav; ctx: Pe
           {cuentas.length > 0 && !datos.sel && <p className="pf-nota"><i className="fa-solid fa-circle-info" />Aún no eliges dónde recibir tus pagos.</p>}
         </section>
         {/* Solo para el prototipo: alterna entre las dos versiones del flujo de contacto */}
-        <p className="demo pf-demo">Prueba: <b role="button" tabIndex={0} onClick={() => { setHoja(null); setBanner(null); setCambiado({}); onModo(separado ? 'juntos' : 'separado'); }}>
-          {separado ? 'ver correo y teléfono juntos' : 'ver cada dato por separado'}</b></p>
+        <p className="demo pf-demo">Versión: {NOMBRE_MODO[modo]} · <b role="button" tabIndex={0} onClick={() => { setHoja(null); setBanner(null); setCambiado({}); onModo(SIGUIENTE[modo]); }}>
+          ver {NOMBRE_MODO[SIGUIENTE[modo]]}</b></p>
       </main>
 
       {activo && hoja?.k === 'contacto' && (
@@ -398,7 +423,7 @@ function HojaContacto({ inicial, actual, campo, onCerrar, onGuardar }: { inicial
 
 /* ---------- F-03 / F-03b · Código único (correo o SMS) · incorrecto · vencido ---------- */
 const ESPERA = 45, VIGENCIA = 5 * 60, INTENTOS = 3;
-function HojaCodigo({ canal, destino, onCerrar, onOk, onPausa }: { canal: 'correo' | 'sms'; destino: string; onCerrar: () => void; onOk: () => void; onPausa: () => void }) {
+function HojaCodigo({ canal, destino, onCerrar, onOk, onPausa, titulo: tituloP, sub, etiquetaCod = 'Código' }: { canal: 'correo' | 'sms'; destino: string; onCerrar: () => void; onOk: () => void; onPausa: () => void; titulo?: string; sub?: React.ReactNode; etiquetaCod?: string }) {
   const [cod, setCod] = useState('');
   const [espera, setEspera] = useState(ESPERA);
   const [vida, setVida] = useState(VIGENCIA);
@@ -431,20 +456,21 @@ function HojaCodigo({ canal, destino, onCerrar, onOk, onPausa }: { canal: 'corre
     }, 700);
   };
   const quedan = INTENTOS - fallos;
+  const titulo = tituloP ?? (canal === 'correo' ? 'Revisa tu correo' : 'Revisa tu SMS');
   const mm = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const ayuda = vencido ? 'Este código venció. Pide uno nuevo para continuar.'
     : estado === 'mal' ? `El código no coincide. Revisa mayúsculas y minúsculas. Te ${quedan === 1 ? 'queda 1 intento' : `quedan ${quedan} intentos`}.`
       : undefined;
   return (
-    <Hoja onCerrar={onCerrar} etiqueta={canal === 'correo' ? 'Revisa tu correo' : 'Revisa tu SMS'} cerrar>
+    <Hoja onCerrar={onCerrar} etiqueta={titulo} cerrar>
       <div className="pf-hoja__enc">
-        <h2 className="pf-hoja__t">{canal === 'correo' ? 'Revisa tu correo' : 'Revisa tu SMS'}</h2>
+        <h2 className="pf-hoja__t">{titulo}</h2>
         <p className="pf-hoja__sub">
-          Enviamos un código de 10 caracteres {canal === 'correo' ? 'a tu correo ' : 'al '}<b className="pf-dest">{destino}</b>. Vence en 5 minutos.
+          {sub ?? <>Enviamos un código de 10 caracteres {canal === 'correo' ? 'a tu correo ' : 'al '}<b className="pf-dest">{destino}</b>. Vence en 5 minutos.</>}
         </p>
       </div>
       {estado === 'reenviado' && <p className="pf-nota" role="status"><i className="fa-solid fa-paper-plane" />Te enviamos un código nuevo.</p>}
-      <Input label="Código" value={cod} max={10} contador placeholder="Ej.: Ab3kP9xQ2m" clase="inp--cod"
+      <Input label={etiquetaCod} value={cod} max={10} contador placeholder="Ej.: Ab3kP9xQ2m" clase="inp--cod"
         onChange={(v) => { if (vencido) return; setCod(v.replace(/[^A-Za-z0-9]/g, '')); if (estado === 'mal' || estado === 'reenviado') setEstado(''); }}
         estado={vencido || estado === 'mal' ? 'Error' : 'Default'} ayuda={ayuda} />
       <p className="pf-cod-info"><i className="fa-solid fa-circle-info" />Distingue mayúsculas y minúsculas. Lo más fácil es copiarlo y pegarlo.</p>
@@ -463,8 +489,9 @@ function HojaCodigo({ canal, destino, onCerrar, onOk, onPausa }: { canal: 'corre
 }
 
 /* ---------- Demasiados intentos ---------- */
-function HojaPausa({ canal, hayOtros, onCerrar, onVolverAnterior }: { canal: 'correo' | 'sms'; hayOtros: boolean; onCerrar: () => void; onVolverAnterior: () => void }) {
-  const anterior = canal === 'correo' ? 'Volver a mi correo anterior' : 'Volver a mi celular anterior';
+function HojaPausa({ canal, hayOtros, onCerrar, onVolverAnterior, dato }: { canal: 'correo' | 'sms'; hayOtros: boolean; onCerrar: () => void; onVolverAnterior: () => void; dato?: string }) {
+  const d = dato ?? (canal === 'correo' ? 'correo' : 'celular');
+  const anterior = `Volver a mi ${d} anterior`;
   return (
     <Hoja onCerrar={onCerrar} etiqueta="Pausamos la verificación">
       <div className="pf-bio">
@@ -474,7 +501,7 @@ function HojaPausa({ canal, hayOtros, onCerrar, onVolverAnterior }: { canal: 'co
       </div>
       {hayOtros && (
         <p className="pf-caja-ok"><i className="fa-regular fa-circle-check" />
-          Tus otros cambios siguen aquí. Si quieres guardarlos ahora, vuelve a tu {canal === 'correo' ? 'correo' : 'celular'} anterior.
+          Tus otros cambios siguen aquí. Si quieres guardarlos ahora, vuelve a tu {d} anterior.
         </p>
       )}
       <button className="btn-primario" onClick={onCerrar}>Entendido</button>
@@ -484,7 +511,7 @@ function HojaPausa({ canal, hayOtros, onCerrar, onVolverAnterior }: { canal: 'co
 }
 
 /* ---------- Biometría falló ---------- */
-function HojaBioFallo({ correo, cel, onReintentar, onVolver }: { correo: boolean; cel: boolean; onReintentar: () => void; onVolver: () => void }) {
+function HojaBioFallo({ correo, cel, dir, onReintentar, onVolver }: { correo: boolean; cel: boolean; dir?: boolean; onReintentar: () => void; onVolver: () => void }) {
   return (
     <Hoja onCerrar={onVolver} etiqueta="No pudimos confirmar que eres tú">
       <div className="pf-bio">
@@ -495,6 +522,7 @@ function HojaBioFallo({ correo, cel, onReintentar, onVolver }: { correo: boolean
       <div className="pf-caja-ok pf-caja-ok--lista">
         {correo && <span><i className="fa-regular fa-circle-check" />Correo verificado</span>}
         {cel && <span><i className="fa-regular fa-circle-check" />Celular verificado</span>}
+        {dir && <span><i className="fa-regular fa-circle-check" />Dirección verificada</span>}
         <p>No necesitas códigos nuevos. Tus cambios se mantienen por 10 minutos.</p>
       </div>
       <button className="btn-primario" onClick={onReintentar}>Intentar de nuevo</button>
@@ -783,5 +811,160 @@ function HojaBorrar({ cuenta, esSel, otras, onCerrar, onBorrar }: { cuenta: Cuen
       <button className="btn-primario" onClick={() => onBorrar(esSel ? elegida : undefined)}>Sí, eliminar</button>
       <button className="pf-sec" onClick={onCerrar}>Cancelar</button>
     </Hoja>
+  );
+}
+
+/* ---------- v2 · Editar mis datos · verificar cada dato ----------
+   Correo y dirección se verifican con un código al correo; el celular, con un código por SMS.
+   «Guardar cambios» se activa cuando todos los datos cambiados están verificados y pide biometría una sola vez. */
+type DatoV = 'correo' | 'cel' | 'dir';
+const DATOS_V: DatoV[] = ['correo', 'cel', 'dir'];
+const NORM_V: Record<DatoV, (x: string) => string> = {
+  correo: (x) => x.trim().toLowerCase(),
+  cel: digitos,
+  dir: (x) => x.trim().replace(/\s+/g, ' '),
+};
+const VERIFICADO_TXT: Record<DatoV, string> = { correo: 'Correo verificado', cel: 'Celular verificado', dir: 'Dirección verificada' };
+const PENDIENTE_TXT: Record<DatoV, string> = { correo: 'tu correo nuevo', cel: 'tu celular nuevo', dir: 'tu nueva dirección' };
+const DATO_TXT: Record<DatoV, string> = { correo: 'correo', cel: 'celular', dir: 'dirección' };
+const LISTA_TXT: Record<DatoV, string> = { correo: 'correo', cel: 'teléfono', dir: 'dirección' };
+type HojaV = null | { k: 'codigo'; d: DatoV } | { k: 'pausa'; d: DatoV } | { k: 'bioFallo' };
+
+export function EditarDatos({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; activo: boolean }) {
+  const { datos } = ctx;
+  const ini: Record<DatoV, string> = { correo: datos.correo, cel: fmtCel(datos.cel), dir: fmtDom(datos.dom) };
+  const [v, setV] = useState<Record<DatoV, string>>(ini);
+  const [ok, setOk] = useState<Record<DatoV, string>>({ correo: '', cel: '', dir: '' });
+  const [toc, setToc] = useState<Record<DatoV, boolean>>({ correo: false, cel: false, dir: false });
+  const [hoja, setHoja] = useState<HojaV>(null);
+  const intentosBio = useRef(0);
+
+  const cambio = (d: DatoV) => NORM_V[d](v[d]) !== NORM_V[d](ini[d]);
+  const verificado = (d: DatoV) => cambio(d) && ok[d] === NORM_V[d](v[d]);
+  const valido: Record<DatoV, boolean> = { correo: correoOk(v.correo), cel: celOk(v.cel), dir: v.dir.trim().length >= 5 };
+  const err: Record<DatoV, string> = {
+    correo: toc.correo && !valido.correo ? 'Ingresa un correo válido, por ejemplo nombre@correo.cl' : '',
+    cel: toc.cel && !valido.cel ? 'Ingresa un celular de 9 dígitos, por ejemplo 9 1234 5678' : '',
+    dir: toc.dir && !valido.dir ? 'Ingresa tu dirección, por ejemplo Av. Los Andes 1234, Providencia' : '',
+  };
+  const cambiados = DATOS_V.filter(cambio);
+  const pendientes = cambiados.filter((d) => !verificado(d));
+  const hayErr = cambiados.some((d) => !valido[d]);
+  const listo = cambiados.length > 0 && pendientes.length === 0 && !hayErr;
+
+  const set = (d: DatoV, x: string) => { setV({ ...v, [d]: d === 'cel' ? fmtCel(x) : x }); if (ctx.aviso?.tipo === 'error') ctx.setAviso(null); };
+  const pedirCodigo = (d: DatoV) => {
+    setToc({ ...toc, [d]: true });
+    if (!valido[d]) return;
+    ctx.setAviso(null); setHoja({ k: 'codigo', d });
+  };
+  // La dirección se confirma en el correo: el nuevo si ya se verificó, si no el actual
+  const correoDestino = verificado('correo') ? v.correo.trim() : datos.correo;
+
+  const guardar = () => {
+    if (!listo) return;
+    const snap = { ...v };
+    const cambio2 = cambiados;
+    setHoja(null);
+    ctx.pedirBio(() => {
+      if (/falla/i.test(snap.correo) && intentosBio.current === 0) { intentosBio.current++; setHoja({ k: 'bioFallo' }); return; }
+      if (/error/i.test(snap.correo) || /error/i.test(snap.dir)) {
+        ctx.setAviso({ tipo: 'error', t: 'Ups, no pudimos guardar tus datos', d: 'Tus cambios siguen aquí. Inténtalo de nuevo.' });
+        return;
+      }
+      intentosBio.current = 0;
+      ctx.setDatos({
+        ...datos,
+        correo: snap.correo.trim(),
+        cel: fmtCel(snap.cel),
+        dom: cambio2.includes('dir') ? { ...datos.dom, calle: NORM_V.dir(snap.dir), depto: '', comuna: '' } : datos.dom,
+      });
+      const l = cambio2.map((d) => LISTA_TXT[d]);
+      const txt = l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0];
+      ctx.setAviso({ tipo: 'ok', t: '¡Listo! Guardamos tus datos', d: `${txt[0].toUpperCase()}${txt.slice(1)} al día.` });
+      nav.back();
+    });
+  };
+
+  // Función (no componente) para que el botón no se vuelva a montar al salir del campo y el toque no se pierda
+  const estado = (d: DatoV) => {
+    if (!cambio(d) || err[d]) return null;
+    if (verificado(d)) return <p className="pf-ver is-ok" role="status"><i className="fa-regular fa-circle-check" />{VERIFICADO_TXT[d]}</p>;
+    return (
+      <div className="pf-ver">
+        <span className="pf-ver__pend"><i className="fa-solid fa-circle-exclamation" />Sin verificar</span>
+        <button className="pf-ver__btn" onClick={() => pedirCodigo(d)}>Verificar</button>
+      </div>
+    );
+  };
+
+  let pie: React.ReactNode;
+  if (listo) pie = <><i className="fa-regular fa-id-card" />Todo listo. Al guardar te pediremos tu huella o rostro una sola vez.</>;
+  else if (pendientes.length > 1) pie = <><i className="fa-regular fa-circle-question" />Para guardar, verifica los {pendientes.length} datos que cambiaste.</>;
+  else if (pendientes.length === 1) pie = <><i className="fa-regular fa-circle-question" />Para guardar, primero verifica {PENDIENTE_TXT[pendientes[0]]}.</>;
+  else pie = <><i className="fa-regular fa-id-card" />Si cambias un dato, te enviaremos un código para verificarlo.</>;
+
+  const hd = hoja && hoja.k !== 'bioFallo' ? hoja.d : null;
+  return (
+    <div className="screen pf">
+      <Encabezado titulo="Editar mis datos" onVolver={nav.back} />
+      {activo && <AvisoCambio aviso={ctx.aviso} onCerrar={() => ctx.setAviso(null)} />}
+      <main className="pf__cont pf__cont--pie pf__cont--ed">
+        <Identidad />
+        <section className="pf-card">
+          <h2 className="pf-card__h pf-card__h--solo">Datos de contacto</h2>
+          <p className="pf-card__sub">Cambia lo que necesites y guarda todo de una vez.</p>
+          <div className="pf-ed">
+            <span className="pf-ed__ico"><i className="fa-regular fa-envelope" /></span>
+            <div className="pf-ed__campo">
+              <Input label="Correo electrónico" value={v.correo} tipo="email" modo="email" onChange={(x) => set('correo', x)}
+                onBlur={() => setToc({ ...toc, correo: true })} estado={err.correo ? 'Error' : 'Default'} ayuda={err.correo || undefined} />
+              {estado('correo')}
+            </div>
+          </div>
+          <div className="pf-ed">
+            <span className="pf-ed__ico"><img src={`${A}celular.svg`} alt="" width={24} height={24} /></span>
+            <div className="pf-ed__campo">
+              <Input label="Teléfono celular" value={v.cel} tipo="tel" modo="tel" prefijo="+56" onChange={(x) => set('cel', x)}
+                onBlur={() => setToc({ ...toc, cel: true })} estado={err.cel ? 'Error' : 'Default'} ayuda={err.cel || undefined} />
+              {estado('cel')}
+            </div>
+          </div>
+          <div className="pf-ed">
+            <span className="pf-ed__ico"><img src={`${A}ubicacion.svg`} alt="" width={22} height={22} /></span>
+            <div className="pf-ed__campo">
+              <Input label="Dirección" value={v.dir} onChange={(x) => set('dir', x)}
+                onBlur={() => setToc({ ...toc, dir: true })} estado={err.dir ? 'Error' : 'Default'} ayuda={err.dir || undefined} />
+              {estado('dir')}
+            </div>
+          </div>
+        </section>
+        <div className="pf-acciones">
+          <p className="pf-acciones__aviso">{pie}</p>
+          <button className={'btn-primario' + (listo ? '' : ' is-off')} onClick={guardar} aria-disabled={!listo}>Guardar cambios</button>
+        </div>
+      </main>
+
+      {activo && hoja?.k === 'codigo' && hd && (
+        <HojaCodigo key={hd} canal={hd === 'cel' ? 'sms' : 'correo'}
+          destino={hd === 'cel' ? `+56 ${v.cel}` : hd === 'correo' ? v.correo.trim() : correoDestino}
+          titulo={hd === 'correo' ? 'Verifica tu correo nuevo' : hd === 'cel' ? 'Verifica tu celular nuevo' : 'Confirma tu nueva dirección'}
+          sub={hd === 'cel'
+            ? <>Te enviamos un código de 10 caracteres por SMS al <b className="pf-dest">+56 {v.cel}</b>. Vence en 5 minutos.</>
+            : <>Te enviamos un código de 10 caracteres a <b className="pf-dest">{hd === 'correo' ? v.correo.trim() : correoDestino}</b>. Vence en 5 minutos.</>}
+          etiquetaCod="Código de verificación"
+          onCerrar={() => setHoja(null)}
+          onOk={() => { setOk({ ...ok, [hd]: NORM_V[hd](v[hd]) }); setHoja(null); }}
+          onPausa={() => setHoja({ k: 'pausa', d: hd })} />
+      )}
+      {activo && hoja?.k === 'pausa' && hd && (
+        <HojaPausa canal={hd === 'cel' ? 'sms' : 'correo'} dato={DATO_TXT[hd]} hayOtros={cambiados.some((d) => d !== hd)}
+          onCerrar={() => setHoja(null)}
+          onVolverAnterior={() => { setV({ ...v, [hd]: ini[hd] }); setHoja(null); }} />
+      )}
+      {activo && hoja?.k === 'bioFallo' && (
+        <HojaBioFallo correo={cambio('correo')} cel={cambio('cel')} dir={cambio('dir')} onReintentar={guardar} onVolver={() => setHoja(null)} />
+      )}
+    </div>
   );
 }

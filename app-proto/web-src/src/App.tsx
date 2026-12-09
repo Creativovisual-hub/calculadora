@@ -5,14 +5,14 @@ import { Recuperar, NoAfiliado } from './screens/Recuperar';
 import { Biometria } from './screens/Biometria';
 import { IdentidadOk, CrearClave } from './screens/CrearClave';
 import { Bienvenida } from './screens/Bienvenida';
-import { MiPerfil, MedioPago, PERFIL_INICIAL, type DatosPerfil, type Aviso, type PerfilCtx, type ModoContacto } from './screens/Perfil';
+import { MiPerfil, MedioPago, EditarDatos, PERFIL_INICIAL, type DatosPerfil, type Aviso, type PerfilCtx, type ModoContacto } from './screens/Perfil';
 import { HomePrivado } from './screens/HomePrivado';
 import { Sucursales } from './screens/Sucursales';
 import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios';
 import { LoginRapido } from './screens/Login';
 import { NavBar, type Tab } from './ui/NavBar';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'perfil' | 'medioPago' | 'perfilBio';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'perfil' | 'medioPago' | 'perfilBio' | 'editarDatos';
 export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
 type Entrada = { id: number; r: Route; p?: string };
 type Anim = 'push' | 'pop' | 'fade' | 'none';
@@ -32,8 +32,8 @@ export default function App() {
   const [perfil, setPerfil] = useState<DatosPerfil>(PERFIL_INICIAL);
   const [avisoPerfil, setAvisoPerfil] = useState<Aviso>(null);
   const alBio = useRef<(() => void) | null>(null);
-  // Versión del flujo de contacto: ?perfil=separado abre la de cada dato por separado
-  const [modoPerfil, setModoPerfil] = useState<ModoContacto>(() => (new URLSearchParams(location.search).get('perfil') === 'separado' ? 'separado' : 'juntos'));
+  // Versión del flujo de contacto: ?perfil=separado (cada dato por separado) o ?perfil=verificar (v2 · verificar cada dato)
+  const [modoPerfil, setModoPerfil] = useState<ModoContacto>(() => { const m = new URLSearchParams(location.search).get('perfil'); return m === 'separado' || m === 'verificar' ? m : 'juntos'; });
   const timer = useRef<number>(0);
   const animar = useCallback((a: Anim) => {
     setAnim(a); clearTimeout(timer.current);
@@ -74,7 +74,7 @@ export default function App() {
   // Color de la zona de la hora según la pantalla: azul si su parte superior es azul, blanco si es blanca
   const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido'];
   const arribaAzul = AZUL.includes(stack[stack.length - 1].r);
-  const arribaGris = ['perfil', 'medioPago'].includes(stack[stack.length - 1].r);
+  const arribaGris = ['perfil', 'medioPago', 'editarDatos'].includes(stack[stack.length - 1].r);
   useEffect(() => {
     const color = arribaAzul ? '#191467' : arribaGris ? '#f4f4f8' : '#ffffff';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
@@ -118,6 +118,7 @@ export default function App() {
       case 'loginRapido': return <LoginRapido nav={nav} onOk={alBeneficio} />;
       case 'perfil': return <MiPerfil nav={nav} ctx={pctx} activo={activo} modo={modoPerfil} onModo={setModoPerfil} />;
       case 'perfilBio': return <Biometria nav={nav} soloRostro onFin={finBioPerfil} />;
+      case 'editarDatos': return <EditarDatos nav={nav} ctx={pctx} activo={activo} />;
       case 'medioPago': return <MedioPago nav={nav} ctx={pctx} activo={activo} abrirAgregar={e.p === 'agregar'} />;
       default: return <Pendiente nombre={e.r} nav={nav} />;
     }
