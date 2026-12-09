@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Nav } from '../App';
+import { Sk } from '../ui/Skeleton';
 
 /* Mi Perfil v4 (Figma «Userflow · Mi perfil v4», sección 994:21631). Tres áreas:
    · Datos de contacto: correo + teléfono en una hoja, un solo código (correo; SMS si solo cambia el teléfono) y biometría una vez.
@@ -58,10 +59,148 @@ const COMUNAS: Record<string, string[]> = {
   'Aysén': ['Coyhaique', 'Puerto Aysén'],
   'Magallanes': ['Punta Arenas', 'Puerto Natales'],
 };
-const correoOk = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
+const correoOk = (s: string) => !errorCorreo(s);
+
+/* ---------- Correo: errores que dicen qué falta, sugerencia si el dominio viene mal escrito y autocompletado tras la @ ---------- */
+const DOMINIOS = ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 'icloud.com', 'live.cl', 'hotmail.cl', 'outlook.cl', 'yahoo.es', 'hotmail.es', 'outlook.es'];
+function errorCorreo(s: string): string {
+  const t = s.trim();
+  if (!t) return 'Ingresa tu correo electrónico.';
+  if (/\s/.test(t)) return 'El correo no puede tener espacios.';
+  const n = (t.match(/@/g) || []).length;
+  if (n === 0) return 'Falta la @. Ej.: nombre@gmail.com';
+  if (n > 1) return 'El correo tiene más de una @. Deja solo una.';
+  const [usuario, dominio] = t.split('@');
+  if (!usuario) return 'Falta tu nombre antes de la @. Ej.: nombre@gmail.com';
+  if (!dominio) return 'Falta el dominio después de la @. Ej.: @gmail.com';
+  if (!dominio.includes('.')) return `Falta el final del correo. Ej.: @${dominio}.com o @${dominio}.cl`;
+  if (/\.\.|^\.|\.$/.test(dominio) || /\.$|^\./.test(usuario)) return 'Revisa los puntos del correo. Ej.: nombre@gmail.com';
+  if (!/^[^.]+(\.[^.]+)*\.[a-z]{2,}$/i.test(dominio)) return 'Falta el final del correo. Ej.: .com o .cl';
+  if (!/^[a-z0-9._%+-]+$/i.test(usuario) || !/^[a-z0-9.-]+$/i.test(dominio)) return 'El correo tiene caracteres que no van. Usa letras, números, puntos o guiones.';
+  return '';
+}
+function distancia(a: string, b: string) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+/* «maria@gmial.com» → «maria@gmail.com» (solo para dominios conocidos mal escritos) */
+function sugerirCorreo(s: string): string {
+  const t = s.trim().toLowerCase();
+  if (!t.includes('@')) return '';
+  const [usuario, dominio = ''] = t.split('@');
+  if (!usuario || !dominio || DOMINIOS.includes(dominio)) return '';
+  let mejor = '', min = 3;
+  for (const d of DOMINIOS) { const x = distancia(dominio, d); if (x < min) { min = x; mejor = d; } }
+  return mejor ? `${usuario}@${mejor}` : '';
+}
+/* Dominios para completar: tras la @, los que empiezan con lo escrito */
+function completarCorreo(s: string): string[] {
+  const t = s.trim();
+  if (!t.includes('@') || (t.match(/@/g) || []).length > 1) return [];
+  const [usuario, dominio = ''] = t.split('@');
+  if (!usuario) return [];
+  const d = dominio.toLowerCase();
+  if (DOMINIOS.includes(d)) return [];
+  return DOMINIOS.filter((x) => x.startsWith(d) && x !== d).slice(0, 4).map((x) => `${usuario}@${x}`);
+}
+
+function CampoCorreo({ value, onChange, tocado, onBlur, autoFocus }: { value: string; onChange: (v: string) => void; tocado: boolean; onBlur: () => void; autoFocus?: boolean }) {
+  const [foco, setFoco] = useState(!!autoFocus);
+  const err = tocado && !foco ? errorCorreo(value) : '';
+  const sug = !errorCorreo(value) ? sugerirCorreo(value) : '';
+  const opciones = foco ? completarCorreo(value) : [];
+  return (
+    <div className="pf-correo" onFocus={(e) => { if (e.target.tagName === 'INPUT') setFoco(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { setFoco(false); onBlur(); } }}>
+      <Input label="Correo electrónico" value={value} tipo="email" modo="email" onChange={(v) => onChange(v.replace(/\s/g, ''))}
+        estado={err ? 'Error' : 'Default'} ayuda={err || undefined} autoFocus={autoFocus} />
+      {opciones.length > 0 && (
+        <div className="pf-correo__opc" role="listbox" aria-label="Completar correo">
+          {opciones.map((o) => (
+            <button key={o} type="button" role="option" aria-selected={false} className="pf-correo__chip" onMouseDown={(e) => e.preventDefault()} onClick={() => onChange(o)}>
+              @{o.split('@')[1]}
+            </button>
+          ))}
+        </div>
+      )}
+      {sug && !foco && (
+        <p className="pf-correo__sug" role="status"><i className="fa-solid fa-wand-magic-sparkles" />¿Quisiste decir <b>{sug}</b>?
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onChange(sug)}>Corregir</button></p>
+      )}
+    </div>
+  );
+}
 const digitos = (s: string) => s.replace(/\D/g, '');
-const celOk = (s: string) => digitos(s).length === 9;
-const fmtCel = (s: string) => { const d = digitos(s).slice(0, 9); return [d.slice(0, 1), d.slice(1, 5), d.slice(5)].filter(Boolean).join(' '); };
+/* Celular chileno: el +56 va fijo; se escriben solo los 9 dígitos y empieza con 9. Si pegan «+56 9…», se quita el 56. */
+const soloCel = (s: string) => { let d = digitos(s); if (d.length > 9 && d.startsWith('56')) d = d.slice(2); return d.slice(0, 9); };
+function errorCel(s: string, tocado = true): string {
+  const d = soloCel(s);
+  if (!d) return tocado ? 'Ingresa tu celular. Son 9 números y empieza con 9.' : '';
+  if (d[0] !== '9') return 'Los celulares en Chile empiezan con 9. Ej.: 9 1234 5678';
+  if (d.length < 9) return tocado ? `Faltan ${9 - d.length === 1 ? '1 número' : `${9 - d.length} números`}. Tu celular tiene 9 dígitos.` : '';
+  return '';
+}
+const celOk = (s: string) => !errorCel(s);
+const fmtCel = (s: string) => { const d = soloCel(s); return [d.slice(0, 1), d.slice(1, 5), d.slice(5)].filter(Boolean).join(' '); };
+/* Ayuda mientras escribe (sin rojo): cuántos números faltan */
+const ayudaCel = (s: string) => { const n = soloCel(s).length; return n > 0 && n < 9 && soloCel(s)[0] === '9' ? `Faltan ${9 - n === 1 ? '1 número' : `${9 - n} números`}` : ''; };
+
+/* ---------- Dirección: validación en duro (por ahora sin Google Maps) ----------
+   Pide calle, número y una comuna conocida. Sugiere direcciones de una lista fija mientras se escribe. */
+const DIRECCIONES = [
+  'Av. Providencia 2550, Providencia', 'Av. Los Andes 1234, Providencia', 'Av. Pedro de Valdivia 1215, Providencia',
+  'Av. Apoquindo 4501, Las Condes', 'Av. Libertador Bernardo O’Higgins 1302, Santiago', 'Av. Irarrázaval 2401, Ñuñoa',
+  'Av. Pajaritos 1520, Maipú', 'Av. Vicuña Mackenna 7110, La Florida', 'Av. Concha y Toro 1820, Puente Alto',
+  'Av. Recoleta 2774, Recoleta', 'Av. Brasil 1250, Valparaíso', 'Av. San Martín 450, Viña del Mar', 'Av. Alemania 0671, Temuco',
+];
+const sinTilde = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const TODAS_COMUNAS = Object.values(COMUNAS).flat();
+const comunaDe = (c: string) => TODAS_COMUNAS.find((x) => sinTilde(x) === sinTilde(c));
+const regionDe = (c: string) => Object.entries(COMUNAS).find(([, cs]) => cs.includes(c))?.[0] ?? '';
+function errorDir(s: string): string {
+  const t = s.trim().replace(/\s+/g, ' ');
+  if (!t) return 'Ingresa tu dirección. Ej.: Av. Los Andes 1234, Providencia';
+  const i = t.lastIndexOf(',');
+  const calle = i >= 0 ? t.slice(0, i).trim() : t, comuna = i >= 0 ? t.slice(i + 1).trim() : '';
+  if (!/[a-záéíóúñ]{2,}/i.test(calle)) return 'Falta el nombre de la calle. Ej.: Av. Los Andes 1234, Providencia';
+  if (!/\d/.test(calle)) return 'Falta el número de la calle. Ej.: Av. Los Andes 1234, Providencia';
+  if (!comuna) return 'Falta la comuna, separada por una coma. Ej.: …1234, Providencia';
+  if (!comunaDe(comuna)) return `No encontramos la comuna «${comuna}». Revísala o elige una dirección de la lista.`;
+  return '';
+}
+function sugerirDir(s: string): string[] {
+  const pal = sinTilde(s).split(/[\s,]+/).filter(Boolean);
+  if (!pal.length) return [];
+  return DIRECCIONES.filter((d) => { const n = sinTilde(d); return n !== sinTilde(s) && pal.every((w) => n.includes(w)); }).slice(0, 4);
+}
+/* «av. los andes 1234, providencia» → { calle, comuna, región } con la comuna bien escrita */
+function partirDir(s: string): Pick<Domicilio, 'calle' | 'comuna' | 'region'> {
+  const t = s.trim().replace(/\s+/g, ' '); const i = t.lastIndexOf(',');
+  const comuna = comunaDe(t.slice(i + 1)) ?? t.slice(i + 1).trim();
+  return { calle: t.slice(0, i).trim(), comuna, region: regionDe(comuna) };
+}
+
+function CampoDireccion({ value, onChange, tocado, onBlur }: { value: string; onChange: (v: string) => void; tocado: boolean; onBlur: () => void }) {
+  const [foco, setFoco] = useState(false);
+  const err = tocado && !foco ? errorDir(value) : '';
+  const opciones = foco ? sugerirDir(value) : [];
+  return (
+    <div className="pf-correo" onFocus={(e) => { if (e.target.tagName === 'INPUT') setFoco(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { setFoco(false); onBlur(); } }}>
+      <Input label="Dirección" value={value} onChange={onChange} placeholder="Calle y número, comuna"
+        estado={err ? 'Error' : 'Default'} ayuda={err || (foco && !opciones.length && errorDir(value) ? 'Escribe calle, número y comuna. Ej.: Av. Los Andes 1234, Providencia' : undefined)} />
+      {opciones.length > 0 && (
+        <ul className="pf-dir__opc" role="listbox" aria-label="Direcciones sugeridas">
+          {opciones.map((o) => (
+            <li key={o}><button type="button" role="option" aria-selected={false} onMouseDown={(e) => e.preventDefault()} onClick={() => onChange(o)}>
+              <i className="fa-solid fa-location-dot" /><span>{o}</span></button></li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 const fmtDom = (d: Domicilio) => [d.calle, d.depto, d.comuna].filter((x) => x.trim()).join(', ');
 const nombreCuenta = (c: Cuenta) => (c.banco === 'TAPP' ? 'Cuenta TAPP' : c.banco);
 const termina = (c: Cuenta) => c.detalle.split('· ').pop() ?? '';
@@ -161,6 +300,14 @@ export function MiPerfil({ nav, ctx, activo, modo, onModo }: { nav: Nav; ctx: Pe
   const [campo, setCampo] = useState<Campo | undefined>(undefined);
   const separado = modo === 'separado';
   const verificar = modo === 'verificar';
+  // v2: «Editar mis datos» se abre en la misma pantalla (skeleton y luego el formulario), sin transición de pantalla
+  const [editando, setEditando] = useState(false);
+  const [sk, setSk] = useState(false);
+  const tSk = useRef(0);
+  const conSkeleton = (f: () => void, ms: number) => { f(); setSk(true); clearTimeout(tSk.current); tSk.current = window.setTimeout(() => setSk(false), ms); };
+  useEffect(() => () => clearTimeout(tSk.current), []);
+  const abrirEdicion = () => { ctx.setAviso(null); conSkeleton(() => setEditando(true), 700); };
+  const salirEdicion = () => conSkeleton(() => setEditando(false), 500);
 
   const abrirContacto = (c?: Campo) => { setBorr({ correo: datos.correo, cel: datos.cel, verificado: false }); setCampo(c); ctx.setAviso(null); setHoja({ k: 'contacto', campo: c }); };
   const cambioCorreo = borr.correo.trim() !== datos.correo;
@@ -201,12 +348,14 @@ export function MiPerfil({ nav, ctx, activo, modo, onModo }: { nav: Nav; ctx: Pe
   };
 
   const cuentas = datos.cuentas;
+  if (verificar && editando) return <EditarDatos ctx={ctx} activo={activo} cargando={sk} onVolver={salirEdicion} onGuardado={salirEdicion} />;
   return (
     <div className="screen pf">
       <Encabezado titulo="Mi perfil" onVolver={nav.back} />
       {activo && <AvisoCambio aviso={ctx.aviso} onCerrar={() => ctx.setAviso(null)} />}
       <main className="pf__cont">
         <Identidad />
+        {verificar && sk ? <SkTarjetas /> : <>
         {banner && <p className="pf-banner" role="status"><i className="fa-solid fa-circle-check" />{banner}</p>}
 
         {verificar ? (
@@ -226,7 +375,7 @@ export function MiPerfil({ nav, ctx, activo, modo, onModo }: { nav: Nav; ctx: Pe
                 <span className="pf-dato__txt"><span className="pf-dato__l">Dirección</span><span className="pf-dato__v">{fmtDom(datos.dom) || 'Sin dirección'}</span></span>
               </li>
             </ul>
-            <button className="pf-btn-editar" onClick={() => { ctx.setAviso(null); nav.push('editarDatos'); }}><i className="fa-regular fa-pen-to-square" />Editar datos</button>
+            <button className="pf-btn-editar" onClick={abrirEdicion}><i className="fa-regular fa-pen-to-square" />Editar datos</button>
           </section>
         ) : <>
         <section className="pf-card">
@@ -289,6 +438,7 @@ export function MiPerfil({ nav, ctx, activo, modo, onModo }: { nav: Nav; ctx: Pe
         {/* Solo para el prototipo: alterna entre las dos versiones del flujo de contacto */}
         <p className="demo pf-demo">Versión: {NOMBRE_MODO[modo]} · <b role="button" tabIndex={0} onClick={() => { setHoja(null); setBanner(null); setCambiado({}); onModo(SIGUIENTE[modo]); }}>
           ver {NOMBRE_MODO[SIGUIENTE[modo]]}</b></p>
+        </>}
       </main>
 
       {activo && hoja?.k === 'contacto' && (
@@ -390,8 +540,8 @@ function HojaContacto({ inicial, actual, campo, onCerrar, onGuardar }: { inicial
   const [correo, setCorreo] = useState(inicial.correo);
   const [cel, setCel] = useState(fmtCel(inicial.cel));
   const [toc, setToc] = useState({ correo: false, cel: false });
-  const errCorreo = toc.correo && !correoOk(correo) ? 'Falta el final del correo. Ej.: nombre@correo.cl' : '';
-  const errCel = toc.cel && !celOk(cel) ? 'Faltan dígitos. Tu celular tiene 9 números.' : '';
+  const errCorreo = toc.correo ? errorCorreo(correo) : '';
+  const errCel = errorCel(cel, toc.cel);
   // Si edita de nuevo lo ya verificado, hay que verificar otra vez
   const igualVerificado = inicial.verificado && correo.trim() === inicial.correo.trim() && digitos(cel) === digitos(inicial.cel);
   const hayCambios = correo.trim() !== actual.correo || digitos(cel) !== digitos(actual.cel);
@@ -404,10 +554,10 @@ function HojaContacto({ inicial, actual, campo, onCerrar, onGuardar }: { inicial
   return (
     <Hoja onCerrar={onCerrar} etiqueta={titulo} cerrar>
       <h2 className="pf-hoja__t">{titulo}</h2>
-      {campo !== 'cel' && <Input label="Correo electrónico" value={correo} tipo="email" modo="email" onChange={setCorreo}
-        onBlur={() => setToc({ ...toc, correo: true })} estado={errCorreo ? 'Error' : 'Default'} ayuda={errCorreo || undefined} autoFocus={campo === 'correo'} />}
+      {campo !== 'cel' && <CampoCorreo value={correo} onChange={setCorreo} tocado={toc.correo}
+        onBlur={() => setToc((t) => ({ ...t, correo: true }))} autoFocus={campo === 'correo'} />}
       {campo !== 'correo' && <Input label="Teléfono celular" value={cel} tipo="tel" modo="tel" prefijo="+56" onChange={(v) => setCel(fmtCel(v))}
-        onBlur={() => setToc({ ...toc, cel: true })} estado={errCel ? 'Error' : 'Default'} ayuda={errCel || undefined} autoFocus={campo === 'cel'} />}
+        onBlur={() => setToc((t) => ({ ...t, cel: true }))} estado={errCel ? 'Error' : 'Default'} ayuda={errCel || ayudaCel(cel) || undefined} autoFocus={campo === 'cel'} />}
       {hayCambios && (
         <p className="pf-acciones__aviso"><i className="fa-regular fa-id-card" />
           {digitos(cel) !== digitos(actual.cel) && correo.trim() === actual.correo
@@ -828,9 +978,9 @@ const VERIFICADO_TXT: Record<DatoV, string> = { correo: 'Correo verificado', cel
 const PENDIENTE_TXT: Record<DatoV, string> = { correo: 'tu correo nuevo', cel: 'tu celular nuevo', dir: 'tu nueva dirección' };
 const DATO_TXT: Record<DatoV, string> = { correo: 'correo', cel: 'celular', dir: 'dirección' };
 const LISTA_TXT: Record<DatoV, string> = { correo: 'correo', cel: 'teléfono', dir: 'dirección' };
-type HojaV = null | { k: 'codigo'; d: DatoV } | { k: 'pausa'; d: DatoV } | { k: 'bioFallo' };
+type HojaV = null | { k: 'codigo'; d: DatoV } | { k: 'pausa'; d: DatoV } | { k: 'bioFallo' } | { k: 'salir' };
 
-export function EditarDatos({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; activo: boolean }) {
+function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: PerfilCtx; activo: boolean; cargando: boolean; onVolver: () => void; onGuardado: () => void }) {
   const { datos } = ctx;
   const ini: Record<DatoV, string> = { correo: datos.correo, cel: fmtCel(datos.cel), dir: fmtDom(datos.dom) };
   const [v, setV] = useState<Record<DatoV, string>>(ini);
@@ -841,11 +991,11 @@ export function EditarDatos({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; ac
 
   const cambio = (d: DatoV) => NORM_V[d](v[d]) !== NORM_V[d](ini[d]);
   const verificado = (d: DatoV) => cambio(d) && ok[d] === NORM_V[d](v[d]);
-  const valido: Record<DatoV, boolean> = { correo: correoOk(v.correo), cel: celOk(v.cel), dir: v.dir.trim().length >= 5 };
+  const valido: Record<DatoV, boolean> = { correo: correoOk(v.correo), cel: celOk(v.cel), dir: !errorDir(v.dir) };
   const err: Record<DatoV, string> = {
-    correo: toc.correo && !valido.correo ? 'Ingresa un correo válido, por ejemplo nombre@correo.cl' : '',
-    cel: toc.cel && !valido.cel ? 'Ingresa un celular de 9 dígitos, por ejemplo 9 1234 5678' : '',
-    dir: toc.dir && !valido.dir ? 'Ingresa tu dirección, por ejemplo Av. Los Andes 1234, Providencia' : '',
+    correo: toc.correo ? errorCorreo(v.correo) : '',
+    cel: errorCel(v.cel, toc.cel),
+    dir: toc.dir ? errorDir(v.dir) : '',
   };
   const cambiados = DATOS_V.filter(cambio);
   const pendientes = cambiados.filter((d) => !verificado(d));
@@ -877,18 +1027,19 @@ export function EditarDatos({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; ac
         ...datos,
         correo: snap.correo.trim(),
         cel: fmtCel(snap.cel),
-        dom: cambio2.includes('dir') ? { ...datos.dom, calle: NORM_V.dir(snap.dir), depto: '', comuna: '' } : datos.dom,
+        dom: cambio2.includes('dir') ? { ...datos.dom, ...partirDir(snap.dir), depto: '' } : datos.dom,
       });
       const l = cambio2.map((d) => LISTA_TXT[d]);
       const txt = l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0];
       ctx.setAviso({ tipo: 'ok', t: '¡Listo! Guardamos tus datos', d: `${txt[0].toUpperCase()}${txt.slice(1)} al día.` });
-      nav.back();
+      onGuardado();
     });
   };
 
   // Función (no componente) para que el botón no se vuelva a montar al salir del campo y el toque no se pierda
   const estado = (d: DatoV) => {
-    if (!cambio(d) || err[d]) return null;
+    // Hasta que el dato esté completo y bien escrito no se ofrece verificar
+    if (!cambio(d) || err[d] || !valido[d]) return null;
     if (verificado(d)) return <p className="pf-ver is-ok" role="status"><i className="fa-regular fa-circle-check" />{VERIFICADO_TXT[d]}</p>;
     return (
       <div className="pf-ver">
@@ -900,25 +1051,29 @@ export function EditarDatos({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; ac
 
   let pie: React.ReactNode;
   if (listo) pie = <><i className="fa-regular fa-id-card" />Todo listo. Al guardar te pediremos tu huella o rostro una sola vez.</>;
+  else if (hayErr) pie = <><i className="fa-regular fa-circle-question" />Revisa {cambiados.filter((d) => !valido[d]).length > 1 ? 'los datos marcados' : 'el dato marcado'} para poder verificar y guardar.</>;
   else if (pendientes.length > 1) pie = <><i className="fa-regular fa-circle-question" />Para guardar, verifica los {pendientes.length} datos que cambiaste.</>;
   else if (pendientes.length === 1) pie = <><i className="fa-regular fa-circle-question" />Para guardar, primero verifica {PENDIENTE_TXT[pendientes[0]]}.</>;
   else pie = <><i className="fa-regular fa-id-card" />Si cambias un dato, te enviaremos un código para verificarlo.</>;
 
-  const hd = hoja && hoja.k !== 'bioFallo' ? hoja.d : null;
+  const hd = hoja && (hoja.k === 'codigo' || hoja.k === 'pausa') ? hoja.d : null;
+  // Salir con cambios sin guardar: se avisa antes de perderlos
+  const volver = () => { if (cambiados.length) { ctx.setAviso(null); setHoja({ k: 'salir' }); } else onVolver(); };
+  const nVerif = cambiados.filter(verificado).length;
   return (
     <div className="screen pf">
-      <Encabezado titulo="Editar mis datos" onVolver={nav.back} />
+      <Encabezado titulo="Editar mis datos" onVolver={volver} />
       {activo && <AvisoCambio aviso={ctx.aviso} onCerrar={() => ctx.setAviso(null)} />}
       <main className="pf__cont pf__cont--pie pf__cont--ed">
         <Identidad />
+        {cargando ? <SkEdicion /> : <>
         <section className="pf-card">
           <h2 className="pf-card__h pf-card__h--solo">Datos de contacto</h2>
           <p className="pf-card__sub">Cambia lo que necesites y guarda todo de una vez.</p>
           <div className="pf-ed">
             <span className="pf-ed__ico"><i className="fa-regular fa-envelope" /></span>
             <div className="pf-ed__campo">
-              <Input label="Correo electrónico" value={v.correo} tipo="email" modo="email" onChange={(x) => set('correo', x)}
-                onBlur={() => setToc({ ...toc, correo: true })} estado={err.correo ? 'Error' : 'Default'} ayuda={err.correo || undefined} />
+              <CampoCorreo value={v.correo} onChange={(x) => set('correo', x)} tocado={toc.correo} onBlur={() => setToc((t) => ({ ...t, correo: true }))} />
               {estado('correo')}
             </div>
           </div>
@@ -926,15 +1081,14 @@ export function EditarDatos({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; ac
             <span className="pf-ed__ico"><img src={`${A}celular.svg`} alt="" width={24} height={24} /></span>
             <div className="pf-ed__campo">
               <Input label="Teléfono celular" value={v.cel} tipo="tel" modo="tel" prefijo="+56" onChange={(x) => set('cel', x)}
-                onBlur={() => setToc({ ...toc, cel: true })} estado={err.cel ? 'Error' : 'Default'} ayuda={err.cel || undefined} />
+                onBlur={() => setToc((t) => ({ ...t, cel: true }))} estado={err.cel ? 'Error' : 'Default'} ayuda={err.cel || ayudaCel(v.cel) || undefined} />
               {estado('cel')}
             </div>
           </div>
           <div className="pf-ed">
             <span className="pf-ed__ico"><img src={`${A}ubicacion.svg`} alt="" width={22} height={22} /></span>
             <div className="pf-ed__campo">
-              <Input label="Dirección" value={v.dir} onChange={(x) => set('dir', x)}
-                onBlur={() => setToc({ ...toc, dir: true })} estado={err.dir ? 'Error' : 'Default'} ayuda={err.dir || undefined} />
+              <CampoDireccion value={v.dir} onChange={(x) => set('dir', x)} tocado={toc.dir} onBlur={() => setToc((t) => ({ ...t, dir: true }))} />
               {estado('dir')}
             </div>
           </div>
@@ -943,6 +1097,7 @@ export function EditarDatos({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; ac
           <p className="pf-acciones__aviso">{pie}</p>
           <button className={'btn-primario' + (listo ? '' : ' is-off')} onClick={guardar} aria-disabled={!listo}>Guardar cambios</button>
         </div>
+        </>}
       </main>
 
       {activo && hoja?.k === 'codigo' && hd && (
@@ -962,9 +1117,50 @@ export function EditarDatos({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; ac
           onCerrar={() => setHoja(null)}
           onVolverAnterior={() => { setV({ ...v, [hd]: ini[hd] }); setHoja(null); }} />
       )}
+      {activo && hoja?.k === 'salir' && (
+        <Hoja onCerrar={() => setHoja(null)} etiqueta="¿Salir sin guardar?">
+          <div className="pf-bio">
+            <span className="pf-bio__picto pf-bio__picto--alerta"><i className="fa-regular fa-floppy-disk" /></span>
+            <h2 className="pf-hoja__t">¿Salir sin guardar?</h2>
+            <p className="pf-hoja__sub">
+              Si sales ahora, perderás los cambios en tu {cambiados.map((d) => LISTA_TXT[d]).join(', ').replace(/, ([^,]*)$/, ' y $1')}
+              {nVerif ? ' y tendrás que volver a verificarlos.' : '.'}
+            </p>
+          </div>
+          <button className="btn-primario" onClick={() => setHoja(null)}>Seguir editando</button>
+          <button className="pf-sec pf-sec--peligro" onClick={() => { setHoja(null); onVolver(); }}>Salir sin guardar</button>
+        </Hoja>
+      )}
       {activo && hoja?.k === 'bioFallo' && (
         <HojaBioFallo correo={cambio('correo')} cel={cambio('cel')} dir={cambio('dir')} onReintentar={guardar} onVolver={() => setHoja(null)} />
       )}
     </div>
+  );
+}
+
+/* Skeletons de Mi perfil v2: mismas formas que el contenido que reemplazan */
+function SkTarjetas() {
+  return (
+    <div className="sk-col pf-sk" aria-busy="true" aria-label="Cargando">
+      <div className="pf-card"><Sk w="55%" h={20} r={6} />
+        {[0, 1, 2].map((k) => <div key={k} className="pf-sk__fila"><Sk w={24} h={24} r={12} /><div className="pf-sk__txt"><Sk w="40%" h={12} r={6} /><Sk w="75%" h={14} r={6} /></div></div>)}
+        <Sk h={44} r={22} style={{ marginTop: 10 }} />
+      </div>
+      <div className="pf-card"><Sk w="45%" h={20} r={6} /><Sk w="70%" h={14} r={6} />
+        <div className="pf-sk__fila"><Sk w={24} h={24} r={12} /><div className="pf-sk__txt"><Sk w="35%" h={12} r={6} /><Sk w="60%" h={14} r={6} /></div></div>
+      </div>
+    </div>
+  );
+}
+function SkEdicion() {
+  return (
+    <>
+      <div className="sk-col pf-sk" aria-busy="true" aria-label="Cargando">
+        <div className="pf-card"><Sk w="55%" h={20} r={6} /><Sk w="85%" h={14} r={6} />
+          {[0, 1, 2].map((k) => <div key={k} className="pf-sk__campo"><Sk w={24} h={24} r={12} style={{ marginTop: 45 }} /><div className="pf-sk__txt"><Sk w="45%" h={14} r={6} /><Sk h={50} r={12} /></div></div>)}
+        </div>
+      </div>
+      <div className="pf-acciones pf-sk__pie"><Sk w="80%" h={14} r={6} /><Sk h={50} r={25} /></div>
+    </>
   );
 }

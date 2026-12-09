@@ -1044,3 +1044,24 @@ p { margin: 0; }
 .pf-ver__btn:active { background: #eef2ff; }
 .pf-ver.is-ok { justify-content: flex-start; gap: 6px; font-size: 14px; font-weight: 600; color: #006e62; }
 .pf-ver.is-ok i { font-size: 15px; }
+.pf-sk .pf-card { gap: 12px; }
+.pf-sk__fila { display: flex; gap: 14px; align-items: center; padding: 10px 0; }
+.pf-sk__campo { display: flex; gap: 12px; align-items: flex-start; padding-top: 8px; }
+.pf-sk__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.pf-sk__pie { margin-top: auto; }
+.pf-sec--peligro { color: #c8102e; }
+/* Correo: autocompletar dominio y sugerencia */
+.pf-correo { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pf-correo__opc { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 2px; }
+.pf-correo__opc::-webkit-scrollbar { display: none; }
+.pf-correo__chip { flex: none; min-height: 36px; padding: 0 14px; border-radius: 18px; background: #e8edff; color: #094aff; font-weight: 600; font-size: 14px; }
+.pf-correo__chip:active { background: #d6defe; }
+.pf-correo__sug { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; color: #5b6078; }
+.pf-correo__sug i { color: #094aff; }
+.pf-correo__sug b { color: #131252; word-break: break-all; }
+.pf-correo__sug button { color: #094aff; font-weight: 700; text-decoration: underline; padding: 4px 0; }
+.pf-dir__opc { list-style: none; margin: 0; padding: 4px 0; border: 1px solid #e4e8f2; border-radius: 14px; background: #fff; box-shadow: 0 8px 20px rgba(19,18,82,.08); }
+.pf-dir__opc button { width: 100%; display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 8px 14px; text-align: left; font-size: 15px; line-height: 20px; color: #25262a; }
+.pf-dir__opc button:active { background: #f1f4ff; }
+.pf-dir__opc i { color: #094aff; width: 16px; text-align: center; flex: none; }
+.pf-dir__opc li + li { border-top: 1px solid #f0f2f7; }

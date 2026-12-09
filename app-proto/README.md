@@ -52,6 +52,10 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
   - «Editar datos» abre la pantalla «Editar mis datos». Ahí se cambian correo, teléfono y dirección, y se guarda todo de una vez.
   - Cada dato cambiado muestra «Sin verificar» y su botón «Verificar». El correo y la dirección se verifican con un código al correo, y el teléfono con un código por SMS.
   - «Guardar cambios» se activa cuando todos los datos cambiados están verificados. Pide la biometría una sola vez y vuelve a Mi perfil con «¡Listo! Guardamos tus datos».
+  - «Editar datos» se abre en la misma pantalla: el encabezado y el avatar quedan fijos y el contenido pasa por un skeleton. Si sales con cambios sin guardar, te avisa antes.
+  - **Correo:** el error dice qué falta (la @, el dominio, el .com…). Al escribir la @ ofrece @gmail.com, @hotmail.com, @outlook.com, etc. Si el dominio viene mal escrito (gmial.com), sugiere corregirlo.
+  - **Celular:** el +56 va fijo y solo se escriben los 9 números, que empiezan con 9. «Verificar» aparece solo cuando el número está completo.
+  - **Dirección:** se valida en duro mientras no tengamos Google Maps. Pide calle, número y una comuna conocida, y sugiere direcciones de una lista fija.
   - Sirven los mismos casos de prueba: `Hb7Kq2Xm9P`, tres códigos incorrectos para pausar la verificación, «falla» en el correo y «error» en el correo o la dirección.
 - **Volver al inicio del prototipo:** en el home privado, toca el logo.
 
