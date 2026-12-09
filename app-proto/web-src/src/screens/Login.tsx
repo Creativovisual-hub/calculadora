@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Nav } from '../App';
 import { formatRut, rutValido, rutCompleto } from '../lib/rut';
 import { desbloquearAudio, SONIDO_BIENVENIDA } from '../ui/sonido';
+import { Input } from '../ui/Input';
 
 const A = '/a/login/';
 
@@ -70,22 +71,10 @@ export function LoginRut({ nav, setRut: guardar }: { nav: Nav; setRut: (r: strin
         <h1 className="hoja__h1">Conecta con tu<br />sistema de bienestar</h1>
         <p className="hoja__sub">Accede al ecosistema de Caja los Andes</p>
         <form className="hoja__form" onSubmit={(e) => { e.preventDefault(); ingresar(); }}>
-          <div className="campo">
-            <label className="campo__label" htmlFor="rut">Tu RUT</label>
-            <div className={'caja' + (foco ? ' is-foco' : '') + (error ? ' is-error' : '') + (validando ? ' is-off' : '')}>
-              <input
-                id="rut" value={rut} inputMode="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={12}
-                placeholder="Ej: 12.345.678-9" disabled={validando}
-                onChange={(e) => setRut(formatRut(e.target.value))}
-                onFocus={() => setFoco(true)} onBlur={() => { setFoco(false); setTocado(true); }}
-                aria-invalid={!!error} aria-describedby="rut-msg"
-              />
-              {rut && !validando && <button type="button" className="caja__x" aria-label="Borrar RUT" onClick={() => setRut('')}><i className="fa-regular fa-circle-xmark" /></button>}
-            </div>
-            <p id="rut-msg" className={'campo__msg' + (error ? ' is-error' : '')} aria-live="polite">
-              {error ? <><i className="fa-solid fa-circle-exclamation" /> {error}</> : validando ? 'Validando tu RUT de forma segura…' : ''}
-            </p>
-          </div>
+          <Input id="rut" label="Tu RUT" icono="user" value={rut} modo="text" autoCapitalize="characters" max={12} placeholder="Ej: 12.345.678-9"
+            onChange={(v) => setRut(formatRut(v))} onFocus={() => setFoco(true)} onBlur={() => { setFoco(false); setTocado(true); }}
+            estado={validando ? 'Disable' : error ? 'Error' : 'Default'} ayudaViva
+            ayuda={error || (validando ? 'Validando tu RUT de forma segura…' : undefined)} />
           <BotonPrimario label="Ingresar" disabled={!ok} loading={validando} />
         </form>
         <Atajos nav={nav} />
@@ -99,7 +88,6 @@ export function LoginRut({ nav, setRut: guardar }: { nav: Nav; setRut: (r: strin
 export function LoginClave({ nav, rut, onIngresar }: { nav: Nav; rut: string; onIngresar: () => void }) {
   const [clave, setClave] = useState('');
   const [ver, setVer] = useState(false);
-  const [foco, setFoco] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
   const ref = useRef<HTMLInputElement>(null);
@@ -126,22 +114,11 @@ export function LoginClave({ nav, rut, onIngresar }: { nav: Nav; rut: string; on
           <button onClick={nav.back}>Cambiar</button>
         </div>
         <form className="hoja__form" onSubmit={(e) => { e.preventDefault(); ingresar(); }}>
-          <div className="campo">
-            <label className="campo__label is-regular" htmlFor="clave">Clave</label>
-            <div className={'caja caja--clave' + (foco ? ' is-foco' : '') + (error ? ' is-error' : '')}>
-              <input
-                id="clave" ref={ref} type={ver ? 'text' : 'password'} value={clave} placeholder="Ingresa tu clave"
-                autoComplete="current-password" disabled={cargando}
-                onChange={(e) => { setClave(e.target.value); setError(''); }}
-                onFocus={() => setFoco(true)} onBlur={() => setFoco(false)}
-                aria-invalid={!!error} aria-describedby="clave-msg"
-              />
-              <button type="button" className="caja__ojo" aria-label={ver ? 'Ocultar clave' : 'Mostrar clave'} onClick={() => { setVer(!ver); ref.current?.focus(); }}>
-                {ver ? <i className="fa-regular fa-eye" /> : <img src={`${A}ojo.svg`} alt="" />}
-              </button>
-            </div>
-            {error && <p id="clave-msg" className="campo__msg is-error" aria-live="polite"><i className="fa-solid fa-circle-exclamation" /> {error}</p>}
-          </div>
+          <Input id="clave" inputRef={ref} label="Clave" icono="fa-solid fa-lock" tipo={ver ? 'text' : 'password'} value={clave} placeholder="Ingresa tu clave"
+            autoComplete="current-password" onChange={(v) => { setClave(v); setError(''); }}
+            estado={cargando ? 'Disable' : error ? 'Error' : 'Default'} ayuda={error || undefined} ayudaViva
+            derecha={<button type="button" className="inp__ojo" aria-label={ver ? 'Ocultar clave' : 'Mostrar clave'} onMouseDown={(e) => e.preventDefault()} onClick={() => { setVer(!ver); ref.current?.focus(); }}>
+              <i className={`fa-regular ${ver ? 'fa-eye-slash' : 'fa-eye'}`} /></button>} />
           <button type="button" className="link-olvide" onClick={() => nav.push('recuperar')}>Olvidé mi clave</button>
           <BotonPrimario label="Ingresar" disabled={!clave} loading={cargando} />
         </form>

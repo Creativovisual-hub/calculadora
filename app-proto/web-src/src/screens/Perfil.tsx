@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Nav } from '../App';
 import { Sk } from '../ui/Skeleton';
+import { Input } from '../ui/Input';
 
 /* Mi Perfil v4 (Figma «Userflow · Mi perfil v4», sección 994:21631). Tres áreas:
    · Datos de contacto: correo + teléfono en una hoja, un solo código (correo; SMS si solo cambia el teléfono) y biometría una vez.
@@ -114,7 +115,7 @@ function CampoCorreo({ value, onChange, tocado, onBlur, autoFocus }: { value: st
   const opciones = foco ? completarCorreo(value) : [];
   return (
     <div className="pf-correo" onFocus={(e) => { if (e.target.tagName === 'INPUT') setFoco(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { setFoco(false); onBlur(); } }}>
-      <Input label="Correo electrónico" value={value} tipo="email" modo="email" onChange={(v) => onChange(v.replace(/\s/g, ''))}
+      <Input label="Correo electrónico" icono="envelope" value={value} tipo="email" modo="email" onChange={(v) => onChange(v.replace(/\s/g, ''))}
         estado={err ? 'Error' : 'Default'} ayuda={err || undefined} autoFocus={autoFocus} />
       {opciones.length > 0 && (
         <div className="pf-correo__opc" role="listbox" aria-label="Completar correo">
@@ -188,7 +189,7 @@ function CampoDireccion({ value, onChange, tocado, onBlur }: { value: string; on
   const opciones = foco ? sugerirDir(value) : [];
   return (
     <div className="pf-correo" onFocus={(e) => { if (e.target.tagName === 'INPUT') setFoco(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { setFoco(false); onBlur(); } }}>
-      <Input label="Dirección" value={value} onChange={onChange} placeholder="Calle y número, comuna"
+      <Input label="Dirección" icono="fa-solid fa-location-dot" value={value} onChange={onChange} placeholder="Calle y número, comuna"
         estado={err ? 'Error' : 'Default'} ayuda={err || (foco && !opciones.length && errorDir(value) ? 'Escribe calle, número y comuna. Ej.: Av. Los Andes 1234, Providencia' : undefined)} />
       {opciones.length > 0 && (
         <ul className="pf-dir__opc" role="listbox" aria-label="Direcciones sugeridas">
@@ -464,33 +465,10 @@ export function MiPerfil({ nav, ctx, activo, modo, onModo }: { nav: Nav; ctx: Pe
   );
 }
 
-/* ---------- Input (componente «Input» de Figma 898:15990) ---------- */
-type EstadoInput = 'Default' | 'Error' | 'Success' | 'Disable';
-function Input({ label, value, onChange, onBlur, estado = 'Default', ayuda, placeholder, tipo = 'text', modo, prefijo, max, contador, clase, autoFocus }: {
-  label: string; value: string; onChange: (v: string) => void; onBlur?: () => void; estado?: EstadoInput; ayuda?: string; placeholder?: string;
-  tipo?: string; modo?: 'email' | 'tel' | 'numeric' | 'text'; prefijo?: string; max?: number; contador?: boolean; clase?: string; autoFocus?: boolean;
-}) {
-  const id = useMemo(() => 'in-' + Math.random().toString(36).slice(2), []);
-  return (
-    <div className={`inp is-${estado.toLowerCase()}` + (clase ? ' ' + clase : '')}>
-      <label className="inp__label" htmlFor={id}>{label}</label>
-      <div className="inp__slot">
-        {prefijo && <span className="inp__pre">{prefijo}</span>}
-        <input id={id} type={tipo} inputMode={modo} value={value} placeholder={placeholder} disabled={estado === 'Disable'} maxLength={max} autoFocus={autoFocus}
-          autoComplete="off" autoCapitalize="off" spellCheck={false}
-          aria-invalid={estado === 'Error'} aria-describedby={ayuda ? id + '-h' : undefined}
-          onChange={(e) => onChange(e.target.value)} onBlur={onBlur} />
-        {contador && max && <span className="inp__cont">{value.length}/{max}</span>}
-      </div>
-      {ayuda && <p className="inp__help" id={id + '-h'}>{estado === 'Error' && <i className="fa-solid fa-circle-exclamation" />}{ayuda}</p>}
-    </div>
-  );
-}
-
 function Selector({ label, value, opciones, onChange, error, placeholder }: { label: string; value: string; opciones: string[]; onChange: (v: string) => void; error?: string; placeholder: string }) {
   return (
     <div className={'inp inp--sel' + (error ? ' is-error' : '')}>
-      <label className="inp__label">{label}</label>
+      <label className="inp__label">{label}<span className="inp__req" aria-hidden>*</span></label>
       <div className="inp__slot">
         <select value={value} onChange={(e) => onChange(e.target.value)} className={value ? '' : 'is-vacio'} aria-invalid={!!error}>
           <option value="" disabled>{placeholder}</option>
@@ -498,7 +476,7 @@ function Selector({ label, value, opciones, onChange, error, placeholder }: { la
         </select>
         <i className="fa-solid fa-chevron-down" />
       </div>
-      {error && <p className="inp__help"><i className="fa-solid fa-circle-exclamation" />{error}</p>}
+      {error && <p className="inp__help">{error}</p>}
     </div>
   );
 }
@@ -507,12 +485,12 @@ function Selector({ label, value, opciones, onChange, error, placeholder }: { la
 function CampoLista({ label, value, placeholder, onAbrir, error }: { label: string; value: string; placeholder: string; onAbrir: () => void; error?: string }) {
   return (
     <div className={'inp inp--sel' + (error ? ' is-error' : '')}>
-      <span className="inp__label">{label}</span>
+      <span className="inp__label">{label}<span className="inp__req" aria-hidden>*</span></span>
       <button type="button" className="inp__slot inp__slot--btn" onClick={onAbrir} aria-haspopup="dialog">
         <span className={value ? '' : 'is-vacio'}>{value || placeholder}</span>
         <i className="fa-solid fa-chevron-down" />
       </button>
-      {error && <p className="inp__help"><i className="fa-solid fa-circle-exclamation" />{error}</p>}
+      {error && <p className="inp__help">{error}</p>}
     </div>
   );
 }
@@ -556,7 +534,7 @@ function HojaContacto({ inicial, actual, campo, onCerrar, onGuardar }: { inicial
       <h2 className="pf-hoja__t">{titulo}</h2>
       {campo !== 'cel' && <CampoCorreo value={correo} onChange={setCorreo} tocado={toc.correo}
         onBlur={() => setToc((t) => ({ ...t, correo: true }))} autoFocus={campo === 'correo'} />}
-      {campo !== 'correo' && <Input label="Teléfono celular" value={cel} tipo="tel" modo="tel" prefijo="+56" onChange={(v) => setCel(fmtCel(v))}
+      {campo !== 'correo' && <Input label="Teléfono celular" icono="fa-solid fa-mobile-screen" value={cel} tipo="tel" modo="tel" prefijo="+56" onChange={(v) => setCel(fmtCel(v))}
         onBlur={() => setToc((t) => ({ ...t, cel: true }))} estado={errCel ? 'Error' : 'Default'} ayuda={errCel || ayudaCel(cel) || undefined} autoFocus={campo === 'cel'} />}
       {hayCambios && (
         <p className="pf-acciones__aviso"><i className="fa-regular fa-id-card" />
@@ -706,9 +684,9 @@ function HojaDomicilio({ inicial, onCerrar, onGuardar }: { inicial: Domicilio; o
       <Selector label="Región" value={region} opciones={Object.keys(COMUNAS)} placeholder="Selecciona tu región"
         onChange={(r) => { setRegion(r); setComuna(''); }} />
       <Selector label="Comuna" value={comuna} opciones={comunas} placeholder="Selecciona tu comuna" onChange={setComuna} error={errComuna || undefined} />
-      <Input label="Calle y número" value={calle} onChange={setCalle} placeholder="Ej.: Irarrázaval 2450"
+      <Input label="Calle y número" icono="fa-solid fa-location-dot" value={calle} onChange={setCalle} placeholder="Ej.: Irarrázaval 2450"
         estado={errCalle ? 'Error' : 'Default'} ayuda={errCalle || undefined} />
-      <Input label="Depto, casa u oficina (opcional)" value={depto} onChange={setDepto} placeholder="Ej.: Depto 304" />
+      <Input label="Depto, casa u oficina (opcional)" icono="building" obligatorio={false} value={depto} onChange={setDepto} placeholder="Ej.: Depto 304" />
       <button className={'btn-primario' + (guardando ? ' is-off' : '')} onClick={guardar}>
         {guardando ? <span className="spinner-anillo spinner-anillo--btn" aria-label="Guardando" /> : 'Guardar domicilio'}
       </button>
@@ -850,10 +828,9 @@ function HojaClave({ onCerrar, onOk }: { onCerrar: () => void; onOk: () => void 
         <p className="pf-hoja__sub">La misma que usas para entrar a la app.</p>
       </div>
       <div className="pf-clave">
-        <Input label="Clave" value={clave} tipo={ver ? 'text' : 'password'} onChange={setClave} autoFocus />
-        <button className="pf-clave__ojo" aria-label={ver ? 'Ocultar clave' : 'Mostrar clave'} onClick={() => setVer(!ver)}>
-          <i className={`fa-regular ${ver ? 'fa-eye-slash' : 'fa-eye'}`} />
-        </button>
+        <Input label="Clave" icono="fa-solid fa-lock" value={clave} tipo={ver ? 'text' : 'password'} onChange={setClave} autoFocus autoComplete="current-password"
+          derecha={<button type="button" className="inp__ojo" aria-label={ver ? 'Ocultar clave' : 'Mostrar clave'} onMouseDown={(e) => e.preventDefault()} onClick={() => setVer(!ver)}>
+            <i className={`fa-regular ${ver ? 'fa-eye-slash' : 'fa-eye'}`} /></button>} />
       </div>
       <button className={'btn-primario' + (listo ? '' : ' is-off')} onClick={() => { if (!listo) return; setCargando(true); setTimeout(onOk, 700); }}>
         {cargando ? <span className="spinner-anillo spinner-anillo--btn" aria-label="Confirmando" /> : 'Confirmar'}
@@ -885,7 +862,7 @@ function HojaAgregar({ existentes, onCerrar, onAgregar }: { existentes: Cuenta[]
         </div>
         <CampoLista label="Banco" value={banco} placeholder="Selecciona tu banco" onAbrir={() => setLista('banco')} error={errBanco || undefined} />
         <CampoLista label="Tipo de cuenta" value={tipo} placeholder="Selecciona el tipo de cuenta" onAbrir={() => setLista('tipo')} error={errTipo || undefined} />
-        <Input label="Número de cuenta" value={num} modo="numeric" placeholder="Ej.: 12345678" max={12} onChange={(v) => setNum(v.replace(/\D/g, ''))}
+        <Input label="Número de cuenta" icono="credit-card" value={num} modo="numeric" placeholder="Ej.: 12345678" max={12} onChange={(v) => setNum(v.replace(/\D/g, ''))}
           estado={errNum ? 'Error' : 'Default'} ayuda={errNum || 'Solo números. Lo encuentras en tu cartola o app del banco.'} />
         <p className="pf-acciones__aviso"><i className="fa-regular fa-id-card" />Te pediremos tu huella o rostro y te avisaremos por correo cuando el cambio esté listo.</p>
         <button className={'btn-primario' + (listo ? '' : ' is-off')} onClick={() => {
@@ -1071,22 +1048,19 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
           <h2 className="pf-card__h pf-card__h--solo">Datos de contacto</h2>
           <p className="pf-card__sub">Cambia lo que necesites y guarda todo de una vez.</p>
           <div className="pf-ed">
-            <span className="pf-ed__ico"><i className="fa-regular fa-envelope" /></span>
             <div className="pf-ed__campo">
               <CampoCorreo value={v.correo} onChange={(x) => set('correo', x)} tocado={toc.correo} onBlur={() => setToc((t) => ({ ...t, correo: true }))} />
               {estado('correo')}
             </div>
           </div>
           <div className="pf-ed">
-            <span className="pf-ed__ico"><img src={`${A}celular.svg`} alt="" width={24} height={24} /></span>
             <div className="pf-ed__campo">
-              <Input label="Teléfono celular" value={v.cel} tipo="tel" modo="tel" prefijo="+56" onChange={(x) => set('cel', x)}
+              <Input label="Teléfono celular" icono="fa-solid fa-mobile-screen" value={v.cel} tipo="tel" modo="tel" prefijo="+56" onChange={(x) => set('cel', x)}
                 onBlur={() => setToc((t) => ({ ...t, cel: true }))} estado={err.cel ? 'Error' : 'Default'} ayuda={err.cel || ayudaCel(v.cel) || undefined} />
               {estado('cel')}
             </div>
           </div>
           <div className="pf-ed">
-            <span className="pf-ed__ico"><img src={`${A}ubicacion.svg`} alt="" width={22} height={22} /></span>
             <div className="pf-ed__campo">
               <CampoDireccion value={v.dir} onChange={(x) => set('dir', x)} tocado={toc.dir} onBlur={() => setToc((t) => ({ ...t, dir: true }))} />
               {estado('dir')}

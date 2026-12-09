@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { Nav } from '../App';
 import { HeaderApp, PantallaBlanca, PictoBiometria } from '../ui/Comun';
+import { Input } from '../ui/Input';
 
 const C = '/a/comun/';
-const L = '/a/login/';
 
 /* 3.3 · Identidad verificada */
 export function IdentidadOk({ nav }: { nav: Nav }) {
@@ -21,20 +21,12 @@ function CampoClave({ id, label, value, onChange, ver, setVer, error, ok, onBlur
   id: string; label: string; value: string; onChange: (v: string) => void; ver: boolean; setVer: (v: boolean) => void;
   error?: string; ok?: string; onBlur?: () => void; autoFocus?: boolean;
 }) {
-  const [foco, setFoco] = useState(false);
   return (
-    <div className="campo">
-      <label className="campo__label is-regular" htmlFor={id}>{label} <b className="req">*</b></label>
-      <div className={'caja caja--clave' + (foco ? ' is-foco' : '') + (error ? ' is-error2' : '')}>
-        <input id={id} type={ver ? 'text' : 'password'} value={value} placeholder="Ingresa tu clave" autoComplete="new-password" autoFocus={autoFocus}
-          onChange={(e) => onChange(e.target.value)} onFocus={() => setFoco(true)} onBlur={() => { setFoco(false); onBlur?.(); }} aria-invalid={!!error} />
-        <button type="button" className="caja__ojo" aria-label={ver ? 'Ocultar clave' : 'Mostrar clave'} onMouseDown={(e) => e.preventDefault()} onClick={() => setVer(!ver)}>
-          {ver ? <i className="fa-regular fa-eye" /> : <img src={`${L}ojo.svg`} alt="" />}
-        </button>
-      </div>
-      {error && <p className="msg msg--err"><img src={`${C}error.svg`} alt="" />{error}</p>}
-      {!error && ok && <p className="msg msg--ok"><i className="fa-solid fa-circle-check" />{ok}</p>}
-    </div>
+    <Input id={id} label={label} icono="fa-solid fa-lock" tipo={ver ? 'text' : 'password'} value={value} placeholder="Ingresa tu clave"
+      autoComplete="new-password" autoFocus={autoFocus} onChange={onChange} onBlur={onBlur}
+      estado={error ? 'Error' : ok ? 'Success' : 'Default'} ayuda={error || ok || undefined} ayudaViva
+      derecha={<button type="button" className="inp__ojo" aria-label={ver ? 'Ocultar clave' : 'Mostrar clave'} onMouseDown={(e) => e.preventDefault()} onClick={() => setVer(!ver)}>
+        <i className={`fa-regular ${ver ? 'fa-eye-slash' : 'fa-eye'}`} /></button>} />
   );
 }
 
