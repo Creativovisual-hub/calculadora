@@ -29,7 +29,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
   const [compacto, setCompacto] = useState(false);
   // Tirar para actualizar (igual que el home público): el encabezado queda fijo y el contenido baja
   const scr = useRef<HTMLDivElement>(null);
-  const { desplaza, indicador, velo, vuelta } = useTirar(scr);
+  const { desplaza, indicador, velo } = useTirar(scr);
   useLayoutEffect(() => {
     const medir = () => {
       const t = filaTop.current, pf = filaPerfil.current, h = hdr.current; if (!t || !pf || !h) return;
@@ -74,7 +74,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
 
       <div className="priv__tirar">{indicador}</div>
       <div className="priv__cuerpo" style={desplaza}>
-        {cargando ? <SkPrivado /> : <CuerpoPrivado key={vuelta} nav={nav} />}
+        {cargando ? <SkPrivado /> : <CuerpoPrivado nav={nav} />}
       </div>
       {velo}
 
