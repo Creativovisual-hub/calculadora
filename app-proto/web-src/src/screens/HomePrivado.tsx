@@ -53,8 +53,8 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
         <div ref={filaTop} className="priv__top">
           <img className="priv__logo" src={`${A}logo.svg`} alt="Caja Los Andes" />
           <div className="priv__acc">
-            <button className="priv__noti" aria-label="Notificaciones">
-              <img src={`${A}campana.svg`} alt="" />
+            <button className="priv__noti" aria-label="Notificaciones, 3 nuevas">
+              <img src={`${A}campana.svg`} alt="" /><b>3</b>
             </button>
             <button ref={btnMenu} className="btn-menu" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}>
               <i className="fa-solid fa-bars" />
