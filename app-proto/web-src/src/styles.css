@@ -1405,3 +1405,8 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .priv__hdr--pegajoso .priv__perfil, .priv__hdr--pegajoso .priv__logo, .priv__mini { transition: none; } }
 .priv__mini { margin-right: calc(-8px * (1 - var(--t))); }
 .priv__hdr--pegajoso.is-compacto .priv__perfil { pointer-events: none; }
+/* Home privado: tirar para actualizar (mismo indicador y velo que el público) */
+.priv--tirar { overscroll-behavior-y: none; -webkit-user-select: none; user-select: none; }
+.priv__tirar { position: relative; height: 0; z-index: 5; }
+.priv__tirar .tirar__ico { top: 10px; }
+.priv__cuerpo { will-change: transform; }

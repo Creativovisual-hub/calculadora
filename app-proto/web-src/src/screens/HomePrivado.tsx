@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Nav } from '../App';
 import { useCarga, SkPrivado } from '../ui/Skeleton';
 import { EnApp } from '../ui/Comun';
+import { useTirar } from '../ui/useTirar';
 import { Avatar, type DatosPerfil } from './Perfil';
 import { BENEFICIOS } from '../lib/beneficios';
 import { HeartPulse, CircleDollarSign, ShieldCheck, TicketPercent, PiggyBank, Sun, FileText, UserRound, ExternalLink, type LucideIcon } from 'lucide-react';
@@ -26,6 +27,9 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
   const dist = useRef(72);
   const raf = useRef(0);
   const [compacto, setCompacto] = useState(false);
+  // Tirar para actualizar (igual que el home público): el encabezado queda fijo y el contenido baja
+  const scr = useRef<HTMLDivElement>(null);
+  const { desplaza, indicador, velo, vuelta } = useTirar(scr);
   useLayoutEffect(() => {
     const medir = () => {
       const t = filaTop.current, pf = filaPerfil.current, h = hdr.current; if (!t || !pf || !h) return;
@@ -44,7 +48,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
     });
   };
   return (
-    <div className="screen priv" onScroll={alDesplazar}>
+    <div className="screen priv priv--tirar" ref={scr} onScroll={alDesplazar}>
       <header ref={hdr} className={'priv__hdr priv__hdr--pegajoso' + (compacto ? ' is-compacto' : '')}>
         <div ref={filaTop} className="priv__top">
           <img className="priv__logo" src={`${A}logo.svg`} alt="Caja Los Andes" />
@@ -68,7 +72,11 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
         </div>
       </header>
 
-      {cargando ? <SkPrivado /> : <CuerpoPrivado nav={nav} />}
+      <div className="priv__tirar">{indicador}</div>
+      <div className="priv__cuerpo" style={desplaza}>
+        {cargando ? <SkPrivado /> : <CuerpoPrivado key={vuelta} nav={nav} />}
+      </div>
+      {velo}
 
       {faceId && !cargando && (<EnApp>
         <div className="hf hf--velo" role="dialog" aria-modal="true" aria-label="Entra más rápido con Face ID">
