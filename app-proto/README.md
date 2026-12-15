@@ -31,7 +31,7 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
 - **Olvidé mi clave:**
   1. «¡Hola, María!» → «Comenzar».
   2. Biometría: liveness, cédula y chip NFC avanzan solos, sin tocar nada.
-  3. Identidad verificada → «Crea tu clave». La clave se valida con las reglas y la confirmación. Al continuar aparece «¡Creaste tu clave con éxito!» y «Ingresar con mi clave» lleva a «Ingresa tu clave».
+  3. Identidad verificada → «Crea tu clave». La clave se valida con las reglas y la confirmación. Al continuar aparece «¡Creaste tu clave con éxito!» por 3 segundos y sigue sola a «Ingresa tu clave».
   4. Ingresa tu clave → bienvenida.
 - **No afiliado:** usa el RUT 22.222.222-2.
 - **Sucursales:**
@@ -49,7 +49,7 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
   - **Correo:** el error dice qué falta (la @, el dominio, el .com…). Al escribir la @ ofrece @gmail.com, @hotmail.com, @outlook.com, etc. Si el dominio viene mal escrito (gmial.com), sugiere corregirlo.
   - **Celular:** el +56 va fijo y solo se escriben los 9 números, que empiezan con 9. «Verificar» aparece solo cuando el número está completo.
   - **Dirección:** se valida en duro mientras no tengamos Google Maps. Pide calle, número y una comuna conocida, y sugiere direcciones de una lista fija.
-  - **Cuentas bancarias:** Mi perfil muestra tus cuentas y en cuál recibes los pagos. «Editar cuentas» abre su pantalla: elegir otra cuenta para tus pagos o agregar una (hasta 3) pide huella o rostro, o la clave. El menú ⋮ permite recibir los pagos en esa cuenta o eliminarla. Eliminar va en dos pasos: primero «¿Eliminar X?» y «Sí, eliminar»; luego una pantalla «Eliminamos tu X» con «Continuar»; solo si era la cuenta de tus pagos y te queda otra, aparece después la hoja «¿Dónde quieres recibir tus pagos?» (o «Elegir más tarde»). Sin cuentas, se ofrece «Agregar cuenta».
+  - **Cuentas bancarias:** Mi perfil muestra tus cuentas y en cuál recibes los pagos. «Editar cuentas» abre su pantalla: elegir otra cuenta para tus pagos o agregar una (hasta 3) pide huella o rostro, o la clave. El menú ⋮ permite recibir los pagos en esa cuenta o eliminarla. Eliminar va en dos pasos: primero «¿Eliminar X?» y «Sí, eliminar»; luego la pantalla «Eliminamos tu X», que dura 3 segundos y sigue sola; solo si era la cuenta de tus pagos y te queda otra, aparece después la hoja «¿Dónde quieres recibir tus pagos?» (o «Elegir más tarde»). Sin cuentas, se ofrece «Agregar cuenta».
   - **Casos para probar:**
     - Cualquier código de 10 caracteres sirve, escrito o pegado (al pegar se limpian espacios y saltos de línea). Si lo pegado no es un código, se pega uno de ejemplo; al tocar el campo, ese código queda copiado para que «Pegar» del teclado funcione. El código vence a los 2 minutos (lo dice el texto, sin conteo); solo se muestra el conteo de «Reenviar en».
     - El código `Incorrecto` simula uno que no coincide. Al tercer intento se pausa la verificación.

@@ -790,20 +790,18 @@ function HojaBorrar({ cuenta, esSel, otras, onCerrar, onBorrar }: { cuenta: Cuen
   );
 }
 
-/* Paso 2 · Pantalla de éxito */
+/* Paso 2 · Pantalla de éxito: se muestra 3 s y sigue sola (sin botón) */
 function PantallaEliminada({ cuenta, sinCuentas, onContinuar }: { cuenta: Cuenta; sinCuentas: boolean; onContinuar: () => void }) {
-  const btn = useRef<HTMLButtonElement>(null);
-  useEffect(() => { const t = setTimeout(() => btn.current?.focus(), 500); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(onContinuar, 3000); return () => clearTimeout(t); }, []);
   return enApp(
-    <div className="pf-exito" role="dialog" aria-modal="true" aria-labelledby="pf-exito-t" aria-describedby="pf-exito-d">
+    <div className="pf-exito" role="status" aria-live="polite">
       <div className="pf-exito__cont">
         <span className="pf-exito__ico" aria-hidden>
           <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" pathLength={1} /><path d="M15 27l7 7 15-16" pathLength={1} /></svg>
         </span>
-        <h2 id="pf-exito-t" className="pf-exito__t">Eliminamos tu {nombreCuenta(cuenta)}</h2>
-        <p id="pf-exito-d" className="pf-exito__d">{sinCuentas ? 'Agrega una cuenta para volver a recibir tus pagos.' : 'Ya no aparece en tu lista de cuentas.'}</p>
+        <h2 className="pf-exito__t">Eliminamos tu {nombreCuenta(cuenta)}</h2>
+        <p className="pf-exito__d">{sinCuentas ? 'Agrega una cuenta para volver a recibir tus pagos.' : 'Ya no aparece en tu lista de cuentas.'}</p>
       </div>
-      <button ref={btn} className="btn-primario pf-exito__btn" onClick={onContinuar}>Continuar</button>
     </div>
   );
 }

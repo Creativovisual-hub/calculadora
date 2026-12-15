@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Nav } from '../App';
 import { HeaderApp, PantallaBlanca, PictoBiometria } from '../ui/Comun';
 import { Input } from '../ui/Input';
@@ -79,17 +79,21 @@ export function CrearClave({ nav }: { nav: Nav }) {
   );
 }
 
-/* 4.x · Clave creada con éxito → ingresar con la clave nueva */
+/* 4.x · Clave creada con éxito: se muestra 3 s y sigue sola a «Ingresa tu clave» (sin botón) */
 export function ClaveCreada({ nav }: { nav: Nav }) {
+  useEffect(() => { const t = setTimeout(() => nav.replace('clave'), 3000); return () => clearTimeout(t); }, []);
   return (
-    <PantallaBlanca acciones={<button className="btn-primario" onClick={() => nav.replace('clave')} autoFocus>Ingresar con mi clave</button>}>
-      <div className="exito-clave">
-        <span className="pf-exito__ico" aria-hidden>
-          <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" pathLength={1} /><path d="M15 27l7 7 15-16" pathLength={1} /></svg>
-        </span>
-        <h1 className="t-h1">¡Creaste tu clave con éxito!</h1>
-        <p className="t-body">Ya puedes ingresar a tu cuenta con tu nueva clave.</p>
+    <div className="screen blanca">
+      <HeaderApp />
+      <div className="blanca__contenido">
+        <div className="exito-clave" role="status">
+          <span className="pf-exito__ico" aria-hidden>
+            <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" pathLength={1} /><path d="M15 27l7 7 15-16" pathLength={1} /></svg>
+          </span>
+          <h1 className="t-h1">¡Creaste tu clave con éxito!</h1>
+          <p className="t-body">Ya puedes ingresar a tu cuenta con tu nueva clave.</p>
+        </div>
       </div>
-    </PantallaBlanca>
+    </div>
   );
 }
