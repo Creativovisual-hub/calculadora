@@ -1315,8 +1315,17 @@ p { margin: 0; }
 .pf-pic__error { display: flex; gap: 8px; align-items: center; font-size: 14px; line-height: 20px; color: #c8102e; margin: 0 0 4px; }
 .pf-cod-espera.is-pronto { color: #bf5c00; }
 
-/* Eliminar cuenta · paso 2 */
-.pf-borrado { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 6px 12px; border-radius: 999px; background: #e7f6ec; color: #1a7a3c; font-weight: 600; font-size: 14px; line-height: 20px; animation: pop .25s; }
-.pf-paso2 { animation: pasoEntra .35s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes pasoEntra { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+/* Eliminar cuenta · pantalla de éxito */
+.pf-exito { position: absolute; inset: 0; z-index: 60; background: #fff; display: flex; flex-direction: column; padding: calc(var(--safe-top) + 24px) 24px calc(24px + var(--safe-bottom)); animation: fadeIn .25s; }
+.pf-exito__cont { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.pf-exito__ico { width: 96px; height: 96px; border-radius: 50%; background: #e7f6ec; display: grid; place-items: center; margin-bottom: 8px; animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
+.pf-exito__ico svg { width: 64px; height: 64px; fill: none; stroke: #1a7a3c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pf-exito__ico circle, .pf-exito__ico path { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.pf-exito__ico circle { animation: trazo .5s cubic-bezier(.65,0,.35,1) .15s forwards; }
+.pf-exito__ico path { animation: trazo .35s cubic-bezier(.65,0,.35,1) .55s forwards; }
+.pf-exito__t { margin: 0; font-weight: 700; font-size: 24px; line-height: 32px; color: #131252; }
+.pf-exito__d { margin: 0; font-size: 16px; line-height: 24px; color: #5b6078; max-width: 300px; }
+.pf-exito__t, .pf-exito__d { animation: pasoEntra .4s cubic-bezier(.2,.8,.2,1) .3s both; }
+@keyframes pasoEntra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pf-exito__ico circle, .pf-exito__ico path { animation: none; stroke-dashoffset: 0; } }
 .btn-peligro { background: #c8102e; }
