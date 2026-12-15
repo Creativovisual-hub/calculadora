@@ -19,8 +19,8 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
   const btnMenu = useRef<HTMLButtonElement>(null);
   const nombre = perfil.nombre.split(' ')[0];
   // Encabezado que se compacta al bajar (tipo Mercado Pago): el saludo se va y queda fija una barra con logo,
-  // notificaciones y menú. Sin saltos: el encabezado es sticky con top negativo y la fila de arriba
-  // baja lo mismo que sube el encabezado, así se ve quieta.
+  // notificaciones y menú. Todo con position: sticky nativo (sin mover nada por JS, así no tiembla):
+  // la barra del logo queda fija arriba y el encabezado azul, que pasa por detrás, se detiene con top negativo.
   const hdr = useRef<HTMLElement>(null);
   const filaTop = useRef<HTMLDivElement>(null);
   const filaPerfil = useRef<HTMLDivElement>(null);
@@ -32,8 +32,10 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
   const { desplaza, indicador, velo } = useTirar(scr);
   useLayoutEffect(() => {
     const medir = () => {
-      const t = filaTop.current, pf = filaPerfil.current, h = hdr.current; if (!t || !pf || !h) return;
-      dist.current = pf.offsetTop + pf.offsetHeight - (t.offsetTop + t.offsetHeight);
+      const b = filaTop.current, h = hdr.current; if (!b || !h) return;
+      const hb = b.offsetHeight;
+      h.style.marginTop = `-${hb}px`; h.style.paddingTop = `${hb + 16}px`;
+      dist.current = Math.max(1, h.offsetHeight - hb - 22);
       h.style.top = `-${dist.current}px`; h.style.setProperty('--d', `${dist.current}px`);
     };
     medir(); addEventListener('resize', medir); return () => removeEventListener('resize', medir);
@@ -49,18 +51,18 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
   };
   return (
     <div className="screen priv priv--tirar" ref={scr} onScroll={alDesplazar}>
-      <header ref={hdr} className={'priv__hdr priv__hdr--pegajoso' + (compacto ? ' is-compacto' : '')}>
-        <div ref={filaTop} className="priv__top">
-          <img className="priv__logo" src={`${A}logo.svg`} alt="Caja Los Andes" />
-          <div className="priv__acc">
-            <button className="priv__noti" aria-label="Notificaciones, 3 nuevas">
-              <img src={`${A}campana.svg`} alt="" /><b>3</b>
-            </button>
-            <button ref={btnMenu} className="btn-menu" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}>
-              <i className="fa-solid fa-bars" />
-            </button>
-          </div>
+      <div ref={filaTop} className="priv__top priv__barra">
+        <img className="priv__logo" src={`${A}logo.svg`} alt="Caja Los Andes" />
+        <div className="priv__acc">
+          <button className="priv__noti" aria-label="Notificaciones, 3 nuevas">
+            <img src={`${A}campana.svg`} alt="" /><b>3</b>
+          </button>
+          <button ref={btnMenu} className="btn-menu" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}>
+            <i className="fa-solid fa-bars" />
+          </button>
         </div>
+      </div>
+      <header ref={hdr} className={'priv__hdr priv__hdr--pegajoso' + (compacto ? ' is-compacto' : '')}>
         <div ref={filaPerfil} className="priv__perfil">
           <p className="priv__hola">¡Hola, {nombre}!</p>
           <button className="priv__avatar" aria-label="Mi perfil" onClick={() => nav.push('perfil')}>

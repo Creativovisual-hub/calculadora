@@ -1396,7 +1396,7 @@ p { margin: 0; }
 /* Encabezado del home privado que se compacta al bajar */
 .priv__hdr--pegajoso { position: sticky; z-index: 6; --t: 0; --d: 72px; box-shadow: 0 12px 28px -8px rgba(19,18,82, calc(.18 * var(--t))); }
 /* La fila de arriba queda quieta; el saludo sube con el scroll y se oculta bajo ella (recorte, sin escalar ni moverse aparte) */
-.priv__hdr--pegajoso .priv__top { position: relative; z-index: 1; transform: translateY(calc(var(--d) * var(--t))); }
+.priv__barra { position: sticky; top: 0; z-index: 7; padding: calc(16px + var(--safe-top)) 16px 0; }
 /* Se desvanece de forma suave al pasar bajo la fila del logo (borde difuminado, sin corte) */
 .priv__hdr--pegajoso .priv__perfil { opacity: calc(1 - var(--t) * 1.25);
   -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--d) * var(--t) - 16px), #000 calc(var(--d) * var(--t) * 1.35 - 16px));
