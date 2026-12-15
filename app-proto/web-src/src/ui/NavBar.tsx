@@ -14,8 +14,12 @@ export function NavBar({ active, visible, onTab }: { active: Tab; visible: boole
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
   useLayoutEffect(() => {
-    const b = refs.current[active];
-    if (b) setPill({ x: b.offsetLeft, w: b.offsetWidth });
+    const medir = () => { const b = refs.current[active]; if (b) setPill({ x: b.offsetLeft, w: b.offsetWidth }); };
+    medir();
+    // Las pestañas se reparten el ancho: si cambia (rotar, otra pantalla) la píldora se vuelve a medir
+    const ro = new ResizeObserver(medir);
+    const b = refs.current[active]; if (b?.parentElement) ro.observe(b.parentElement);
+    return () => ro.disconnect();
   }, [active, visible]);
   return (
     <div className={'navbar-wrap' + (visible ? '' : ' is-oculta')} aria-hidden={!visible}>

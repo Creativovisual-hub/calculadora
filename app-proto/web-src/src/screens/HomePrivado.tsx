@@ -12,6 +12,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
   // Tras crear la clave desde la vitrina: ofrece Face ID y luego vuelve al beneficio
   const [faceId, setFaceId] = useState<'oferta' | 'permiso' | null>(alFaceId ? 'oferta' : null);
   const [menu, setMenu] = useState(false);
+  const [salir, setSalir] = useState(false);
   const btnMenu = useRef<HTMLButtonElement>(null);
   const nombre = perfil.nombre.split(' ')[0];
   return (
@@ -80,8 +81,34 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
       </EnApp>)}
 
       {menu && <Drawer perfil={perfil} onCerrar={() => { setMenu(false); btnMenu.current?.focus(); }}
-        onPerfil={() => { setMenu(false); nav.push('perfil'); }} onCerrarSesion={() => { setMenu(false); onCerrarSesion(); }} />}
+        onPerfil={() => { setMenu(false); nav.push('perfil'); }} onCerrarSesion={() => { setMenu(false); setSalir(true); }} />}
+
+      {salir && <ConfirmarSalida onCancelar={() => { setSalir(false); btnMenu.current?.focus(); }} onSalir={() => { setSalir(false); onCerrarSesion(); }} />}
     </div>
+  );
+}
+
+/* Confirmación antes de cerrar sesión: «Cerrar sesión» lleva al inicio público; «Cancelar» deja todo igual */
+function ConfirmarSalida({ onCancelar, onSalir }: { onCancelar: () => void; onSalir: () => void }) {
+  const ok = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    ok.current?.focus();
+    const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancelar(); };
+    addEventListener('keydown', f); return () => removeEventListener('keydown', f);
+  }, []);
+  return (
+    <EnApp>
+      <div className="hf hf--velo" onClick={(e) => { if (e.target === e.currentTarget) onCancelar(); }}>
+        <div className="hf__hoja salir" role="alertdialog" aria-modal="true" aria-labelledby="salir-t" aria-describedby="salir-d">
+          <span className="hf__asa" />
+          <span className="salir__ico" aria-hidden><i className="fa-solid fa-arrow-right-from-bracket" /></span>
+          <h2 id="salir-t" className="salir__t">¿Quieres cerrar sesión?</h2>
+          <p id="salir-d" className="salir__d">Volverás al inicio de la app. Para ver tu perfil y tus datos, tendrás que ingresar de nuevo.</p>
+          <button ref={ok} className="btn-primario" onClick={onSalir}>Cerrar sesión</button>
+          <button className="btn-texto" onClick={onCancelar}>Cancelar</button>
+        </div>
+      </div>
+    </EnApp>
   );
 }
 

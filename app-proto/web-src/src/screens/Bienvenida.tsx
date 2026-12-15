@@ -25,17 +25,20 @@ export function Bienvenida({ nav }: { nav: Nav }) {
   return (
     <div className="screen bien">
       <div className="bien__stage">
+        {/* Isotipo en outline que se dibuja solo grande y fino, por detrás de todo */}
+        <svg className="bien__trazo" viewBox="-4 -4 258 177" aria-hidden>
+          <path className="bien__trazo-a" vectorEffect="non-scaling-stroke" pathLength={1} d="M250 168.947L165.193 12.4064C156.228 -4.13546 132.491 -4.13546 123.526 12.4064L84.4778 84.4777C131.13 84.4777 168.947 122.304 168.947 168.955H249.991L250 168.947Z" />
+          <path className="bien__trazo-b" vectorEffect="non-scaling-stroke" pathLength={1} d="M84.4777 84.4688C37.826 84.4688 0 122.286 0 168.947H38.7103L84.4777 84.4688Z" />
+        </svg>
+
+        {/* Logo arriba y más pequeño */}
+        <div className="bien__marca">
         <img className="bien__isotipo" src={`${A}isotipo.svg`} alt="" />
         <div className="bien__logo" aria-label="Caja Los Andes">
           <div className="pz" style={{ inset: '8.76% 68.38% 1.44% 0' }}><img src={`${A}isotype.svg`} alt="" /></div>
           {LOGO.map(([s, i], k) => <div key={s} className="pz bien__letra" style={{ inset: i, animationDelay: `${1400 + k * 35}ms` }}><img src={`${A}${s}.svg`} alt="" /></div>)}
         </div>
-
-        {/* Isotipo en outline que se dibuja solo (reemplaza los íconos) */}
-        <svg className="bien__trazo" viewBox="-4 -4 258 177" aria-hidden>
-          <path className="bien__trazo-a" pathLength={1} d="M250 168.947L165.193 12.4064C156.228 -4.13546 132.491 -4.13546 123.526 12.4064L84.4778 84.4777C131.13 84.4777 168.947 122.304 168.947 168.955H249.991L250 168.947Z" />
-          <path className="bien__trazo-b" pathLength={1} d="M84.4777 84.4688C37.826 84.4688 0 122.286 0 168.947H38.7103L84.4777 84.4688Z" />
-        </svg>
+        </div>
 
         <div className={'bien__switch' + (on ? ' is-on' : '')}>
           <div className="bien__switch-luz" />

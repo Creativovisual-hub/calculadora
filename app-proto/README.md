@@ -39,10 +39,10 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
   - **Mapa:** es una ilustración de ejemplo de Santiago (`web-src/public/a/suc/mapa-ilustrado.svg`) que se arrastra, se acerca con los dedos y cada pin abre su sucursal. El botón de ubicación centra el mapa en ti (ubicación simulada en Providencia) y las distancias se calculan desde ahí.
   - **Mapa y lista:** el switch alterna Mapa / Lista. Las tarjetas abren el detalle, y «Cómo llegar» abre Google Maps.
   - **Búsqueda:** busca por sucursal o comuna. Un texto sin coincidencias muestra «Sin resultados».
-- **Home privado:** por ahora muestra solo el encabezado (saludo, avatar y menú) y el contenido como skeleton con «Próximamente». El menú ☰ abre el drawer: la tarjeta con tu nombre lleva a Mi perfil y «Cerrar sesión» vuelve al home público; el resto de las opciones avisa que vienen pronto. El drawer también se cierra deslizándolo hacia la derecha. Mi perfil tiene su propio «Cerrar sesión» al final.
+- **Home privado:** por ahora muestra solo el encabezado (saludo, avatar y menú) y el contenido como skeleton con «Próximamente». El menú ☰ abre el drawer: la tarjeta con tu nombre lleva a Mi perfil y «Cerrar sesión» pide confirmación («¿Quieres cerrar sesión?» con «Cerrar sesión» o «Cancelar») y luego vuelve al home público; el resto de las opciones avisa que vienen pronto. El drawer también se cierra deslizándolo hacia la derecha.
 - **Sesión:** una vez que ingresas, toda la app es la privada. «Inicio» lleva al home privado y los beneficios ya no piden la clave.
 - **Mi perfil · verificar cada dato:** en el home privado, toca el avatar o la tarjeta del drawer.
-  - **Foto de perfil:** sin foto se ven tus iniciales. Toca el avatar para tomar una foto o elegirla de la galería, ajústala en el círculo (arrastrar y acercar) y guárdala. También puedes quitarla. La foto se ve en Mi perfil, en el home privado y en el drawer.
+  - **Pictograma de perfil:** por defecto se ven tus iniciales. Toca el avatar para elegir tus iniciales o uno de los 7 pictogramas y toca «Guardar cambios» (no pide código ni rostro). El pictograma se ve en Mi perfil, en el home privado y en el drawer. Para probar el error, guarda «Idea»: la primera vez falla con «No pudimos guardar. Inténtalo de nuevo.».
   - «Editar datos» abre «Editar mis datos» en la misma pantalla. Ahí se cambian correo, teléfono y dirección, y se guarda todo de una vez. «Cancelar» sale sin cambios; si ya cambiaste algo, primero pregunta.
   - Cada dato cambiado muestra «Sin verificar» y su botón «Verificar». El correo y la dirección se verifican con un código al correo, y el teléfono con un código por SMS.
   - «Guardar cambios» se activa cuando todos los datos cambiados están verificados. Pide la biometría una sola vez y vuelve a Mi perfil con «¡Listo! Guardamos tus datos».
@@ -51,7 +51,8 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
   - **Dirección:** se valida en duro mientras no tengamos Google Maps. Pide calle, número y una comuna conocida, y sugiere direcciones de una lista fija.
   - **Cuentas bancarias:** Mi perfil muestra tus cuentas y en cuál recibes los pagos. «Editar cuentas» abre su pantalla: elegir otra cuenta para tus pagos o agregar una (hasta 3) pide huella o rostro, o la clave. El menú ⋮ permite recibir los pagos en esa cuenta o eliminarla (si es la de tus pagos, pide elegir otra o ninguna). Sin cuentas, se ofrece «Agregar cuenta».
   - **Casos para probar:**
-    - «Pegar código» pega el código correcto, `Hb7Kq2Xm9P`. Cualquier otro código de 10 caracteres es incorrecto, y al tercer intento se pausa la verificación.
+    - Cualquier código de 10 caracteres sirve, escrito o pegado (al pegar se limpian espacios y saltos de línea). El código vence a los 2 minutos; la hoja muestra «Vence en» y «Reenviar en».
+    - El código `Incorrecto` simula uno que no coincide. Al tercer intento se pausa la verificación.
     - El código `Vencido123` simula un código vencido.
     - Un correo que contenga «falla» hace fallar la primera biometría.
     - Un correo o una dirección que contenga «error» simula un error al guardar.
@@ -62,7 +63,7 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
     - Con **12.345.678-5** sigue a «Ingresa tu clave». Con **33.333.333-3** (afiliado sin clave) sigue a «activa tu clave», «Crea tu clave», «Ingresa tu clave», la oferta de Face ID en el home privado y vuelve al beneficio. Con **22.222.222-2** sigue a «No afiliado».
     - Al ingresar vuelves al detalle con la hoja del código abierta: deslizas el dedo sobre «DESLIZA AQUÍ» y aparece el código, con copiar, «Ir a tienda» y «Descargar cupón».
   - **Privada:** desde la pestaña «Beneficios» con la sesión iniciada, la vitrina tiene el header «← Beneficios» y «Obtener beneficio» abre directo la hoja del código, sin login.
-- **Volver al inicio del prototipo:** en el drawer del home privado, toca «Cerrar sesión».
+- **Volver al inicio del prototipo:** en el drawer del home privado, toca «Cerrar sesión» y confirma.
 
 ## Actualizar pantallas
 

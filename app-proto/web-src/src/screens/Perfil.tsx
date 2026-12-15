@@ -5,19 +5,19 @@ import { Sk } from '../ui/Skeleton';
 import { Input } from '../ui/Input';
 
 /* Mi perfil · verificar cada dato. Para probar los casos en el prototipo:
-   · «Pegar código» pega el código correcto (Hb7Kq2Xm9P). Cualquier otro código de 10 caracteres es incorrecto; al 3.er intento se pausa.
-   · El código «Vencido123» simula un código vencido.
+   · Cualquier código de 10 caracteres sirve (escrito o pegado). «Incorrecto» simula un código que no coincide; al 3.er intento se pausa.
+   · El código «Vencido123» simula un código vencido. Cada código vence a los 2 minutos.
    · Un correo con «falla» hace fallar la primera biometría; un correo o dirección con «error» simula un error al guardar. */
 const A = '/a/perfil/';
 
 export type Cuenta = { id: string; banco: string; detalle: string };
 export type Domicilio = { region: string; comuna: string; calle: string; depto: string };
-export type DatosPerfil = { nombre: string; foto: string; correo: string; cel: string; dom: Domicilio; cuentas: Cuenta[]; sel: string | null };
+export type DatosPerfil = { nombre: string; picto: string; correo: string; cel: string; dom: Domicilio; cuentas: Cuenta[]; sel: string | null };
 export type Aviso = { tipo: 'ok' | 'error'; t: string; d: string } | null;
 
 export const PERFIL_INICIAL: DatosPerfil = {
   nombre: 'María Valdés',
-  foto: '',
+  picto: '',
   correo: 'maria.valdes@correo.cl',
   cel: '9 8765 4321',
   dom: { region: 'Metropolitana', comuna: 'Providencia', calle: 'Av. Los Andes 1234', depto: '' },
@@ -36,7 +36,7 @@ export type PerfilCtx = {
 };
 
 const MAX = 3;
-const CODIGO_OK = 'Hb7Kq2Xm9P';
+const CODIGO_MAL = 'Incorrecto';
 const CODIGO_VENCIDO = 'Vencido123';
 const BANCOS = ['Banco de Chile', 'BancoEstado', 'Banco Santander', 'Bci', 'Scotiabank', 'Itaú', 'Banco Falabella', 'Banco Ripley', 'Banco Security', 'Banco BICE', 'Banco Consorcio', 'Banco Internacional', 'Coopeuch', 'Tenpo', 'Mercado Pago', 'Prepago Los Héroes'];
 const TIPOS = ['Cuenta corriente', 'Cuenta vista', 'Cuenta RUT', 'Cuenta de ahorro', 'Chequera electrónica'];
@@ -223,146 +223,72 @@ function Encabezado({ titulo, onVolver }: { titulo: string; onVolver: () => void
 /* Iniciales del nombre (María Valdés → MV) */
 export const iniciales = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((x) => x[0]?.toUpperCase() ?? '').join('');
 
-/* Avatar: la foto si la hay; si no, las iniciales sobre azul */
-export function Avatar({ datos, size, clase = '' }: { datos: Pick<DatosPerfil, 'nombre' | 'foto'>; size: number; clase?: string }) {
+/* Pictogramas para el perfil (Figma · Mi Perfil v2 · 9 «Cambiar tu pictograma») */
+export const PICTOS: { id: string; nombre: string }[] = [
+  { id: 'cumbre', nombre: 'Cumbre' }, { id: 'trofeo', nombre: 'Trofeo' }, { id: 'alcancia', nombre: 'Alcancía' },
+  { id: 'avion', nombre: 'Avión' }, { id: 'playa', nombre: 'Playa' }, { id: 'feliz', nombre: 'Cara feliz' }, { id: 'idea', nombre: 'Idea' },
+];
+
+/* Avatar: el pictograma elegido o, si no hay, las iniciales */
+export function Avatar({ datos, size, clase = '' }: { datos: Pick<DatosPerfil, 'nombre' | 'picto'>; size: number; clase?: string }) {
   return (
-    <span className={'av ' + clase} style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }} aria-hidden>
-      {datos.foto ? <img src={datos.foto} alt="" /> : iniciales(datos.nombre)}
+    <span className={'av ' + (datos.picto ? 'av--picto ' : '') + clase} style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }} aria-hidden>
+      {datos.picto ? <img src={`/a/picto/${datos.picto}.svg`} alt="" /> : iniciales(datos.nombre)}
     </span>
   );
 }
 
+/* Probar el error: el 1.er guardado con «Idea» falla una vez */
+let fallaIdea = true;
 function Identidad({ ctx }: { ctx: PerfilCtx }) {
-  const [hoja, setHoja] = useState<null | 'menu' | { k: 'recorte'; src: string }>(null);
-  const galeria = useRef<HTMLInputElement>(null);
-  const camara = useRef<HTMLInputElement>(null);
   const { datos } = ctx;
-  const elegir = (f?: File | null) => {
-    if (!f) return;
-    if (!/^image\//.test(f.type)) { setHoja(null); ctx.setAviso({ tipo: 'error', t: 'No pudimos abrir ese archivo', d: 'Elige una foto JPG, PNG o HEIC.' }); return; }
-    setHoja({ k: 'recorte', src: URL.createObjectURL(f) });
+  const [hoja, setHoja] = useState(false);
+  const [elegido, setElegido] = useState(datos.picto);
+  const [estado, setEstado] = useState<'' | 'guardando' | 'error'>('');
+  const abrir = () => { ctx.setAviso(null); setElegido(datos.picto); setEstado(''); setHoja(true); };
+  const cambio = elegido !== datos.picto;
+  const guardar = () => {
+    if (!cambio || estado === 'guardando') return;
+    setEstado('guardando');
+    setTimeout(() => {
+      if (elegido === 'idea' && fallaIdea) { fallaIdea = false; setEstado('error'); return; }
+      ctx.setDatos({ ...datos, picto: elegido }); setHoja(false); setEstado('');
+      ctx.setAviso({ tipo: 'ok', t: 'Listo. Cambiamos tu pictograma.', d: '' });
+    }, 700);
   };
+  const ini = iniciales(datos.nombre);
   return (
     <section className="pf-id">
-      <button className="pf-id__avatar" onClick={() => { ctx.setAviso(null); setHoja('menu'); }} aria-label={datos.foto ? 'Cambiar foto de perfil' : 'Agregar foto de perfil'}>
-        <Avatar datos={datos} size={92} />
-        <span className="pf-id__cambiar" aria-hidden><i className={datos.foto ? 'fa-solid fa-pen' : 'fa-solid fa-camera'} /></span>
+      <button className="pf-id__avatar" onClick={abrir} aria-label="Cambiar pictograma de perfil">
+        <Avatar datos={datos} size={82} />
+        <span className="pf-id__cambiar" aria-hidden><i className="fa-regular fa-pen-to-square" /></span>
       </button>
       <p className="pf-id__nombre">{datos.nombre}</p>
-      <p className="pf-id__rut">RUT 12.345.678-9</p>
-      <input ref={galeria} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { elegir(e.target.files?.[0]); e.target.value = ''; }} />
-      <input ref={camara} type="file" accept="image/*" capture="user" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { elegir(e.target.files?.[0]); e.target.value = ''; }} />
-      {hoja === 'menu' && (
-        <Hoja onCerrar={() => setHoja(null)} etiqueta="Foto de perfil">
+      {hoja && (
+        <Hoja onCerrar={() => setHoja(false)} etiqueta="Elige tu pictograma" cerrar>
           <div className="pf-hoja__enc">
-            <h2 className="pf-hoja__t">Foto de perfil</h2>
-            <p className="pf-hoja__sub">{datos.foto ? 'Cámbiala cuando quieras.' : 'Mientras no subas una, verás tus iniciales.'}</p>
+            <h2 className="pf-hoja__t">Elige tu pictograma</h2>
+            <p className="pf-hoja__sub">Se verá en tu perfil.</p>
           </div>
-          <div className="pf-ops">
-            <button className="pf-op" onClick={() => camara.current?.click()}><i className="fa-solid fa-camera" />Tomar foto</button>
-            <button className="pf-op" onClick={() => galeria.current?.click()}><i className="fa-regular fa-image" />Elegir de tu galería</button>
-            {datos.foto && (
-              <button className="pf-op pf-op--peligro" onClick={() => {
-                ctx.setDatos({ ...datos, foto: '' }); setHoja(null);
-                ctx.setAviso({ tipo: 'ok', t: 'Quitamos tu foto', d: 'Ahora se ven tus iniciales.' });
-              }}><i className="fa-regular fa-trash-can" />Quitar foto</button>
-            )}
+          <div className="pf-pic" role="radiogroup" aria-label="Pictogramas">
+            {[{ id: '', nombre: `Tus iniciales, ${ini}` }, ...PICTOS].map((p) => {
+              const on = elegido === p.id;
+              return (
+                <button key={p.id || 'ini'} role="radio" aria-checked={on} aria-label={p.nombre} className={'pf-pic__op' + (on ? ' is-on' : '')}
+                  onClick={() => { setElegido(p.id); if (estado === 'error') setEstado(''); }}>
+                  {p.id ? <img src={`/a/picto/${p.id}.svg`} alt="" /> : <span className="pf-pic__ini">{ini}</span>}
+                  {on && <span className="pf-pic__check" aria-hidden><i className="fa-solid fa-check" /></span>}
+                </button>
+              );
+            })}
           </div>
-          <button className="pf-sec pf-sec--solo" onClick={() => setHoja(null)}>Cancelar</button>
+          {estado === 'error' && <p className="pf-pic__error" role="alert"><i className="fa-solid fa-circle-exclamation" />No pudimos guardar. Inténtalo de nuevo.</p>}
+          <button className={'btn-primario' + (cambio ? '' : ' is-off')} onClick={guardar} aria-disabled={!cambio}>
+            {estado === 'guardando' ? <span className="spinner-anillo spinner-anillo--btn" aria-label="Guardando" /> : 'Guardar cambios'}
+          </button>
         </Hoja>
       )}
-      {hoja && hoja !== 'menu' && (
-        <Recorte src={hoja.src} onCancelar={() => { URL.revokeObjectURL(hoja.src); setHoja(null); }}
-          onError={() => { URL.revokeObjectURL(hoja.src); setHoja(null); ctx.setAviso({ tipo: 'error', t: 'No pudimos abrir esa foto', d: 'Prueba con otra.' }); }}
-          onListo={(url) => {
-            URL.revokeObjectURL(hoja.src); setHoja(null);
-            ctx.setDatos({ ...datos, foto: url });
-            ctx.setAviso({ tipo: 'ok', t: '¡Listo! Actualizamos tu foto', d: 'Se verá en tu perfil y en el inicio.' });
-          }} />
-      )}
     </section>
-  );
-}
-
-/* Ajustar la foto dentro del círculo: arrastrar para mover y control para acercar. Devuelve un JPG cuadrado de 480 px. */
-const V = 280;
-function Recorte({ src, onCancelar, onListo, onError }: { src: string; onCancelar: () => void; onListo: (url: string) => void; onError: () => void }) {
-  const cv = useRef<HTMLCanvasElement>(null);
-  const img = useRef<HTMLImageElement | null>(null);
-  const [zoom, setZoom] = useState(1);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
-  const [listo, setListo] = useState(false);
-  const arr = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
-  useEffect(() => {
-    const im = new Image();
-    im.onload = () => { img.current = im; setListo(true); };
-    im.onerror = onError;
-    im.src = src;
-  }, [src]);
-  // Encaja la imagen: el lado corto cubre el círculo; el desplazamiento no deja bordes vacíos
-  const medidas = (z: number, p: { x: number; y: number }, lado = V) => {
-    const im = img.current!; const base = lado / Math.min(im.width, im.height);
-    const w = im.width * base * z, h = im.height * base * z;
-    const mx = (w - lado) / 2, my = (h - lado) / 2;
-    const k = lado / V;
-    const x = Math.max(-mx, Math.min(mx, p.x * k)), y = Math.max(-my, Math.min(my, p.y * k));
-    return { w, h, x: (lado - w) / 2 + x, y: (lado - h) / 2 + y, px: x / k, py: y / k };
-  };
-  const pintar = (c: HTMLCanvasElement, lado: number, z: number, p: { x: number; y: number }) => {
-    const g = c.getContext('2d')!; const m = medidas(z, p, lado);
-    g.fillStyle = '#fff'; g.fillRect(0, 0, lado, lado);
-    g.drawImage(img.current!, m.x, m.y, m.w, m.h);
-  };
-  useEffect(() => {
-    const c = cv.current; if (!c || !listo) return;
-    const dpr = Math.min(3, devicePixelRatio || 1);
-    c.width = c.height = V * dpr;
-    pintar(c, V * dpr, zoom, pos);
-  }, [listo, zoom, pos]);
-  const mover = (dx: number, dy: number) => setPos((p) => { const m = medidas(zoom, { x: p.x + dx, y: p.y + dy }); return { x: m.px, y: m.py }; });
-  const guardar = () => {
-    const c = document.createElement('canvas'); c.width = c.height = 480;
-    pintar(c, 480, zoom, pos);
-    onListo(c.toDataURL('image/jpeg', 0.88));
-  };
-  useEffect(() => {
-    const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancelar(); };
-    addEventListener('keydown', f); return () => removeEventListener('keydown', f);
-  }, [onCancelar]);
-  return enApp(
-    <div className="pf-rec" role="dialog" aria-modal="true" aria-labelledby="pf-rec-t">
-      <div className="pf-rec__cab">
-        <button className="pf-rec__x" onClick={onCancelar}>Cancelar</button>
-        <h2 id="pf-rec-t">Ajusta tu foto</h2>
-        <span className="pf-rec__x" />
-      </div>
-      <p className="pf-rec__d">Arrástrala para moverla y usa el control para acercarla.</p>
-      <div className="pf-rec__marco">
-        {listo ? (
-          <canvas ref={cv} className="pf-rec__cv" tabIndex={0} role="img" aria-label="Vista previa de tu foto. Usa las flechas para moverla y las teclas más y menos para acercarla."
-            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); arr.current = { x: e.clientX, y: e.clientY, px: pos.x, py: pos.y }; }}
-            onPointerMove={(e) => { const a = arr.current; if (!a) return; const m = medidas(zoom, { x: a.px + e.clientX - a.x, y: a.py + e.clientY - a.y }); setPos({ x: m.px, y: m.py }); }}
-            onPointerUp={() => { arr.current = null; }} onPointerCancel={() => { arr.current = null; }}
-            onWheel={(e) => setZoom((z) => Math.min(4, Math.max(1, z - e.deltaY / 400)))}
-            onKeyDown={(e) => {
-              const d = 12;
-              if (e.key === 'ArrowLeft') mover(d, 0); else if (e.key === 'ArrowRight') mover(-d, 0);
-              else if (e.key === 'ArrowUp') mover(0, d); else if (e.key === 'ArrowDown') mover(0, -d);
-              else if (e.key === '+' || e.key === '=') setZoom((z) => Math.min(4, z + 0.2)); else if (e.key === '-') setZoom((z) => Math.max(1, z - 0.2));
-              else return;
-              e.preventDefault();
-            }} />
-        ) : <span className="spinner-anillo" aria-label="Cargando foto" />}
-      </div>
-      <label className="pf-rec__zoom">
-        <i className="fa-solid fa-minus" aria-hidden />
-        <input type="range" min={1} max={4} step={0.01} value={zoom} onChange={(e) => { const z = +e.target.value; setZoom(z); setPos((p) => { const m = medidas(z, p); return { x: m.px, y: m.py }; }); }} aria-label="Acercar la foto" disabled={!listo} />
-        <i className="fa-solid fa-plus" aria-hidden />
-      </label>
-      <div className="pf-rec__acc">
-        <button className={'btn-primario' + (listo ? '' : ' is-off')} onClick={() => listo && guardar()}>Usar esta foto</button>
-      </div>
-    </div>
   );
 }
 
@@ -377,7 +303,7 @@ function AvisoCambio({ aviso, onCerrar }: { aviso: Aviso; onCerrar: () => void }
   return enApp(
     <div className={'pf-aviso' + (ok ? '' : ' is-error')} role={ok ? 'status' : 'alert'} aria-live={ok ? 'polite' : 'assertive'} onClick={onCerrar}>
       <i className={`fa-regular ${ok ? 'fa-circle-check' : 'fa-circle-xmark'}`} />
-      <div><b>{aviso.t}</b><span>{aviso.d}</span></div>
+      <div><b>{aviso.t}</b>{aviso.d && <span>{aviso.d}</span>}</div>
     </div>
   );
 }
@@ -402,7 +328,7 @@ function Vacio({ onAgregar, titulo = 'Aún no tienes una cuenta', texto = 'Agré
 }
 
 /* ---------- Mi perfil ---------- */
-export function MiPerfil({ nav, ctx, activo, onCerrarSesion }: { nav: Nav; ctx: PerfilCtx; activo: boolean; onCerrarSesion: () => void }) {
+export function MiPerfil({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; activo: boolean }) {
   const { datos } = ctx;
   // «Editar datos» se abre en la misma pantalla (skeleton y luego el formulario), sin transición de pantalla
   const [editando, setEditando] = useState(false);
@@ -462,7 +388,6 @@ export function MiPerfil({ nav, ctx, activo, onCerrarSesion }: { nav: Nav; ctx: 
           {cuentas.length > 0 && !datos.sel && <p className="pf-nota"><i className="fa-solid fa-circle-info" />Aún no eliges dónde recibir tus pagos.</p>}
           {cuentas.length > 0 && <button className="pf-btn-editar" onClick={() => { ctx.setAviso(null); nav.push('medioPago'); }}><i className="fa-regular fa-pen-to-square" />Editar cuentas</button>}
         </section>
-        <button className="pf-salir" onClick={() => { ctx.setAviso(null); onCerrarSesion(); }}>Cerrar sesión <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden /></button>
         </>}
       </main>
     </div>
@@ -502,7 +427,7 @@ function Hoja({ children, onCerrar, etiqueta, cerrar }: { children: React.ReactN
 }
 
 /* ---------- F-03 / F-03b · Código único (correo o SMS) · incorrecto · vencido ---------- */
-const ESPERA = 45, VIGENCIA = 5 * 60, INTENTOS = 3;
+const ESPERA = 45, VIGENCIA = 2 * 60, INTENTOS = 3;
 function HojaCodigo({ canal, destino, onCerrar, onOk, onPausa, titulo: tituloP, sub, etiquetaCod = 'Código' }: { canal: 'correo' | 'sms'; destino: string; onCerrar: () => void; onOk: () => void; onPausa: () => void; titulo?: string; sub?: React.ReactNode; etiquetaCod?: string }) {
   const [cod, setCod] = useState('');
   const [espera, setEspera] = useState(ESPERA);
@@ -517,19 +442,20 @@ function HojaCodigo({ canal, destino, onCerrar, onOk, onPausa, titulo: tituloP, 
   const vencido = estado === 'vencido';
   const listo = cod.length === 10 && !vencido && estado !== 'verificando';
   const reenviar = () => { setEspera(ESPERA); setVida(VIGENCIA); setCod(''); setEstado('reenviado'); };
-  const pegar = async () => {
-    let txt = '';
-    try { txt = (await navigator.clipboard?.readText?.()) ?? ''; } catch { /* sin permiso: se usa el código del prototipo */ }
-    txt = txt.trim();
-    setCod(/^[A-Za-z0-9]{10}$/.test(txt) ? txt : CODIGO_OK);
-    if (estado === 'mal') setEstado('');
+  // Pegar: se limpian espacios y saltos de línea y se toman los 10 caracteres del código
+  const pegar = (e: React.ClipboardEvent) => {
+    if (vencido) return;
+    const txt = e.clipboardData.getData('text').replace(/[^A-Za-z0-9]/g, '').slice(0, 10);
+    if (!txt) return;
+    e.preventDefault(); setCod(txt);
+    if (estado === 'mal' || estado === 'reenviado') setEstado('');
   };
   const verificar = () => {
     if (!listo) return;
     setEstado('verificando');
     setTimeout(() => {
       if (cod === CODIGO_VENCIDO) { setEstado('vencido'); setCod(''); return; }
-      if (cod === CODIGO_OK) { onOk(); return; }
+      if (cod !== CODIGO_MAL) { onOk(); return; }
       const f = fallos + 1; setFallos(f);
       if (f >= INTENTOS) { onPausa(); return; }
       setEstado('mal');
@@ -539,23 +465,22 @@ function HojaCodigo({ canal, destino, onCerrar, onOk, onPausa, titulo: tituloP, 
   const titulo = tituloP ?? (canal === 'correo' ? 'Revisa tu correo' : 'Revisa tu SMS');
   const mm = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const ayuda = vencido ? 'Este código venció. Pide uno nuevo para continuar.'
-    : estado === 'mal' ? `El código no coincide. Revisa mayúsculas y minúsculas. Te ${quedan === 1 ? 'queda 1 intento' : `quedan ${quedan} intentos`}.`
+    : estado === 'mal' ? `El código no coincide. Te ${quedan === 1 ? 'queda 1 intento' : `quedan ${quedan} intentos`}.`
       : undefined;
   return (
     <Hoja onCerrar={onCerrar} etiqueta={titulo} cerrar>
       <div className="pf-hoja__enc">
         <h2 className="pf-hoja__t">{titulo}</h2>
         <p className="pf-hoja__sub">
-          {sub ?? <>Enviamos un código de 10 caracteres {canal === 'correo' ? 'a tu correo ' : 'al '}<b className="pf-dest">{destino}</b>. Vence en 5 minutos.</>}
+          {sub ?? <>Enviamos un código de 10 caracteres {canal === 'correo' ? 'a tu correo ' : 'al '}<b className="pf-dest">{destino}</b>.</>}
         </p>
       </div>
       {estado === 'reenviado' && <p className="pf-nota" role="status"><i className="fa-solid fa-paper-plane" />Te enviamos un código nuevo.</p>}
-      <Input label={etiquetaCod} value={cod} max={10} contador placeholder="Ej.: Ab3kP9xQ2m" clase="inp--cod"
+      <div onPaste={pegar}><Input label={etiquetaCod} value={cod} max={10} contador placeholder="Ej.: Ab3kP9xQ2m" clase="inp--cod"
         onChange={(v) => { if (vencido) return; setCod(v.replace(/[^A-Za-z0-9]/g, '')); if (estado === 'mal' || estado === 'reenviado') setEstado(''); }}
-        estado={vencido || estado === 'mal' ? 'Error' : 'Default'} ayuda={ayuda} />
-      <p className="pf-cod-info"><i className="fa-solid fa-circle-info" />Distingue mayúsculas y minúsculas. Lo más fácil es copiarlo y pegarlo.</p>
+        estado={vencido || estado === 'mal' ? 'Error' : 'Default'} ayuda={ayuda} /></div>
       <div className="pf-cod-acc">
-        <button className="pf-link" onClick={pegar} disabled={vencido}><i className="fa-regular fa-paste" />Pegar código</button>
+        {!vencido && <span className={'pf-cod-espera' + (vida <= 30 ? ' is-pronto' : '')} role="timer" aria-live="off"><i className="fa-regular fa-hourglass-half" />Vence en {mm(vida)}</span>}
         {espera > 0 && !vencido
           ? <span className="pf-cod-espera"><i className="fa-regular fa-clock" />Reenviar en {mm(espera)}</span>
           : <button className="pf-link" onClick={reenviar}><i className="fa-regular fa-paper-plane" />Enviar código nuevo</button>}
@@ -774,7 +699,7 @@ function HojaAgregar({ existentes, onCerrar, onAgregar }: { existentes: Cuenta[]
       <Hoja onCerrar={onCerrar} etiqueta="Agregar cuenta">
         <div className="pf-hoja__enc">
           <h2 className="pf-hoja__t">Agregar cuenta</h2>
-          <p className="pf-hoja__sub">Debe estar a tu nombre, con tu RUT 12.345.678-9.</p>
+          <p className="pf-hoja__sub">Debe estar a tu nombre.</p>
         </div>
         <CampoLista label="Banco" value={banco} placeholder="Selecciona tu banco" onAbrir={() => setLista('banco')} error={errBanco || undefined} />
         <CampoLista label="Tipo de cuenta" value={tipo} placeholder="Selecciona el tipo de cuenta" onAbrir={() => setLista('tipo')} error={errTipo || undefined} />
@@ -996,8 +921,8 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
           destino={hd === 'cel' ? `+56 ${v.cel}` : hd === 'correo' ? v.correo.trim() : correoDestino}
           titulo={hd === 'correo' ? 'Verifica tu correo nuevo' : hd === 'cel' ? 'Verifica tu celular nuevo' : 'Confirma tu nueva dirección'}
           sub={hd === 'cel'
-            ? <>Te enviamos un código de 10 caracteres por SMS al <b className="pf-dest">+56 {v.cel}</b>. Vence en 5 minutos.</>
-            : <>Te enviamos un código de 10 caracteres a <b className="pf-dest">{hd === 'correo' ? v.correo.trim() : correoDestino}</b>. Vence en 5 minutos.</>}
+            ? <>Te enviamos un código de 10 caracteres por SMS al <b className="pf-dest">+56 {v.cel}</b>.</>
+            : <>Te enviamos un código de 10 caracteres a <b className="pf-dest">{hd === 'correo' ? v.correo.trim() : correoDestino}</b>.</>}
           etiquetaCod="Código de verificación"
           onCerrar={() => setHoja(null)}
           onOk={() => { setOk({ ...ok, [hd]: NORM_V[hd](v[hd]) }); setHoja(null); }}
