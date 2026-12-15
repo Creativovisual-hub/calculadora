@@ -4,7 +4,7 @@ import { useCarga, SkPrivado } from '../ui/Skeleton';
 import { EnApp } from '../ui/Comun';
 import { Avatar, type DatosPerfil } from './Perfil';
 import { BENEFICIOS } from '../lib/beneficios';
-import { HeartPulse, Coins, ShieldCheck, TicketPercent, PiggyBank, TreePalm, FileText, UserRound, ExternalLink, type LucideIcon } from 'lucide-react';
+import { HeartPulse, Banknote, ShieldCheck, TicketPercent, PiggyBank, Sun, FileText, UserRound, ExternalLink, type LucideIcon } from 'lucide-react';
 
 const A = '/a/priv/';
 
@@ -84,11 +84,11 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
 const ICO = { size: 24, strokeWidth: 1.75, 'aria-hidden': true } as const;
 const ACCESOS: { t: string; I: LucideIcon; web?: string }[] = [
   { t: 'Licencias\nmédicas', I: HeartPulse },
-  { t: 'Créditos', I: Coins },
+  { t: 'Créditos', I: Banknote },
   { t: 'Seguros', I: ShieldCheck },
   { t: 'Beneficios', I: TicketPercent },
   { t: 'Ahorro', I: PiggyBank },
-  { t: 'Turismo', I: TreePalm, web: 'https://www.cajalosandes.cl/turismo' },
+  { t: 'Turismo', I: Sun, web: 'https://www.cajalosandes.cl/turismo' },
   { t: 'Certificados', I: FileText },
   { t: 'Pensionados', I: UserRound },
 ];
