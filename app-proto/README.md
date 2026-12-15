@@ -51,7 +51,7 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
   - **Dirección:** se valida en duro mientras no tengamos Google Maps. Pide calle, número y una comuna conocida, y sugiere direcciones de una lista fija.
   - **Cuentas bancarias:** Mi perfil muestra tus cuentas y en cuál recibes los pagos. «Editar cuentas» abre su pantalla: elegir otra cuenta para tus pagos o agregar una (hasta 3) pide huella o rostro, o la clave. El menú ⋮ permite recibir los pagos en esa cuenta o eliminarla (si es la de tus pagos, pide elegir otra o ninguna). Sin cuentas, se ofrece «Agregar cuenta».
   - **Casos para probar:**
-    - Cualquier código de 10 caracteres sirve, escrito o pegado (al pegar se limpian espacios y saltos de línea). El código vence a los 2 minutos; la hoja muestra «Vence en» y «Reenviar en».
+    - Cualquier código de 10 caracteres sirve, escrito o pegado (al pegar se limpian espacios y saltos de línea). Si lo pegado no es un código, se pega uno de ejemplo; al tocar el campo, ese código queda copiado para que «Pegar» del teclado funcione. El código vence a los 2 minutos (lo dice el texto, sin conteo); solo se muestra el conteo de «Reenviar en».
     - El código `Incorrecto` simula uno que no coincide. Al tercer intento se pausa la verificación.
     - El código `Vencido123` simula un código vencido.
     - Un correo que contenga «falla» hace fallar la primera biometría.
