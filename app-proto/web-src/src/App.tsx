@@ -5,7 +5,7 @@ import { Recuperar, NoAfiliado } from './screens/Recuperar';
 import { Biometria } from './screens/Biometria';
 import { IdentidadOk, CrearClave } from './screens/CrearClave';
 import { Bienvenida } from './screens/Bienvenida';
-import { MiPerfil, MedioPago, PERFIL_INICIAL, type DatosPerfil, type Aviso, type PerfilCtx, type ModoContacto } from './screens/Perfil';
+import { MiPerfil, MedioPago, PERFIL_INICIAL, type DatosPerfil, type Aviso, type PerfilCtx } from './screens/Perfil';
 import { HomePrivado } from './screens/HomePrivado';
 import { Sucursales } from './screens/Sucursales';
 import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios';
@@ -34,8 +34,6 @@ export default function App() {
   const [perfil, setPerfil] = useState<DatosPerfil>(PERFIL_INICIAL);
   const [avisoPerfil, setAvisoPerfil] = useState<Aviso>(null);
   const alBio = useRef<(() => void) | null>(null);
-  // Versión del flujo de contacto: ?perfil=separado (cada dato por separado) o ?perfil=verificar (v2 · verificar cada dato)
-  const [modoPerfil, setModoPerfil] = useState<ModoContacto>(() => { const m = new URLSearchParams(location.search).get('perfil'); return m === 'separado' || m === 'verificar' ? m : 'juntos'; });
   const timer = useRef<number>(0);
   const animar = useCallback((a: Anim) => {
     setAnim(a); clearTimeout(timer.current);
@@ -87,8 +85,11 @@ export default function App() {
   // Botón/gesto "atrás" del teléfono
   useEffect(() => { const f = () => back(); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [back]);
 
-  const enPrivado = stack[0].r === 'privado';
-  const conSesion = sesion || enPrivado;
+  // Con la sesión iniciada toda la app es la privada: Inicio lleva al home privado y los beneficios no vuelven a pedir la clave
+  useEffect(() => { if (!sesion && stack.some((e) => e.r === 'privado')) setSesion(true); }, [stack, sesion]);
+  const enPrivado = sesion || stack[0].r === 'privado';
+  const conSesion = enPrivado;
+  const cerrarSesion = () => { setSesion(false); setVolverBen(false); setStack([nueva('home')]); animar('fade'); };
   const ctx: BenCtx = { abrir: (id) => nav.push('beneficio', id), historial, setHistorial, privado: enPrivado,
     volver: () => (stack.length > 1 ? back() : nav.tab('privado')) };
   // Tras ingresar desde un beneficio, vuelve al detalle con el beneficio desbloqueado y abre la hoja del código
@@ -135,12 +136,12 @@ export default function App() {
       case 'identidadOk': return <IdentidadOk nav={nav} />;
       case 'crearClave': return <CrearClave nav={nav} />;
       case 'bienvenida': return <Bienvenida nav={nav} />;
-      case 'privado': return <HomePrivado nav={nav} tourInicial alFaceId={e.p?.startsWith('faceid:') ? () => trasFaceId(e.p!.slice(7)) : undefined} />;
+      case 'privado': return <HomePrivado nav={nav} perfil={perfil} onCerrarSesion={cerrarSesion} alFaceId={e.p?.startsWith('faceid:') ? () => trasFaceId(e.p!.slice(7)) : undefined} />;
       case 'sucursales': return <Sucursales nav={nav} />;
       case 'beneficios': return <Beneficios nav={nav} ctx={ctx} />;
       case 'beneficio': return <DetalleBeneficio key={e.id} nav={nav} id={e.p ?? 'salcobrand'} sesion={conSesion} ctx={ctx} codigoAlEntrar={e.id === codigoEn} onObtener={() => { setVolverBen(true); nav.push('rut'); }} />;
       case 'loginRapido': return <LoginRapido nav={nav} onOk={alBeneficio} />;
-      case 'perfil': return <MiPerfil nav={nav} ctx={pctx} activo={activo} modo={modoPerfil} onModo={setModoPerfil} />;
+      case 'perfil': return <MiPerfil nav={nav} ctx={pctx} activo={activo} />;
       case 'perfilBio': return <Biometria nav={nav} soloRostro onFin={finBioPerfil} />;
       case 'medioPago': return <MedioPago nav={nav} ctx={pctx} activo={activo} abrirAgregar={e.p === 'agregar'} />;
       default: return <Pendiente nombre={e.r} nav={nav} />;

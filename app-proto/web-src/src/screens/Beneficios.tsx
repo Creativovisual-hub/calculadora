@@ -6,6 +6,7 @@ import { Raspa } from '../ui/Raspa';
 import { useCarga, SkVitrina, SkDetalle, SkGrilla, SkCarrusel, SkTitulo } from '../ui/Skeleton';
 import { HeaderPublico } from './Home';
 import { EnApp } from '../ui/Comun';
+import { confeti } from '../ui/confeti';
 import { BENEFICIOS, CATS, DESTACADOS, MAS_USADOS, REGIONES, SUBCATS, ben, catDe, norm, webDe, type Beneficio, type Cat } from '../lib/beneficios';
 
 const A = '/a/ben/';
@@ -428,9 +429,15 @@ function Hoja({ label, onCerrar, children, className }: { label: string; onCerra
 
 /* Opción B · ¿Cómo obtenerlo? (beneficio presencial, con salida al sitio del comercio) */
 function HojaComo({ b, onCerrar }: { b: Beneficio; onCerrar: () => void }) {
+  const logo = useRef<HTMLSpanElement>(null);
+  // Celebra el beneficio cuando la hoja termina de subir
+  useEffect(() => {
+    const t = setTimeout(() => { const r = logo.current?.getBoundingClientRect(); if (r) confeti(r.left + r.width / 2, r.top + r.height / 2, 70); }, 320);
+    return () => clearTimeout(t);
+  }, []);
   return (
     <Hoja label="¿Cómo obtenerlo?" onCerrar={onCerrar} className="hcomo">
-      <span className="hcomo__logo" style={b.mono ? { background: b.mono.bg } : undefined}>
+      <span ref={logo} className="hcomo__logo" style={b.mono ? { background: b.mono.bg } : undefined}>
         {b.logo ? <img src={`${A}${b.logo}`} alt={b.marca} /> : <b style={{ color: b.mono!.fg }}>{b.mono!.t}</b>}
       </span>
       <h2 className="hcomo__t">¿Cómo obtenerlo?</h2>
@@ -475,8 +482,10 @@ function HojaCodigo({ b, onCerrar }: { b: Beneficio; onCerrar: () => void }) {
         </button>
       </div>
       <p className="hcod__vig"><i className="fa-regular fa-calendar" />Válido hasta el {b.vigencia}</p>
-      <div className={'hcod__extra' + (fase === 'listo' ? ' is-on' : '')} aria-hidden={fase !== 'listo'}>
-        <div><p className="hcod__aviso"><i className="fa-regular fa-envelope" />También te enviamos este código a tu correo ca•••••@gmail.com</p></div>
+      {/* Antes de revelar, la misma caja explica cómo usar el código; al revelar cambia al aviso del correo (sin saltos ni huecos) */}
+      <div className={'hcod__info' + (fase === 'listo' ? ' is-listo' : '')}>
+        <p className="hcod__aviso hcod__aviso--uso" aria-hidden={fase === 'listo'}><i className="fa-solid fa-circle-info" />Úsalo al pagar en la tienda online de {b.marca}.</p>
+        <p className="hcod__aviso" aria-hidden={fase !== 'listo'}><i className="fa-regular fa-envelope" />También te enviamos este código a tu correo ca•••••@gmail.com</p>
       </div>
       <div className="hcod__acc">
         <a className="btn-primario" href={webDe(b.id)} target="_blank" rel="noopener noreferrer">Ir a tienda {b.marca}</a>
@@ -501,7 +510,7 @@ export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener, codigoAlEntr
     <div className="screen vben">
       <HeaderVitrina nav={nav} ctx={{ ...ctx, volver: nav.back }} />
       {cargando ? <SkDetalle /> : <div className="dben">
-        {!ctx.privado && <button className="dben__volver" onClick={nav.back}><i className="fa-solid fa-chevron-left" /> Volver</button>}
+        {!ctx.privado && <button className="dben__volver" onClick={nav.back}><i className="fa-solid fa-arrow-left" aria-hidden />Volver</button>}
         <div className="dben__img">
           {b.img ? <img src={`${A}${b.img}`} alt="" /> : <span className="cben__wordmark" style={{ color: b.mono!.fg, background: b.mono!.bg }}>{b.marca}</span>}
           <Logo b={b} cls="dben__logo" />

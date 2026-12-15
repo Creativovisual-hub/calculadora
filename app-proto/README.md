@@ -36,35 +36,33 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
 - **No afiliado:** usa el RUT 22.222.222-2.
 - **Sucursales:**
   - **Permiso:** «Permitir» lleva al skeleton y luego al mapa. «No permitir» lleva a «Activa tu ubicación» y de ahí a la lista.
+  - **Mapa:** es un mapa real (OpenStreetMap · CARTO): se arrastra, se acerca con los dedos y cada pin abre su sucursal. El botón de ubicación centra el mapa en ti (ubicación simulada en Providencia) y las distancias se calculan desde ahí.
   - **Mapa y lista:** el switch alterna Mapa / Lista. Las tarjetas abren el detalle, y «Cómo llegar» abre Google Maps.
-  - **Búsqueda:** escribe en el buscador. «Mall…» muestra resultados; cualquier otro texto muestra «Sin resultados».
-- **Mi perfil (v4):** en el home privado, toca el avatar. Tiene tres áreas:
-  - **Datos de contacto:** correo y teléfono se cambian en una hoja. Después llega **un solo código**: al correo si cambió el correo (o los dos), o por SMS si solo cambió el teléfono. Al final se pide la biometría una sola vez.
-  - **Domicilio:** se cambia en su propia hoja (región, comuna, calle y depto). Se guarda sin código ni biometría.
-  - **Medios de pago:** tienen su propia pantalla. Para cambiar la cuenta seleccionada o agregar una (hasta 3) se pide huella o rostro, o la clave. El menú ⋮ permite recibir los pagos en esa cuenta o eliminarla.
-  - **Versión por campo:** abajo, en Mi perfil, «ver cada dato por separado» cambia a la otra versión. Ahí correo y teléfono tienen cada uno su Editar, su hoja y su propio código. También se puede abrir directo con `?perfil=separado`.
+  - **Búsqueda:** busca por sucursal o comuna. Un texto sin coincidencias muestra «Sin resultados».
+- **Home privado:** por ahora muestra solo el encabezado (saludo, avatar y menú) y el contenido como skeleton con «Próximamente». El menú ☰ abre el drawer: la tarjeta con tu nombre lleva a Mi perfil y «Cerrar sesión» vuelve al home público; el resto de las opciones avisa que vienen pronto.
+- **Sesión:** una vez que ingresas, toda la app es la privada. «Inicio» lleva al home privado y los beneficios ya no piden la clave.
+- **Mi perfil · verificar cada dato:** en el home privado, toca el avatar o la tarjeta del drawer.
+  - **Foto de perfil:** sin foto se ven tus iniciales. Toca el avatar para tomar una foto o elegirla de la galería, ajústala en el círculo (arrastrar y acercar) y guárdala. También puedes quitarla. La foto se ve en Mi perfil, en el home privado y en el drawer.
+  - «Editar datos» abre «Editar mis datos» en la misma pantalla. Ahí se cambian correo, teléfono y dirección, y se guarda todo de una vez. «Cancelar» sale sin cambios; si ya cambiaste algo, primero pregunta.
+  - Cada dato cambiado muestra «Sin verificar» y su botón «Verificar». El correo y la dirección se verifican con un código al correo, y el teléfono con un código por SMS.
+  - «Guardar cambios» se activa cuando todos los datos cambiados están verificados. Pide la biometría una sola vez y vuelve a Mi perfil con «¡Listo! Guardamos tus datos».
+  - **Correo:** el error dice qué falta (la @, el dominio, el .com…). Al escribir la @ ofrece @gmail.com, @hotmail.com, @outlook.com, etc. Si el dominio viene mal escrito (gmial.com), sugiere corregirlo.
+  - **Celular:** el +56 va fijo y solo se escriben los 9 números, que empiezan con 9. «Verificar» aparece solo cuando el número está completo.
+  - **Dirección:** se valida en duro mientras no tengamos Google Maps. Pide calle, número y una comuna conocida, y sugiere direcciones de una lista fija.
+  - **Cuentas bancarias:** Mi perfil muestra tus cuentas y en cuál recibes los pagos. «Editar cuentas» abre su pantalla: elegir otra cuenta para tus pagos o agregar una (hasta 3) pide huella o rostro, o la clave. El menú ⋮ permite recibir los pagos en esa cuenta o eliminarla (si es la de tus pagos, pide elegir otra o ninguna). Sin cuentas, se ofrece «Agregar cuenta».
   - **Casos para probar:**
     - «Pegar código» pega el código correcto, `Hb7Kq2Xm9P`. Cualquier otro código de 10 caracteres es incorrecto, y al tercer intento se pausa la verificación.
     - El código `Vencido123` simula un código vencido.
     - Un correo que contenga «falla» hace fallar la primera biometría.
-    - Un correo o una calle que contenga «error» simula un error al guardar.
-- **Mi perfil v2 · verificar cada dato:** ábrelo con `?perfil=verificar`, o abajo en Mi perfil toca «ver verificar cada dato».
-  - «Editar datos» abre la pantalla «Editar mis datos». Ahí se cambian correo, teléfono y dirección, y se guarda todo de una vez.
-  - Cada dato cambiado muestra «Sin verificar» y su botón «Verificar». El correo y la dirección se verifican con un código al correo, y el teléfono con un código por SMS.
-  - «Guardar cambios» se activa cuando todos los datos cambiados están verificados. Pide la biometría una sola vez y vuelve a Mi perfil con «¡Listo! Guardamos tus datos».
-  - «Editar datos» se abre en la misma pantalla: el encabezado y el avatar quedan fijos y el contenido pasa por un skeleton. Si sales con cambios sin guardar, te avisa antes.
-  - **Correo:** el error dice qué falta (la @, el dominio, el .com…). Al escribir la @ ofrece @gmail.com, @hotmail.com, @outlook.com, etc. Si el dominio viene mal escrito (gmial.com), sugiere corregirlo.
-  - **Celular:** el +56 va fijo y solo se escriben los 9 números, que empiezan con 9. «Verificar» aparece solo cuando el número está completo.
-  - **Dirección:** se valida en duro mientras no tengamos Google Maps. Pide calle, número y una comuna conocida, y sugiere direcciones de una lista fija.
-  - Sirven los mismos casos de prueba: `Hb7Kq2Xm9P`, tres códigos incorrectos para pausar la verificación, «falla» en el correo y «error» en el correo o la dirección.
+    - Un correo o una dirección que contenga «error» simula un error al guardar.
 - **Vitrina de beneficios** (flujos del Figma, página «vitrina»):
   - **Pública:**
-    - Un beneficio **presencial** muestra «Cómo obtener», que abre la hoja «¿Cómo obtenerlo?» con el botón al sitio del comercio.
+    - Un beneficio **presencial** muestra «Cómo obtener», que abre la hoja «¿Cómo obtenerlo?» con confeti y el botón al sitio del comercio.
     - Un beneficio **online** muestra «Obtener beneficio», que lleva al login con RUT y luego a «Conectando con tu bienestar».
     - Con **12.345.678-5** sigue a «Ingresa tu clave». Con **33.333.333-3** (afiliado sin clave) sigue a «activa tu clave», «Crea tu clave», «Ingresa tu clave», la oferta de Face ID en el home privado y vuelve al beneficio. Con **22.222.222-2** sigue a «No afiliado».
     - Al ingresar vuelves al detalle con la hoja del código abierta: deslizas el dedo sobre «DESLIZA AQUÍ» y aparece el código, con copiar, «Ir a tienda» y «Descargar cupón».
-  - **Privada:** desde el home privado (mosaico o pestaña «Beneficios»), la vitrina tiene el header «← Beneficios» y «Obtener beneficio» abre directo la hoja del código, sin login.
-- **Volver al inicio del prototipo:** en el home privado, toca el logo.
+  - **Privada:** desde la pestaña «Beneficios» con la sesión iniciada, la vitrina tiene el header «← Beneficios» y «Obtener beneficio» abre directo la hoja del código, sin login.
+- **Volver al inicio del prototipo:** en el drawer del home privado, toca «Cerrar sesión».
 
 ## Actualizar pantallas
 

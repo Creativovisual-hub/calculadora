@@ -1,21 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Nav } from '../App';
 import { useCarga, SkPrivado } from '../ui/Skeleton';
 import { EnApp } from '../ui/Comun';
+import { Avatar, type DatosPerfil } from './Perfil';
 
 const A = '/a/priv/';
-const TILES = ['Mis\nlicencias', 'Créditos', 'Seguros', 'Beneficios', 'Ahorro', 'Turismo', 'Certificados', 'Pensionados'];
-const PASOS = [
-  { n: 1, t: 'Tu espacio personal', d: 'Revisa tus alertas y perfil aquí.' },
-];
 
-/* Walking tour + Home privado */
-export function HomePrivado({ nav, tourInicial, alFaceId }: { nav: Nav; tourInicial: boolean; alFaceId?: () => void }) {
-  const cargando = useCarga(900);
-  const [tour, setTour] = useState(tourInicial && !alFaceId);
+/* Home privado: por ahora solo el encabezado (saludo, avatar y menú). El contenido se muestra como skeleton con «Próximamente». */
+export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Nav; perfil: DatosPerfil; onCerrarSesion: () => void; alFaceId?: () => void }) {
+  const cargando = useCarga(700);
   // Tras crear la clave desde la vitrina: ofrece Face ID y luego vuelve al beneficio
   const [faceId, setFaceId] = useState<'oferta' | 'permiso' | null>(alFaceId ? 'oferta' : null);
-  const paso = PASOS[0];
+  const [menu, setMenu] = useState(false);
+  const btnMenu = useRef<HTMLButtonElement>(null);
+  const nombre = perfil.nombre.split(' ')[0];
   return (
     <div className="screen priv">
       <header className="priv__hdr">
@@ -25,77 +23,31 @@ export function HomePrivado({ nav, tourInicial, alFaceId }: { nav: Nav; tourInic
             <button className="priv__noti" aria-label="Notificaciones, 3 nuevas">
               <img src={`${A}campana.svg`} alt="" /><b>3</b>
             </button>
-            <button className="priv__menu" aria-label="Abrir menú" onClick={nav.home}>
-              <i style={{ width: 20 }} /><i style={{ width: 12, background: '#06c2fa' }} /><i style={{ width: 16 }} />
+            <button ref={btnMenu} className="btn-menu" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}>
+              <i className="fa-solid fa-bars" />
             </button>
           </div>
         </div>
         <div className="priv__perfil">
-          <div>
-            <p className="priv__hola">¡Hola, María!</p>
-            <p className="priv__rut">RUT: 12.345.678-9</p>
-          </div>
-          <button className="avatar" aria-label="Mi perfil" onClick={() => nav.push('perfil')}>
-            <img src={`${A}avatar-fondo.svg`} alt="" />
-            <span>🏔️</span>
-            <img className="avatar__online" src={`${A}en-linea.svg`} alt="En línea" />
+          <p className="priv__hola">¡Hola, {nombre}!</p>
+          <button className="priv__avatar" aria-label="Mi perfil" onClick={() => nav.push('perfil')}>
+            <Avatar datos={perfil} size={52} />
           </button>
         </div>
       </header>
 
-      {cargando ? <SkPrivado /> : <main className="priv__cont">
-        <article className="lic">
-          <div className="lic__cab">
-            <span className="lic__ico"><i className="fa-solid fa-heart-pulse" /></span>
-            <div className="lic__id"><p className="lic__t">Licencia Médica</p><p className="lic__s">1 licencia</p></div>
-            <span className="badge">En trámite</span>
-          </div>
-          <div className="seg">
-            <div className="seg__riel" /><div className="seg__avance" />
-            <div className="seg__etapas">
-              <div><span className="seg__c is-ok"><i className="fa-solid fa-check" /></span><p>Ingreso</p></div>
-              <div><span className="seg__c is-act" /><p className="is-act">COMPIN</p></div>
-              <div><span className="seg__c" /><p>Revisión</p></div>
-              <div><span className="seg__c" /><p>Resolución</p></div>
+      {cargando ? <SkPrivado /> : (
+        <main className="priv__pronto">
+          <div className="priv__aviso" role="status">
+            <span className="priv__aviso-ico" aria-hidden><i className="fa-regular fa-clock" /></span>
+            <div>
+              <p className="priv__aviso-t">Próximamente</p>
+              <p className="priv__aviso-d">Estamos preparando tu inicio. Mientras, revisa Mi perfil o tus beneficios.</p>
             </div>
           </div>
-          <div className="lic__pie">
-            <i className="fa-solid fa-circle-info" />
-            <button className="lic__ver">Ver detalle <i className="fa-solid fa-chevron-right" /></button>
-          </div>
-        </article>
-
-        <img className="priv__banner" src={`${A}banner.png`} alt="Tienes un crédito preaprobado. Revísalo aquí" />
-
-        <section className="botonera">
-          <p className="mini-t">TU ESPACIO</p>
-          <div className="botonera__grid">
-            {TILES.map((t) => (
-              <button key={t} className="tile" onClick={t === 'Beneficios' ? () => nav.push('beneficios') : undefined}>
-                <span className="tile__ico"><i className="fa-solid fa-house tile__b" /><i className="fa-solid fa-house tile__f" /></span>
-                <span className="tile__t">{t}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="benef">
-          <p className="mini-t">BENEFICIOS PARA TI</p>
-          <div className="benef__car">
-            {[0, 1, 2].map((k) => (
-              <div key={k} className="bcard">
-                <div className="bcard__img"><span className="bcard__monto">$3.600</span><span className="bcard__marca">Cinemark</span></div>
-                <div className="bcard__body">
-                  <p>$3.600 entradas 2D lun a mié</p>
-                  <hr />
-                  <button className="bcard__acc"><img src={`${A}ticket.svg`} alt="" />Obtener código</button>
-                </div>
-              </div>
-            ))}
-          </div>
-          <img className="benef__pag" src={`${A}paginacion.svg`} alt="" />
-        </section>
-      </main>}
+          <div aria-hidden className="priv__fantasma"><SkPrivado /></div>
+        </main>
+      )}
 
       {faceId && !cargando && (<EnApp>
         <div className="hf hf--velo" role="dialog" aria-modal="true" aria-label="Entra más rápido con Face ID">
@@ -127,20 +79,75 @@ export function HomePrivado({ nav, tourInicial, alFaceId }: { nav: Nav; tourInic
         </div>
       </EnApp>)}
 
-      {tour && !cargando && (
-        <div className="tour" role="dialog" aria-label={`Recorrido ${paso.n} de 4`}>
-          <div className="tour__foco" />
-          <div className="tour__globo">
-            <p className="tour__n">{paso.n} de 4</p>
-            <p className="tour__t">{paso.t}</p>
-            <p className="tour__d">{paso.d}</p>
-            <div className="tour__acc">
-              <button className="tour__omitir" onClick={() => setTour(false)}>Omitir</button>
-              <button className="tour__sig" onClick={() => setTour(false)}>Siguiente <i className="fa-solid fa-chevron-right" /></button>
-            </div>
-          </div>
-        </div>
-      )}
+      {menu && <Drawer perfil={perfil} onCerrar={() => { setMenu(false); btnMenu.current?.focus(); }}
+        onPerfil={() => { setMenu(false); nav.push('perfil'); }} onCerrarSesion={() => { setMenu(false); onCerrarSesion(); }} />}
     </div>
+  );
+}
+
+/* Menú lateral del sitio privado. Por ahora solo «Mi perfil» y «Cerrar sesión» funcionan; el resto avisa que viene pronto. */
+const OPCIONES = [
+  { t: 'Solicitudes', i: 'fa-solid fa-file-pen' },
+  { t: 'Certificados', i: 'fa-regular fa-file-lines' },
+  { t: 'Cargas familiares', i: 'fa-solid fa-user-group' },
+];
+const AJUSTES = [
+  { t: 'Configuración', i: 'fa-solid fa-sliders' },
+  { t: 'Centro de ayuda', i: 'fa-regular fa-circle-question' },
+];
+function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion }: { perfil: DatosPerfil; onCerrar: () => void; onPerfil: () => void; onCerrarSesion: () => void }) {
+  const [saliendo, setSaliendo] = useState(false);
+  const [pronto, setPronto] = useState('');
+  const x = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const tPronto = useRef(0);
+  const cerrar = (luego = onCerrar) => { setSaliendo(true); setTimeout(luego, 220); };
+  useEffect(() => {
+    x.current?.focus();
+    const f = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cerrar();
+      // Foco atrapado dentro del menú
+      if (e.key === 'Tab' && panel.current) {
+        const els = panel.current.querySelectorAll<HTMLElement>('button');
+        const a = els[0], z = els[els.length - 1];
+        if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+        else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      }
+    };
+    addEventListener('keydown', f);
+    return () => { removeEventListener('keydown', f); clearTimeout(tPronto.current); };
+  }, []);
+  const avisar = (t: string) => { setPronto(t); clearTimeout(tPronto.current); tPronto.current = window.setTimeout(() => setPronto(''), 2200); };
+  const fila = (o: { t: string; i: string }) => (
+    <li key={o.t}>
+      <button className="dw__op" onClick={() => avisar(o.t)}>
+        <i className={o.i + ' dw__ico'} aria-hidden /><span>{o.t}</span><i className="fa-solid fa-chevron-right dw__chev" aria-hidden />
+      </button>
+    </li>
+  );
+  return (
+    <EnApp>
+      <div className={'dw' + (saliendo ? ' is-sale' : '')} role="dialog" aria-modal="true" aria-label="Menú">
+        <div className="dw__velo" onClick={() => cerrar()} />
+        <div className="dw__panel" ref={panel}>
+          <div className="dw__top">
+            <img className="dw__logo" src="/a/comun/logo-azul.svg" alt="Caja Los Andes" />
+            <button ref={x} className="dw__x" aria-label="Cerrar menú" onClick={() => cerrar()}><i className="fa-solid fa-xmark" /></button>
+          </div>
+          <button className="dw__perfil" onClick={() => cerrar(onPerfil)}>
+            <Avatar datos={perfil} size={64} clase="av--anillo" />
+            <span className="dw__nombre">{perfil.nombre.split(' ')[0]}<span className="sr-only">, ver mi perfil</span></span>
+            <span className="dw__flecha" aria-hidden><i className="fa-solid fa-arrow-right" /></span>
+          </button>
+          <ul className="dw__lista">{OPCIONES.map(fila)}</ul>
+          <p className="dw__sec">Ajustes y ayuda</p>
+          <ul className="dw__lista">{AJUSTES.map(fila)}</ul>
+          <button className="dw__salir" onClick={() => cerrar(onCerrarSesion)}>Cerrar sesión <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden /></button>
+          <p className={'dw__pronto' + (pronto ? ' is-on' : '')} role="status" aria-live="polite">
+            {pronto && <><i className="fa-regular fa-clock" aria-hidden /><span><b>{pronto}</b> estará disponible muy pronto.</span></>}
+          </p>
+        </div>
+      </div>
+    </EnApp>
   );
 }

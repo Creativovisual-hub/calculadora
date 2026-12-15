@@ -1,17 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import type { Nav } from '../App';
 
 const S = '/a/suc/';
 
-type Suc = { id: string; nombre: string; comuna: string; dir: string; m: number; chip: string; x: number; y: number; h1: string; h2: string };
+type Suc = { id: string; nombre: string; comuna: string; dir: string; chip: string; lat: number; lng: number; h1: string; h2: string };
+const H1 = '09:00 – 13:45 · 15:00 – 16:45', H2 = '09:00 – 13:30';
 const SUCURSALES: Suc[] = [
-  { id: 'oeste', nombre: 'Mall Plaza Oeste', comuna: 'Cerrillos', dir: 'Av. Parque industrial N° 450, centro comercial Paseo Rotonda', m: 350, chip: 'Abre a las 15:00', x: 225, y: 92, h1: '09:00 – 13:45 · 15:00 – 16:45', h2: '09:00 – 13:30' },
-  { id: 'provi', nombre: 'Providencia', comuna: 'Providencia', dir: 'Av. Providencia N° 1760, local 4', m: 820, chip: 'Abierta hasta 16:45', x: 113, y: 116, h1: '09:00 – 13:45 · 15:00 – 16:45', h2: '09:00 – 13:30' },
-  { id: 'centro', nombre: 'Santiago Centro', comuna: 'Santiago', dir: 'Huérfanos N° 1160, piso 2', m: 1900, chip: 'Abierta hasta 16:45', x: 0, y: 0, h1: '09:00 – 13:45 · 15:00 – 16:45', h2: '09:00 – 13:30' },
-  { id: 'vespucio', nombre: 'Mall Plaza Vespucio', comuna: 'La Florida', dir: 'Av. Vicuña Mackenna N° 7110, nivel 1', m: 6400, chip: 'Abre a las 15:00', x: 0, y: 0, h1: '10:00 – 14:00 · 15:00 – 18:00', h2: '10:00 – 14:00' },
-  { id: 'maipu', nombre: 'Maipú', comuna: 'Maipú', dir: 'Av. Pajaritos N° 2045', m: 8100, chip: 'Abierta hasta 16:45', x: 0, y: 0, h1: '09:00 – 13:45 · 15:00 – 16:45', h2: '09:00 – 13:30' },
-  { id: 'pmontt', nombre: 'Puerto Montt II', comuna: 'Puerto Montt', dir: 'Av. Diego Portales N° 920', m: 1020000, chip: 'Abre a las 15:00', x: 0, y: 0, h1: '09:00 – 13:45 · 15:00 – 16:45', h2: '09:00 – 13:30' },
+  { id: 'provi', nombre: 'Providencia', comuna: 'Providencia', dir: 'Av. Providencia N° 1760, local 4', chip: 'Abierta hasta 16:45', lat: -33.4249, lng: -70.6118, h1: H1, h2: H2 },
+  { id: 'condes', nombre: 'Las Condes', comuna: 'Las Condes', dir: 'Av. Apoquindo N° 3000, piso 1', chip: 'Abierta hasta 16:45', lat: -33.4163, lng: -70.5953, h1: H1, h2: H2 },
+  { id: 'nunoa', nombre: 'Ñuñoa', comuna: 'Ñuñoa', dir: 'Av. Irarrázaval N° 3450', chip: 'Abre a las 15:00', lat: -33.4552, lng: -70.5990, h1: H1, h2: H2 },
+  { id: 'centro', nombre: 'Santiago Centro', comuna: 'Santiago', dir: 'Huérfanos N° 1160, piso 2', chip: 'Abierta hasta 16:45', lat: -33.4386, lng: -70.6530, h1: H1, h2: H2 },
+  { id: 'oeste', nombre: 'Mall Plaza Oeste', comuna: 'Cerrillos', dir: 'Av. Américo Vespucio N° 1501, centro comercial', chip: 'Abre a las 15:00', lat: -33.5166, lng: -70.7163, h1: H1, h2: H2 },
+  { id: 'vespucio', nombre: 'Mall Plaza Vespucio', comuna: 'La Florida', dir: 'Av. Vicuña Mackenna N° 7110, nivel 1', chip: 'Abre a las 15:00', lat: -33.5189, lng: -70.5987, h1: '10:00 – 14:00 · 15:00 – 18:00', h2: '10:00 – 14:00' },
+  { id: 'maipu', nombre: 'Maipú', comuna: 'Maipú', dir: 'Av. Pajaritos N° 2045', chip: 'Abierta hasta 16:45', lat: -33.5098, lng: -70.7569, h1: H1, h2: H2 },
+  { id: 'pmontt', nombre: 'Puerto Montt II', comuna: 'Puerto Montt', dir: 'Av. Diego Portales N° 920', chip: 'Abre a las 15:00', lat: -41.4690, lng: -72.9405, h1: H1, h2: H2 },
 ];
+/* Ubicación simulada de la persona (Providencia) y vista inicial de Santiago */
+const YO: [number, number] = [-33.4262, -70.6167];
+const SANTIAGO: [number, number] = [-33.4569, -70.6483];
+const metros = (s: Suc) => {
+  const R = 6371000, r = Math.PI / 180;
+  const dLat = (s.lat - YO[0]) * r, dLng = (s.lng - YO[1]) * r;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(YO[0] * r) * Math.cos(s.lat * r) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(a)) / 10) * 10;
+};
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const dist = (m: number) => (m < 1000 ? `${m} m` : `${(m / 1000).toLocaleString('es-CL', { maximumFractionDigits: 1 })} km`);
@@ -57,7 +71,7 @@ export function Sucursales({ nav }: { nav: Nav }) {
   const resultados = useMemo(() => {
     const n = norm(q);
     const l = n ? SUCURSALES.filter((s) => norm(s.nombre).includes(n) || norm(s.comuna).includes(n)) : SUCURSALES;
-    return ubic ? [...l].sort((a, b) => a.m - b.m) : [...l].sort((a, b) => a.nombre.localeCompare(b.nombre));
+    return ubic ? [...l].sort((a, b) => metros(a) - metros(b)) : [...l].sort((a, b) => a.nombre.localeCompare(b.nombre));
   }, [q, ubic]);
   const sugerencias = foco && q.trim() ? resultados.slice(0, 4) : [];
 
@@ -74,15 +88,7 @@ export function Sucursales({ nav }: { nav: Nav }) {
       {fase === 'cargando' ? <Esqueleto /> : (
         <div className="suc__zona" ref={zona}>
           {mostrarMapa && (
-            <div className={'suc__mapa' + (fase === 'sinPermiso' ? ' is-ancho' : '')}>
-              <img src={`${S}${fase === 'sinPermiso' ? 'mapa-ancho.jpg' : 'mapa.jpg'}`} alt="" />
-              {fase === 'listo' && SUCURSALES.filter((s) => s.x).map((s) => (
-                <button key={s.id} className="pin" style={{ left: s.x, top: s.y }} aria-label={`Ver ${s.nombre}`} onClick={() => setDetalle(s)}>
-                  <img src={`${S}isotype.svg`} alt="" />
-                </button>
-              ))}
-              {fase === 'listo' && ubic && <span key={centrar} className="yo" aria-label="Tu ubicación" />}
-            </div>
+            <Mapa ubic={fase === 'listo' && ubic} pins={fase === 'listo'} centrar={centrar} onPin={setDetalle} />
           )}
 
           <div className="suc__ctrl">
@@ -156,6 +162,45 @@ export function Sucursales({ nav }: { nav: Nav }) {
   );
 }
 
+/* Mapa real (OpenStreetMap · CARTO): se arrastra, se hace zoom con los dedos y cada pin abre su sucursal */
+function Mapa({ ubic, pins, centrar, onPin }: { ubic: boolean; pins: boolean; centrar: number; onPin: (s: Suc) => void }) {
+  const div = useRef<HTMLDivElement>(null);
+  const mapa = useRef<L.Map | null>(null);
+  const capa = useRef<L.LayerGroup | null>(null);
+  const alPin = useRef(onPin); alPin.current = onPin;
+  useEffect(() => {
+    const m = L.map(div.current!, { zoomControl: false, attributionControl: true, center: SANTIAGO, zoom: 11, zoomSnap: 0.5 });
+    m.attributionControl.setPrefix(false);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      subdomains: 'abcd', maxZoom: 19, detectRetina: true,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>',
+    }).addTo(m);
+    capa.current = L.layerGroup().addTo(m);
+    mapa.current = m;
+    // La pantalla entra con una transición: se recalcula el tamaño cuando ya está en su lugar
+    const t = setTimeout(() => m.invalidateSize(), 450);
+    const ro = new ResizeObserver(() => m.invalidateSize());
+    ro.observe(div.current!);
+    return () => { clearTimeout(t); ro.disconnect(); m.remove(); mapa.current = null; };
+  }, []);
+  useEffect(() => {
+    const m = mapa.current, g = capa.current; if (!m || !g) return;
+    g.clearLayers();
+    if (pins) SUCURSALES.forEach((s, i) => {
+      L.marker([s.lat, s.lng], {
+        title: s.nombre, keyboard: true, riseOnHover: true,
+        icon: L.divIcon({ className: 'lpin', html: `<span style="animation-delay:${i * 60}ms"><img src="${S}isotype.svg" alt=""></span>`, iconSize: [40, 40], iconAnchor: [20, 20] }),
+      }).on('click', () => alPin.current(s)).addTo(g);
+    });
+    if (ubic) {
+      L.marker(YO, { interactive: false, icon: L.divIcon({ className: 'lyo', html: '<span></span>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(g);
+      m.flyTo([YO[0] - 0.006, YO[1] + 0.004], 13.5, { duration: 0.8 });
+    }
+  }, [pins, ubic]);
+  useEffect(() => { if (centrar && mapa.current) mapa.current.flyTo([YO[0] - 0.004, YO[1]], 15, { duration: 0.7 }); }, [centrar]);
+  return <div className="suc__mapa" ref={div} role="application" aria-label="Mapa de sucursales. Arrastra para moverlo y pellizca para acercarlo." />;
+}
+
 function Card({ s, ubic, onAbrir }: { s: Suc; ubic: boolean; onAbrir: () => void }) {
   return (
     <button className="csuc" onClick={onAbrir}>
@@ -166,7 +211,7 @@ function Card({ s, ubic, onAbrir }: { s: Suc; ubic: boolean; onAbrir: () => void
       </span>
       <span className="csuc__dir">
         <span>{s.dir}</span>
-        {ubic && <b>{dist(s.m)}</b>}
+        {ubic && <b>{dist(metros(s))}</b>}
       </span>
       <span className="csuc__div" />
       <span className="csuc__ver">
