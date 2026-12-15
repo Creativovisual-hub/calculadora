@@ -4,7 +4,7 @@ import { useCarga, SkPrivado } from '../ui/Skeleton';
 import { EnApp } from '../ui/Comun';
 import { Avatar, type DatosPerfil } from './Perfil';
 import { BENEFICIOS } from '../lib/beneficios';
-import { HeartPulse, Coins, ShieldCheck, TicketPercent, PiggyBank, TreePalm, FileText, Sunset, type LucideIcon } from 'lucide-react';
+import { HeartPulse, Coins, ShieldCheck, TicketPercent, PiggyBank, TreePalm, FileText, UserRound, type LucideIcon } from 'lucide-react';
 
 const A = '/a/priv/';
 
@@ -90,7 +90,7 @@ const ACCESOS: { t: string; I: LucideIcon }[] = [
   { t: 'Ahorro', I: PiggyBank },
   { t: 'Turismo', I: TreePalm },
   { t: 'Certificados', I: FileText },
-  { t: 'Pensionados', I: Sunset },
+  { t: 'Pensionados', I: UserRound },
 ];
 const PARA_TI = ['cruzverde', 'transvip', 'mindsight']; // títulos cortos, como en Figma
 
