@@ -1337,3 +1337,10 @@ p { margin: 0; }
 @keyframes pasoEntra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pf-exito__ico circle, .pf-exito__ico path { animation: none; stroke-dashoffset: 0; } }
 .btn-peligro { background: #c8102e; }
+
+/* Los campos dentro de pantallas blancas no se estiran en alto (evita el espacio vacío bajo «Clave») */
+.blanca__contenido .inp { flex: none; }
+/* Clave creada con éxito */
+.exito-clave { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding-bottom: 40px; }
+.exito-clave .pf-exito__ico { margin-bottom: 12px; }
+.exito-clave .t-h1, .exito-clave .t-body { animation: pasoEntra .4s cubic-bezier(.2,.8,.2,1) .3s both; }

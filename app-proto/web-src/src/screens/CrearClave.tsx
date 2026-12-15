@@ -72,9 +72,24 @@ export function CrearClave({ nav }: { nav: Nav }) {
       <div className="blanca__acciones">
         <button className={'btn-primario' + (listo ? '' : ' is-off')} disabled={!listo || cargando} onClick={() => {
           setCargando(true);
-          setTimeout(() => nav.replace('clave'), 1300);
+          setTimeout(() => nav.replace('claveCreada'), 1300);
         }}>{cargando ? <span className="spinner" aria-label="Guardando" /> : 'Continuar'}</button>
       </div>
     </div>
+  );
+}
+
+/* 4.x · Clave creada con éxito → ingresar con la clave nueva */
+export function ClaveCreada({ nav }: { nav: Nav }) {
+  return (
+    <PantallaBlanca acciones={<button className="btn-primario" onClick={() => nav.replace('clave')} autoFocus>Ingresar con mi clave</button>}>
+      <div className="exito-clave">
+        <span className="pf-exito__ico" aria-hidden>
+          <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" pathLength={1} /><path d="M15 27l7 7 15-16" pathLength={1} /></svg>
+        </span>
+        <h1 className="t-h1">¡Creaste tu clave con éxito!</h1>
+        <p className="t-body">Ya puedes ingresar a tu cuenta con tu nueva clave.</p>
+      </div>
+    </PantallaBlanca>
   );
 }

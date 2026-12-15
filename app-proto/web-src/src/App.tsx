@@ -3,7 +3,7 @@ import { Home } from './screens/Home';
 import { LoginRut, LoginClave, Conectando } from './screens/Login';
 import { Recuperar, NoAfiliado } from './screens/Recuperar';
 import { Biometria } from './screens/Biometria';
-import { IdentidadOk, CrearClave } from './screens/CrearClave';
+import { IdentidadOk, CrearClave, ClaveCreada } from './screens/CrearClave';
 import { Bienvenida } from './screens/Bienvenida';
 import { MiPerfil, MedioPago, PERFIL_INICIAL, type DatosPerfil, type Aviso, type PerfilCtx } from './screens/Perfil';
 import { HomePrivado } from './screens/HomePrivado';
@@ -12,7 +12,7 @@ import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios'
 import { LoginRapido } from './screens/Login';
 import { NavBar, type Tab } from './ui/NavBar';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio';
 export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
 type Entrada = { id: number; r: Route; p?: string };
 type Anim = 'push' | 'pop' | 'fade' | 'none';
@@ -135,6 +135,7 @@ export default function App() {
       case 'biometria': return <Biometria nav={nav} />;
       case 'identidadOk': return <IdentidadOk nav={nav} />;
       case 'crearClave': return <CrearClave nav={nav} />;
+      case 'claveCreada': return <ClaveCreada nav={nav} />;
       case 'bienvenida': return <Bienvenida nav={nav} />;
       case 'privado': return <HomePrivado nav={nav} perfil={perfil} onCerrarSesion={cerrarSesion} alFaceId={e.p?.startsWith('faceid:') ? () => trasFaceId(e.p!.slice(7)) : undefined} />;
       case 'sucursales': return <Sucursales nav={nav} />;

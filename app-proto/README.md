@@ -31,7 +31,7 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
 - **Olvidé mi clave:**
   1. «¡Hola, María!» → «Comenzar».
   2. Biometría: liveness, cédula y chip NFC avanzan solos, sin tocar nada.
-  3. Identidad verificada → «Crea tu clave». La clave se valida con las reglas y la confirmación.
+  3. Identidad verificada → «Crea tu clave». La clave se valida con las reglas y la confirmación. Al continuar aparece «¡Creaste tu clave con éxito!» y «Ingresar con mi clave» lleva a «Ingresa tu clave».
   4. Ingresa tu clave → bienvenida.
 - **No afiliado:** usa el RUT 22.222.222-2.
 - **Sucursales:**
@@ -60,7 +60,7 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
   - **Pública:**
     - Un beneficio **presencial** muestra «Cómo obtener», que abre la hoja «¿Cómo obtenerlo?» con confeti y el botón al sitio del comercio.
     - Un beneficio **online** muestra «Obtener beneficio», que lleva al login con RUT y luego a «Conectando con tu bienestar».
-    - Con **12.345.678-5** sigue a «Ingresa tu clave». Con **33.333.333-3** (afiliado sin clave) sigue a «activa tu clave», «Crea tu clave», «Ingresa tu clave», la oferta de Face ID en el home privado y vuelve al beneficio. Con **22.222.222-2** sigue a «No afiliado».
+    - Con **12.345.678-5** sigue a «Ingresa tu clave». Con **33.333.333-3** (afiliado sin clave) sigue a «activa tu clave», «Crea tu clave», «¡Creaste tu clave con éxito!», «Ingresa tu clave», la oferta de Face ID en el home privado y vuelve al beneficio. Con **22.222.222-2** sigue a «No afiliado».
     - Al ingresar vuelves al detalle con la hoja del código abierta: deslizas el dedo sobre «DESLIZA AQUÍ» y aparece el código, con copiar, «Ir a tienda» y «Descargar cupón».
   - **Privada:** desde la pestaña «Beneficios» con la sesión iniciada, la vitrina tiene el header «← Beneficios» y «Obtener beneficio» abre directo la hoja del código, sin login.
 - **Volver al inicio del prototipo:** en el drawer del home privado, toca «Cerrar sesión» y confirma.
