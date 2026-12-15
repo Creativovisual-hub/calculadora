@@ -1399,10 +1399,6 @@ p { margin: 0; }
 .priv__hdr--pegajoso .priv__top { position: relative; z-index: 1; transform: translateY(calc(var(--d) * var(--t))); }
 .priv__hdr--pegajoso .priv__perfil { clip-path: inset(max(0px, calc(var(--d) * var(--t) - 16px)) 0 0 0); }
 .priv__acc { position: relative; }
-/* Avatar chico: aparece solo con opacidad al final, sin empujar la campana ni el menú */
-.priv__mini { position: absolute; right: calc(100% + 8px); top: 50%; margin-top: -20px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; opacity: calc((var(--t) - .6) * 2.5); pointer-events: none; }
-.priv__mini .av { box-shadow: 0 0 0 2px #fff; }
-.priv__hdr--pegajoso.is-compacto .priv__mini { pointer-events: auto; }
 .priv__hdr--pegajoso.is-compacto .priv__perfil { pointer-events: none; }
 /* Home privado: tirar para actualizar (mismo indicador y velo que el público) */
 .priv--tirar { overscroll-behavior-y: none; -webkit-user-select: none; user-select: none; }

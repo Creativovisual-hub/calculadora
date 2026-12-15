@@ -5,7 +5,7 @@ import { EnApp } from '../ui/Comun';
 import { useTirar } from '../ui/useTirar';
 import { Avatar, type DatosPerfil } from './Perfil';
 import { BENEFICIOS } from '../lib/beneficios';
-import { HeartPulse, CircleDollarSign, ShieldCheck, TicketPercent, PiggyBank, Sun, FileText, UserRound, ExternalLink, type LucideIcon } from 'lucide-react';
+import { HeartPulse, CircleDollarSign, ShieldCheck, PiggyBank, Sun, FileText, UserRound, ExternalLink, type LucideIcon } from 'lucide-react';
 
 const A = '/a/priv/';
 
@@ -19,7 +19,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
   const btnMenu = useRef<HTMLButtonElement>(null);
   const nombre = perfil.nombre.split(' ')[0];
   // Encabezado que se compacta al bajar (tipo Mercado Pago): el saludo se va y queda fija una barra con logo,
-  // Mi perfil, notificaciones y menú. Sin saltos: el encabezado es sticky con top negativo y la fila de arriba
+  // notificaciones y menú. Sin saltos: el encabezado es sticky con top negativo y la fila de arriba
   // baja lo mismo que sube el encabezado, así se ve quieta.
   const hdr = useRef<HTMLElement>(null);
   const filaTop = useRef<HTMLDivElement>(null);
@@ -53,9 +53,6 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
         <div ref={filaTop} className="priv__top">
           <img className="priv__logo" src={`${A}logo.svg`} alt="Caja Los Andes" />
           <div className="priv__acc">
-            <button className="priv__mini" aria-label="Mi perfil" tabIndex={compacto ? 0 : -1} aria-hidden={!compacto} onClick={() => nav.push('perfil')}>
-              <Avatar datos={perfil} size={34} />
-            </button>
             <button className="priv__noti" aria-label="Notificaciones, 3 nuevas">
               <img src={`${A}campana.svg`} alt="" /><b>3</b>
             </button>
@@ -117,13 +114,12 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
 }
 
 /* Accesos directos: todos los íconos en outline (Lucide, mismo estilo de trazo que la barra inferior).
-   Beneficios usa el mismo ticket de la barra (TicketPercent). */
+ */
 const ICO = { size: 24, strokeWidth: 1.75, 'aria-hidden': true } as const;
 const ACCESOS: { t: string; I: LucideIcon; web?: string }[] = [
   { t: 'Licencias\nmédicas', I: HeartPulse },
   { t: 'Créditos', I: CircleDollarSign },
   { t: 'Seguros', I: ShieldCheck },
-  { t: 'Beneficios', I: TicketPercent },
   { t: 'Ahorro', I: PiggyBank },
   { t: 'Turismo', I: Sun, web: 'https://www.cajalosandes.cl/turismo' },
   { t: 'Certificados', I: FileText },
@@ -163,7 +159,7 @@ function CuerpoPrivado({ nav }: { nav: Nav }) {
         <h2 className="hp-sec__t">ACCESOS DIRECTOS</h2>
         <div className="hp-accesos">
           {ACCESOS.map((a) => (
-            <button key={a.t} className="hp-acceso" onClick={() => (a.web ? setWeb(a.web) : a.t === 'Beneficios' ? nav.tab('beneficios') : avisar(`${a.t.replace('\n', ' ')} estará disponible muy pronto.`))}>
+            <button key={a.t} className="hp-acceso" onClick={() => (a.web ? setWeb(a.web) : avisar(`${a.t.replace('\n', ' ')} estará disponible muy pronto.`))}>
               <span className="hp-acceso__ico"><a.I {...ICO} /></span>
               <span className="hp-acceso__t">{a.t}</span>
             </button>
