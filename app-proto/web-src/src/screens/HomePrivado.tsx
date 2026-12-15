@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Nav } from '../App';
 import { useCarga, SkPrivado } from '../ui/Skeleton';
 import { EnApp } from '../ui/Comun';
@@ -17,12 +17,41 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
   const [salir, setSalir] = useState(false);
   const btnMenu = useRef<HTMLButtonElement>(null);
   const nombre = perfil.nombre.split(' ')[0];
+  // Encabezado que se compacta al bajar (tipo Mercado Pago): el saludo se va y queda fija una barra con logo,
+  // Mi perfil, notificaciones y menú. Sin saltos: el encabezado es sticky con top negativo y la fila de arriba
+  // baja lo mismo que sube el encabezado, así se ve quieta.
+  const hdr = useRef<HTMLElement>(null);
+  const filaTop = useRef<HTMLDivElement>(null);
+  const filaPerfil = useRef<HTMLDivElement>(null);
+  const dist = useRef(72);
+  const raf = useRef(0);
+  const [compacto, setCompacto] = useState(false);
+  useLayoutEffect(() => {
+    const medir = () => {
+      const t = filaTop.current, pf = filaPerfil.current, h = hdr.current; if (!t || !pf || !h) return;
+      dist.current = pf.offsetTop + pf.offsetHeight - (t.offsetTop + t.offsetHeight);
+      h.style.top = `-${dist.current}px`; h.style.setProperty('--d', `${dist.current}px`);
+    };
+    medir(); addEventListener('resize', medir); return () => removeEventListener('resize', medir);
+  }, []);
+  const alDesplazar = (e: React.UIEvent<HTMLDivElement>) => {
+    const y = e.currentTarget.scrollTop;
+    cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(() => {
+      const t = Math.max(0, Math.min(1, y / dist.current));
+      hdr.current?.style.setProperty('--t', t.toFixed(3));
+      setCompacto(t > 0.6);
+    });
+  };
   return (
-    <div className="screen priv">
-      <header className="priv__hdr">
-        <div className="priv__top">
+    <div className="screen priv" onScroll={alDesplazar}>
+      <header ref={hdr} className={'priv__hdr priv__hdr--pegajoso' + (compacto ? ' is-compacto' : '')}>
+        <div ref={filaTop} className="priv__top">
           <img className="priv__logo" src={`${A}logo.svg`} alt="Caja Los Andes" />
           <div className="priv__acc">
+            <button className="priv__mini" aria-label="Mi perfil" tabIndex={compacto ? 0 : -1} aria-hidden={!compacto} onClick={() => nav.push('perfil')}>
+              <Avatar datos={perfil} size={34} />
+            </button>
             <button className="priv__noti" aria-label="Notificaciones, 3 nuevas">
               <img src={`${A}campana.svg`} alt="" /><b>3</b>
             </button>
@@ -31,7 +60,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
             </button>
           </div>
         </div>
-        <div className="priv__perfil">
+        <div ref={filaPerfil} className="priv__perfil">
           <p className="priv__hola">¡Hola, {nombre}!</p>
           <button className="priv__avatar" aria-label="Mi perfil" onClick={() => nav.push('perfil')}>
             <Avatar datos={perfil} size={52} />

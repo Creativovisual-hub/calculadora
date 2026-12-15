@@ -1392,3 +1392,16 @@ p { margin: 0; }
 .btn-borde { height: 48px; width: 100%; border-radius: 32px; border: 1.5px solid var(--blue); color: var(--blue); font-weight: 700; font-size: 16px; line-height: 24px; background: #fff; }
 .btn-borde:active { background: #eef3ff; }
 .web__sitio { color: #131252; font-weight: 700; }
+
+/* Encabezado del home privado que se compacta al bajar */
+.priv__hdr--pegajoso { position: sticky; z-index: 6; --t: 0; --d: 72px; box-shadow: 0 10px 24px rgba(19,18,82, calc(.28 * var(--t))); }
+.priv__hdr--pegajoso .priv__top { position: relative; z-index: 1; transform: translateY(calc(var(--d) * var(--t))); }
+.priv__hdr--pegajoso .priv__perfil { opacity: calc(1 - var(--t) * 1.8); transform: translateY(calc(-10px * var(--t))) scale(calc(1 - .06 * var(--t))); transform-origin: left center; }
+.priv__hdr--pegajoso .priv__logo { transform: scale(calc(1 - .1 * var(--t))); transform-origin: left center; }
+.priv__mini { width: calc(40px * var(--t)); height: 40px; overflow: hidden; display: grid; place-items: center; border-radius: 50%; opacity: var(--t); transform: scale(calc(.6 + .4 * var(--t))); pointer-events: none; flex: none; }
+.priv__mini .av { box-shadow: 0 0 0 2px #fff; }
+.priv__hdr--pegajoso.is-compacto .priv__mini { pointer-events: auto; }
+.priv__hdr--pegajoso:not(.is-compacto) .priv__perfil { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .priv__hdr--pegajoso .priv__perfil, .priv__hdr--pegajoso .priv__logo, .priv__mini { transition: none; } }
+.priv__mini { margin-right: calc(-8px * (1 - var(--t))); }
+.priv__hdr--pegajoso.is-compacto .priv__perfil { pointer-events: none; }
