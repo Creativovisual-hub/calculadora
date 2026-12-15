@@ -27,9 +27,7 @@ export function Bienvenida({ nav }: { nav: Nav }) {
       <div className={'bien__stage' + (on ? ' is-on' : '')}>
         {/* Isotipo en outline que se dibuja solo grande y fino, por detrás de todo. Se forma como en el splash cuando se enciende el switch */}
         <svg className="bien__trazo" viewBox="-4 -4 258 177" aria-hidden>
-          {/* Igual que el splash: los dos trazos se dibujan a la vez y luego el isotipo se rellena (tenue, para no competir con el texto) */}
-          <path className="bien__relleno-a" d="M250 168.947L165.193 12.4064C156.228 -4.13546 132.491 -4.13546 123.526 12.4064L84.4778 84.4777C131.13 84.4777 168.947 122.304 168.947 168.955H249.991L250 168.947Z" />
-          <path className="bien__relleno-b" d="M84.4777 84.4688C37.826 84.4688 0 122.286 0 168.947H38.7103L84.4777 84.4688Z" />
+          {/* Igual que el splash: los dos trazos se dibujan a la vez, solo en línea (sin relleno) */}
           <path className="bien__trazo-a" pathLength={1} d="M250 168.947L165.193 12.4064C156.228 -4.13546 132.491 -4.13546 123.526 12.4064L84.4778 84.4777C131.13 84.4777 168.947 122.304 168.947 168.955H247.6" />
           <path className="bien__trazo-b" pathLength={1} d="M84.4777 84.4688C37.826 84.4688 0 122.286 0 168.947H38.7103L83.1 87" />
         </svg>

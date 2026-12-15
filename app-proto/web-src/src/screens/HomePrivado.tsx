@@ -88,7 +88,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
   );
 }
 
-/* Confirmación antes de cerrar sesión: «Cerrar sesión» lleva al inicio público; «Cancelar» deja todo igual */
+/* Confirmación antes de cerrar sesión: «Cerrar sesión» lleva al espacio público; «Cancelar» deja todo igual */
 function ConfirmarSalida({ onCancelar, onSalir }: { onCancelar: () => void; onSalir: () => void }) {
   const ok = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -102,8 +102,8 @@ function ConfirmarSalida({ onCancelar, onSalir }: { onCancelar: () => void; onSa
         <div className="hf__hoja salir" role="alertdialog" aria-modal="true" aria-labelledby="salir-t" aria-describedby="salir-d">
           <span className="hf__asa" />
           <span className="salir__ico" aria-hidden><i className="fa-solid fa-arrow-right-from-bracket" /></span>
-          <h2 id="salir-t" className="salir__t">¿Quieres cerrar sesión?</h2>
-          <p id="salir-d" className="salir__d">Volverás al inicio de la app. Para ver tu perfil y tus datos, tendrás que ingresar de nuevo.</p>
+          <h2 id="salir-t" className="salir__t">¿Deseas cerrar sesión?</h2>
+          <p id="salir-d" className="salir__d">Para ver tu perfil y tus datos, tendrás que ingresar de nuevo.</p>
           <button ref={ok} className="btn-primario" onClick={onSalir}>Cerrar sesión</button>
           <button className="btn-texto" onClick={onCancelar}>Cancelar</button>
         </div>
