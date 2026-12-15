@@ -402,7 +402,7 @@ function Vacio({ onAgregar, titulo = 'Aún no tienes una cuenta', texto = 'Agré
 }
 
 /* ---------- Mi perfil ---------- */
-export function MiPerfil({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; activo: boolean }) {
+export function MiPerfil({ nav, ctx, activo, onCerrarSesion }: { nav: Nav; ctx: PerfilCtx; activo: boolean; onCerrarSesion: () => void }) {
   const { datos } = ctx;
   // «Editar datos» se abre en la misma pantalla (skeleton y luego el formulario), sin transición de pantalla
   const [editando, setEditando] = useState(false);
@@ -462,6 +462,7 @@ export function MiPerfil({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; activ
           {cuentas.length > 0 && !datos.sel && <p className="pf-nota"><i className="fa-solid fa-circle-info" />Aún no eliges dónde recibir tus pagos.</p>}
           {cuentas.length > 0 && <button className="pf-btn-editar" onClick={() => { ctx.setAviso(null); nav.push('medioPago'); }}><i className="fa-regular fa-pen-to-square" />Editar cuentas</button>}
         </section>
+        <button className="pf-salir" onClick={() => { ctx.setAviso(null); onCerrarSesion(); }}>Cerrar sesión <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden /></button>
         </>}
       </main>
     </div>

@@ -238,22 +238,15 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
               onKeyDown={(e) => { if (e.key === 'Enter') verResultados(q); if (e.key === 'Escape') cerrarBusqueda(); }} />
             {q && <button className="bbus__x" aria-label="Limpiar búsqueda" onMouseDown={(e) => e.preventDefault()} onClick={() => { setQ(''); input.current?.focus(); }}><img src={`${A}bus-limpiar.svg`} alt="" /></button>}
           </div>
-          {foco && (
+          {/* Sin escribir solo se muestran las últimas búsquedas (si las hay) */}
+          {foco && (q.trim() || ctx.historial.length > 0) && (
             <div className="bbus__drop" onMouseDown={(e) => e.preventDefault()}>
               {!q.trim() ? (ctx.historial.length ? (
                 <>
                   <div className="bdrop__fila"><p className="bdrop__h">Tus últimas búsquedas</p><button className="bdrop__link" onClick={() => ctx.setHistorial([])}>Borrar</button></div>
                   <div className="bdrop__hist">{ctx.historial.map((h) => <button key={h} className="hchip" onClick={() => { setQ(h); input.current?.focus(); }}><i className="fa-regular fa-clock" />{h}</button>)}</div>
                 </>
-              ) : (
-                <>
-                  <p className="bdrop__h">¿Qué quieres buscar?</p>
-                  <div className="bdrop__tipos">
-                    <button className="bdrop__tipo" onClick={() => input.current?.focus()}><b>Beneficios</b><span>Por comercio, ej: Salcobrand o Cinemark</span></button>
-                    <button className="bdrop__tipo" onClick={() => input.current?.focus()}><b>Categorías</b><span>Ej: Salud, Viajes o Educación</span></button>
-                  </div>
-                </>
-              )) : sug.length || catsSug.length ? (sug.length > 3 ? (
+              ) : null) : sug.length || catsSug.length ? (sug.length > 3 ? (
                 /* Muchos resultados · Con títulos */
                 <>
                   <p className="bdrop__h">Beneficios ({sug.length})</p>
@@ -327,7 +320,7 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
             </div>
           )}
         </div>
-        {foco && <div className="bbus__velo" onClick={cerrarBusqueda} />}
+        {foco && (q.trim() || ctx.historial.length > 0) && <div className="bbus__velo" onClick={cerrarBusqueda} />}
 
         {cargando ? <SkVitrina /> : resultado ? (
           <section className="bsec">

@@ -182,7 +182,7 @@ export function Conectando({ nav, rut }: { nav: Nav; rut: string }) {
       <HeaderApp />
       <div className="conectando__c">
         <span className="conectando__iso"><svg viewBox="0 0 250 170" aria-hidden><path d="M250 168.947L165.193 12.4064C156.228 -4.13546 132.491 -4.13546 123.526 12.4064L84.4778 84.4777C131.13 84.4777 168.947 122.304 168.947 168.955H249.991L250 168.947Z" fill="#094AFF" /><path d="M84.4777 84.4688C37.826 84.4688 0 122.286 0 168.947H38.7103L84.4777 84.4688Z" fill="#08C2FA" /></svg></span>
-        <h1 className="conectando__t">Conectando con tu<br />bienestar...</h1>
+        <h1 className="conectando__t">Conectando con tu<br />Bienestar...</h1>
         <p className="conectando__d">Solo será un segundo.</p>
       </div>
     </div>

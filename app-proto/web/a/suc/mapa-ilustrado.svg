@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1600" width="2000" height="1600">
+<rect width="100%" height="100%" fill="#eef1f6"/>
+<g stroke="#ffffff" stroke-width="5" fill="none" opacity=".95">
+<path d="M-37,0 L-59,1600"/>
+<path d="M7,0 L14,1600"/>
+<path d="M51,0 L55,1600"/>
+<path d="M95,0 L72,1600"/>
+<path d="M142,0 L155,1600"/>
+<path d="M189,0 L179,1600"/>
+<path d="M237,0 L233,1600"/>
+<path d="M280,0 L300,1600"/>
+<path d="M330,0 L313,1600"/>
+<path d="M375,0 L376,1600"/>
+<path d="M423,0 L434,1600"/>
+<path d="M464,0 L495,1600"/>
+<path d="M509,0 L507,1600"/>
+<path d="M560,0 L537,1600"/>
+<path d="M604,0 L576,1600"/>
+<path d="M651,0 L666,1600"/>
+<path d="M697,0 L719,1600"/>
+<path d="M741,0 L754,1600"/>
+<path d="M789,0 L793,1600"/>
+<path d="M834,0 L854,1600"/>
+<path d="M884,0 L878,1600"/>
+<path d="M927,0 L900,1600"/>
+<path d="M974,0 L981,1600"/>
+<path d="M1022,0 L1037,1600"/>
+<path d="M1062,0 L1057,1600"/>
+<path d="M1111,0 L1081,1600"/>
+<path d="M1156,0 L1136,1600"/>
+<path d="M1199,0 L1176,1600"/>
+<path d="M1250,0 L1226,1600"/>
+<path d="M1292,0 L1287,1600"/>
+<path d="M1343,0 L1315,1600"/>
+<path d="M1386,0 L1389,1600"/>
+<path d="M1435,0 L1451,1600"/>
+<path d="M1481,0 L1465,1600"/>
+<path d="M1523,0 L1516,1600"/>
+<path d="M1573,0 L1597,1600"/>
+<path d="M1613,0 L1597,1600"/>
+<path d="M1660,0 L1646,1600"/>
+<path d="M1708,0 L1713,1600"/>
+<path d="M1752,0 L1724,1600"/>
+<path d="M1799,0 L1792,1600"/>
+<path d="M1847,0 L1873,1600"/>
+<path d="M1894,0 L1893,1600"/>
+<path d="M1939,0 L1949,1600"/>
+<path d="M1980,0 L2008,1600"/>
+<path d="M2032,0 L2052,1600"/>
+<path d="M0,-38 L2000,-46"/>
+<path d="M0,-1 L2000,-21"/>
+<path d="M0,41 L2000,17"/>
+<path d="M0,77 L2000,65"/>
+<path d="M0,117 L2000,112"/>
+<path d="M0,156 L2000,134"/>
+<path d="M0,197 L2000,179"/>
+<path d="M0,239 L2000,215"/>
+<path d="M0,283 L2000,286"/>
+<path d="M0,317 L2000,307"/>
+<path d="M0,359 L2000,353"/>
+<path d="M0,397 L2000,418"/>
+<path d="M0,444 L2000,438"/>
+<path d="M0,480 L2000,458"/>
+<path d="M0,517 L2000,512"/>
+<path d="M0,558 L2000,577"/>
+<path d="M0,597 L2000,575"/>
+<path d="M0,644 L2000,641"/>
+<path d="M0,677 L2000,682"/>
+<path d="M0,716 L2000,721"/>
+<path d="M0,764 L2000,779"/>
+<path d="M0,802 L2000,788"/>
+<path d="M0,839 L2000,823"/>
+<path d="M0,882 L2000,882"/>
+<path d="M0,922 L2000,911"/>
+<path d="M0,958 L2000,976"/>
+<path d="M0,1004 L2000,1018"/>
+<path d="M0,1042 L2000,1057"/>
+<path d="M0,1082 L2000,1066"/>
+<path d="M0,1120 L2000,1112"/>
+<path d="M0,1156 L2000,1135"/>
+<path d="M0,1198 L2000,1187"/>
+<path d="M0,1242 L2000,1264"/>
+<path d="M0,1280 L2000,1303"/>
+<path d="M0,1324 L2000,1344"/>
+<path d="M0,1359 L2000,1345"/>
+<path d="M0,1398 L2000,1384"/>
+<path d="M0,1438 L2000,1446"/>
+<path d="M0,1483 L2000,1498"/>
+<path d="M0,1520 L2000,1528"/>
+<path d="M0,1562 L2000,1538"/>
+<path d="M0,1601 L2000,1621"/>
+</g>
+<ellipse cx="1365" cy="299" rx="150" ry="95" fill="#cfe9d6" stroke="#bfe0c8" stroke-width="3"/>
+<text x="1365" y="304" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#5f9a70">Cerro San Cristóbal</text>
+<ellipse cx="1122" cy="747" rx="70" ry="48" fill="#cfe9d6" stroke="#bfe0c8" stroke-width="3"/>
+<text x="1122" y="752" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#5f9a70">Parque O'Higgins</text>
+<ellipse cx="1278" cy="491" rx="22" ry="16" fill="#cfe9d6" stroke="#bfe0c8" stroke-width="3"/>
+<ellipse cx="1643" cy="48" rx="80" ry="40" fill="#cfe9d6" stroke="#bfe0c8" stroke-width="3"/>
+<text x="1643" y="53" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#5f9a70">Parque Bicentenario</text>
+<ellipse cx="435" cy="480" rx="60" ry="40" fill="#cfe9d6" stroke="#bfe0c8" stroke-width="3"/>
+<ellipse cx="1826" cy="981" rx="55" ry="40" fill="#cfe9d6" stroke="#bfe0c8" stroke-width="3"/>
+<ellipse cx="870" cy="1280" rx="48" ry="36" fill="#cfe9d6" stroke="#bfe0c8" stroke-width="3"/>
+<path d="M0.0,394.7 Q347.8,458.7 521.7,432.0 Q695.7,405.3 826.1,378.7 Q956.5,352.0 1065.2,373.3 Q1173.9,394.7 1260.9,400.0 Q1347.8,405.3 1434.8,341.3 Q1521.7,277.3 1608.7,208.0 Q1695.7,138.7 1782.6,96.0 Q1869.6,53.3 1934.8,32.0 L2000.0,10.7" fill="none" stroke="#bfe2f6" stroke-width="26" stroke-linecap="round"/>
+<path d="M0.0,394.7 Q347.8,458.7 521.7,432.0 Q695.7,405.3 826.1,378.7 Q956.5,352.0 1065.2,373.3 Q1173.9,394.7 1260.9,400.0 Q1347.8,405.3 1434.8,341.3 Q1521.7,277.3 1608.7,208.0 Q1695.7,138.7 1782.6,96.0 Q1869.6,53.3 1934.8,32.0 L2000.0,10.7" fill="none" stroke="#d7eefa" stroke-width="12" stroke-linecap="round"/>
+<path d="M782.6,32.0 Q1478.3,42.7 1630.4,154.7 Q1782.6,266.7 1813.0,480.0 Q1843.5,693.3 1791.3,906.7 Q1739.1,1120.0 1608.7,1253.3 Q1478.3,1386.7 1260.9,1429.3 Q1043.5,1472.0 847.8,1402.7 Q652.2,1333.3 534.8,1173.3 Q417.4,1013.3 391.3,800.0 Q365.2,586.7 421.7,400.0 Q478.3,213.3 630.4,122.7 L782.6,32.0" fill="none" stroke="#f3d58e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M782.6,32.0 Q1478.3,42.7 1630.4,154.7 Q1782.6,266.7 1813.0,480.0 Q1843.5,693.3 1791.3,906.7 Q1739.1,1120.0 1608.7,1253.3 Q1478.3,1386.7 1260.9,1429.3 Q1043.5,1472.0 847.8,1402.7 Q652.2,1333.3 534.8,1173.3 Q417.4,1013.3 391.3,800.0 Q365.2,586.7 421.7,400.0 Q478.3,213.3 630.4,122.7 L782.6,32.0" fill="none" stroke="#ffe6a8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1060.9,0.0 Q1095.7,586.7 1060.9,1093.3 L1026.1,1600.0" fill="none" stroke="#f3d58e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1060.9,0.0 Q1095.7,586.7 1060.9,1093.3 L1026.1,1600.0" fill="none" stroke="#ffe6a8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0.0,341.3 Q782.6,330.7 1043.5,336.0 Q1304.3,341.3 1478.3,224.0 Q1652.2,106.7 1826.1,37.3 L2000.0,-32.0" fill="none" stroke="#f3d58e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0.0,341.3 Q782.6,330.7 1043.5,336.0 Q1304.3,341.3 1478.3,224.0 Q1652.2,106.7 1826.1,37.3 L2000.0,-32.0" fill="none" stroke="#ffe6a8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0.0,629.3 Q608.7,629.3 782.6,613.3 Q956.5,597.3 1065.2,560.0 Q1173.9,522.7 1252.2,490.7 L1330.4,458.7" fill="none" stroke="#dde3ee" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0.0,629.3 Q608.7,629.3 782.6,613.3 Q956.5,597.3 1065.2,560.0 Q1173.9,522.7 1252.2,490.7 L1330.4,458.7" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1330.4,458.7 Q1521.7,320.0 1608.7,266.7 Q1695.7,213.3 1847.8,176.0 L2000.0,138.7" fill="none" stroke="#dde3ee" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1330.4,458.7 Q1521.7,320.0 1608.7,266.7 Q1695.7,213.3 1847.8,176.0 L2000.0,138.7" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1373.9,480.0 Q1460.9,800.0 1534.8,986.7 Q1608.7,1173.3 1639.1,1386.7 L1669.6,1600.0" fill="none" stroke="#dde3ee" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1373.9,480.0 Q1460.9,800.0 1534.8,986.7 Q1608.7,1173.3 1639.1,1386.7 L1669.6,1600.0" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1217.4,608.0 Q1165.2,1013.3 1130.4,1306.7 L1095.7,1600.0" fill="none" stroke="#dde3ee" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1217.4,608.0 Q1165.2,1013.3 1130.4,1306.7 L1095.7,1600.0" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M739.1,682.7 Q478.3,960.0 347.8,1120.0 Q217.4,1280.0 108.7,1360.0 L0.0,1440.0" fill="none" stroke="#dde3ee" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M739.1,682.7 Q478.3,960.0 347.8,1120.0 Q217.4,1280.0 108.7,1360.0 L0.0,1440.0" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1391.3,608.0 Q1652.2,629.3 1826.1,645.3 L2000.0,661.3" fill="none" stroke="#dde3ee" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1391.3,608.0 Q1652.2,629.3 1826.1,645.3 L2000.0,661.3" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1026.1,757.3 L1478.3,725.3" fill="none" stroke="#dde3ee" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1026.1,757.3 L1478.3,725.3" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="783" y="613" transform="rotate(-5.3 783 613)" dy="-12" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#8a91a8" stroke="#eef1f6" stroke-width="5" paint-order="stroke">Av. Libertador B. O’Higgins</text>
+<text x="1609" y="267" transform="rotate(-31.5 1609 267)" dy="-12" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#8a91a8" stroke="#eef1f6" stroke-width="5" paint-order="stroke">Av. Providencia</text>
+<text x="1535" y="987" transform="rotate(68.4 1535 987)" dy="-12" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#8a91a8" stroke="#eef1f6" stroke-width="5" paint-order="stroke">Av. Vicuña Mackenna</text>
+<text x="1130" y="1307" transform="rotate(-83.2 1130 1307)" dy="-12" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#8a91a8" stroke="#eef1f6" stroke-width="5" paint-order="stroke">Gran Avenida</text>
+<text x="348" y="1120" transform="rotate(-50.8 348 1120)" dy="-12" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#8a91a8" stroke="#eef1f6" stroke-width="5" paint-order="stroke">Av. Pajaritos</text>
+<text x="1826" y="645" transform="rotate(5.3 1826 645)" dy="-12" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#8a91a8" stroke="#eef1f6" stroke-width="5" paint-order="stroke">Av. Irarrázaval</text>
+<text x="1252" y="741" transform="rotate(-4.0 1252 741)" dy="-12" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#8a91a8" stroke="#eef1f6" stroke-width="5" paint-order="stroke">Av. Matta</text>
+<text x="1609" y="1253" transform="rotate(-45.6 1609 1253)" dy="-12" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#b08a2e" stroke="#eef1f6" stroke-width="5" paint-order="stroke">Américo Vespucio</text>
+<text x="1078" y="293" transform="rotate(86.6 1078 293)" dy="-12" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#b08a2e" stroke="#eef1f6" stroke-width="5" paint-order="stroke">Ruta 5</text>
+<text x="522" y="432" transform="rotate(-8.7 522 432)" dy="-12" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#6aa9cc" stroke="#eef1f6" stroke-width="5" paint-order="stroke">Río Mapocho</text>
+<text x="1148" y="555" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#a3a9bd" stroke="#eef1f6" stroke-width="6" paint-order="stroke">SANTIAGO</text>
+<text x="1548" y="395" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#a3a9bd" stroke="#eef1f6" stroke-width="6" paint-order="stroke">PROVIDENCIA</text>
+<text x="1870" y="245" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#a3a9bd" stroke="#eef1f6" stroke-width="6" paint-order="stroke">LAS CONDES</text>
+<text x="1626" y="747" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#a3a9bd" stroke="#eef1f6" stroke-width="6" paint-order="stroke">ÑUÑOA</text>
+<text x="278" y="1173" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#a3a9bd" stroke="#eef1f6" stroke-width="6" paint-order="stroke">MAIPÚ</text>
+<text x="678" y="1056" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#a3a9bd" stroke="#eef1f6" stroke-width="6" paint-order="stroke">CERRILLOS</text>
+<text x="1800" y="1387" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#a3a9bd" stroke="#eef1f6" stroke-width="6" paint-order="stroke">LA FLORIDA</text>
+<text x="739" y="672" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#a3a9bd" stroke="#eef1f6" stroke-width="6" paint-order="stroke">ESTACIÓN CENTRAL</text>
+<text x="1261" y="139" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#a3a9bd" stroke="#eef1f6" stroke-width="6" paint-order="stroke">RECOLETA</text>
+<text x="1200" y="1088" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#a3a9bd" stroke="#eef1f6" stroke-width="6" paint-order="stroke">SAN MIGUEL</text>
+<text x="739" y="395" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#a3a9bd" stroke="#eef1f6" stroke-width="6" paint-order="stroke">QUINTA NORMAL</text>
+<text x="1687" y="992" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#a3a9bd" stroke="#eef1f6" stroke-width="6" paint-order="stroke">MACUL</text>
+</svg>

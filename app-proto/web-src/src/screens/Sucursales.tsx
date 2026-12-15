@@ -17,9 +17,13 @@ const SUCURSALES: Suc[] = [
   { id: 'maipu', nombre: 'Maipú', comuna: 'Maipú', dir: 'Av. Pajaritos N° 2045', chip: 'Abierta hasta 16:45', lat: -33.5098, lng: -70.7569, h1: H1, h2: H2 },
   { id: 'pmontt', nombre: 'Puerto Montt II', comuna: 'Puerto Montt', dir: 'Av. Diego Portales N° 920', chip: 'Abre a las 15:00', lat: -41.4690, lng: -72.9405, h1: H1, h2: H2 },
 ];
-/* Ubicación simulada de la persona (Providencia) y vista inicial de Santiago */
+/* Ubicación simulada de la persona (Providencia) */
 const YO: [number, number] = [-33.4262, -70.6167];
-const SANTIAGO: [number, number] = [-33.4569, -70.6483];
+/* Mapa ilustrado de ejemplo (public/a/suc/mapa-ilustrado.svg): 2000 × 1600 px sobre este recuadro de Santiago */
+const MW = 2000, MH = 1600, LAT0 = -33.395, LAT1 = -33.545, LNG0 = -70.790, LNG1 = -70.560;
+const enMapa = (lat: number, lng: number) => lat <= LAT0 && lat >= LAT1 && lng >= LNG0 && lng <= LNG1;
+/* lat/lng real → coordenada del dibujo (CRS.Simple: y crece hacia arriba) */
+const pt = (lat: number, lng: number): [number, number] => [MH - ((LAT0 - lat) / (LAT0 - LAT1)) * MH, ((lng - LNG0) / (LNG1 - LNG0)) * MW];
 const metros = (s: Suc) => {
   const R = 6371000, r = Math.PI / 180;
   const dLat = (s.lat - YO[0]) * r, dLng = (s.lng - YO[1]) * r;
@@ -162,19 +166,19 @@ export function Sucursales({ nav }: { nav: Nav }) {
   );
 }
 
-/* Mapa real (OpenStreetMap · CARTO): se arrastra, se hace zoom con los dedos y cada pin abre su sucursal */
+/* Mapa ilustrado de ejemplo: se arrastra, se acerca con los dedos y cada pin abre su sucursal */
 function Mapa({ ubic, pins, centrar, onPin }: { ubic: boolean; pins: boolean; centrar: number; onPin: (s: Suc) => void }) {
   const div = useRef<HTMLDivElement>(null);
   const mapa = useRef<L.Map | null>(null);
   const capa = useRef<L.LayerGroup | null>(null);
   const alPin = useRef(onPin); alPin.current = onPin;
   useEffect(() => {
-    const m = L.map(div.current!, { zoomControl: false, attributionControl: true, center: SANTIAGO, zoom: 11, zoomSnap: 0.5 });
-    m.attributionControl.setPrefix(false);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd', maxZoom: 19, detectRetina: true,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>',
-    }).addTo(m);
+    const limites = L.latLngBounds([0, 0], [MH, MW]);
+    const m = L.map(div.current!, {
+      crs: L.CRS.Simple, zoomControl: false, attributionControl: false, minZoom: -1.75, maxZoom: 1, zoomSnap: 0.25,
+      maxBounds: limites.pad(0.02), maxBoundsViscosity: 1, center: pt(-33.455, -70.655), zoom: -1,
+    });
+    L.imageOverlay(`${S}mapa-ilustrado.svg`, limites).addTo(m);
     capa.current = L.layerGroup().addTo(m);
     mapa.current = m;
     // La pantalla entra con una transición: se recalcula el tamaño cuando ya está en su lugar
@@ -186,18 +190,19 @@ function Mapa({ ubic, pins, centrar, onPin }: { ubic: boolean; pins: boolean; ce
   useEffect(() => {
     const m = mapa.current, g = capa.current; if (!m || !g) return;
     g.clearLayers();
-    if (pins) SUCURSALES.forEach((s, i) => {
-      L.marker([s.lat, s.lng], {
+    if (pins) SUCURSALES.filter((s) => enMapa(s.lat, s.lng)).forEach((s, i) => {
+      L.marker(pt(s.lat, s.lng), {
         title: s.nombre, keyboard: true, riseOnHover: true,
         icon: L.divIcon({ className: 'lpin', html: `<span style="animation-delay:${i * 60}ms"><img src="${S}isotype.svg" alt=""></span>`, iconSize: [40, 40], iconAnchor: [20, 20] }),
       }).on('click', () => alPin.current(s)).addTo(g);
     });
     if (ubic) {
-      L.marker(YO, { interactive: false, icon: L.divIcon({ className: 'lyo', html: '<span></span>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(g);
-      m.flyTo([YO[0] - 0.006, YO[1] + 0.004], 13.5, { duration: 0.8 });
+      L.marker(pt(...YO), { interactive: false, icon: L.divIcon({ className: 'lyo', html: '<span></span>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(g);
+      // La hoja tapa la mitad de abajo: se centra un poco más al sur para que tu punto quede arriba
+      m.flyTo(pt(YO[0] - 0.02, YO[1] + 0.006), -1, { duration: 0.8 });
     }
   }, [pins, ubic]);
-  useEffect(() => { if (centrar && mapa.current) mapa.current.flyTo([YO[0] - 0.004, YO[1]], 15, { duration: 0.7 }); }, [centrar]);
+  useEffect(() => { if (centrar && mapa.current) mapa.current.flyTo(pt(YO[0] - 0.01, YO[1]), 0, { duration: 0.7 }); }, [centrar]);
   return <div className="suc__mapa" ref={div} role="application" aria-label="Mapa de sucursales. Arrastra para moverlo y pellizca para acercarlo." />;
 }
 

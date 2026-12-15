@@ -96,14 +96,23 @@ const AJUSTES = [
   { t: 'Centro de ayuda', i: 'fa-regular fa-circle-question' },
 ];
 function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion }: { perfil: DatosPerfil; onCerrar: () => void; onPerfil: () => void; onCerrarSesion: () => void }) {
-  const [saliendo, setSaliendo] = useState(false);
+  // Entra y sale con transición (misma curva en ambos sentidos) y se puede cerrar deslizando hacia la derecha
+  const [abierto, setAbierto] = useState(false);
+  const [arrastre, setArrastre] = useState(0);
+  const [arrastrando, setArrastrando] = useState(false);
   const [pronto, setPronto] = useState('');
   const x = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const tPronto = useRef(0);
-  const cerrar = (luego = onCerrar) => { setSaliendo(true); setTimeout(luego, 220); };
+  const toque = useRef<{ x: number; y: number; t: number; eje: '' | 'x' | 'y' } | null>(null);
+  const cerrando = useRef(false);
+  const cerrar = (luego = onCerrar) => {
+    if (cerrando.current) return; cerrando.current = true;
+    setArrastrando(false); setAbierto(false); setTimeout(luego, 320);
+  };
   useEffect(() => {
-    x.current?.focus();
+    const r = requestAnimationFrame(() => requestAnimationFrame(() => setAbierto(true)));
+    x.current?.focus({ preventScroll: true });
     const f = (e: KeyboardEvent) => {
       if (e.key === 'Escape') cerrar();
       // Foco atrapado dentro del menú
@@ -115,8 +124,27 @@ function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion }: { perfil: DatosP
       }
     };
     addEventListener('keydown', f);
-    return () => { removeEventListener('keydown', f); clearTimeout(tPronto.current); };
+    return () => { cancelAnimationFrame(r); removeEventListener('keydown', f); clearTimeout(tPronto.current); };
   }, []);
+  const gestos = {
+    onTouchStart: (e: React.TouchEvent) => { const t = e.touches[0]; toque.current = { x: t.clientX, y: t.clientY, t: Date.now(), eje: '' }; },
+    onTouchMove: (e: React.TouchEvent) => {
+      const s0 = toque.current; if (!s0) return;
+      const t = e.touches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+      if (!s0.eje && Math.hypot(dx, dy) > 8) s0.eje = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (s0.eje === 'x') { setArrastrando(true); setArrastre(Math.max(0, dx)); }
+    },
+    onTouchEnd: () => {
+      const s0 = toque.current; toque.current = null;
+      if (!s0 || s0.eje !== 'x') return;
+      const w = panel.current?.offsetWidth ?? 320, v = arrastre / Math.max(1, Date.now() - s0.t);
+      setArrastrando(false);
+      if (arrastre > w * 0.35 || v > 0.5) cerrar(); else setArrastre(0);
+    },
+  };
+  const ancho = panel.current?.offsetWidth ?? 340;
+  const estiloPanel: React.CSSProperties = { transform: abierto ? `translateX(${arrastre}px)` : 'translateX(105%)', transition: arrastrando ? 'none' : undefined };
+  const estiloVelo: React.CSSProperties = { opacity: abierto ? 1 - arrastre / ancho : 0, transition: arrastrando ? 'none' : undefined };
   const avisar = (t: string) => { setPronto(t); clearTimeout(tPronto.current); tPronto.current = window.setTimeout(() => setPronto(''), 2200); };
   const fila = (o: { t: string; i: string }) => (
     <li key={o.t}>
@@ -127,15 +155,15 @@ function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion }: { perfil: DatosP
   );
   return (
     <EnApp>
-      <div className={'dw' + (saliendo ? ' is-sale' : '')} role="dialog" aria-modal="true" aria-label="Menú">
-        <div className="dw__velo" onClick={() => cerrar()} />
-        <div className="dw__panel" ref={panel}>
+      <div className={'dw' + (abierto ? ' is-abierto' : '')} role="dialog" aria-modal="true" aria-label="Menú">
+        <div className="dw__velo" style={estiloVelo} onClick={() => cerrar()} />
+        <div className="dw__panel" ref={panel} style={estiloPanel} {...gestos}>
           <div className="dw__top">
             <img className="dw__logo" src="/a/comun/logo-azul.svg" alt="Caja Los Andes" />
             <button ref={x} className="dw__x" aria-label="Cerrar menú" onClick={() => cerrar()}><i className="fa-solid fa-xmark" /></button>
           </div>
           <button className="dw__perfil" onClick={() => cerrar(onPerfil)}>
-            <Avatar datos={perfil} size={64} clase="av--anillo" />
+            <Avatar datos={perfil} size={44} clase="av--anillo" />
             <span className="dw__nombre">{perfil.nombre.split(' ')[0]}<span className="sr-only">, ver mi perfil</span></span>
             <span className="dw__flecha" aria-hidden><i className="fa-solid fa-arrow-right" /></span>
           </button>

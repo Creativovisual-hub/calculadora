@@ -8,10 +8,13 @@ import './styles.css';
    (queda una franja blanca abajo). Se usa el alto físico y todo lo fijo se mide desde .app. */
 (function altoApp() {
   const instalada = matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  // Solo iOS informa un alto menor al real. En Android sumar ese margen deja la barra inferior bajo los botones del sistema.
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const ajustar = () => {
     const fisico = matchMedia('(orientation: portrait)').matches ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
-    const alto = instalada ? Math.max(innerHeight, Math.min(fisico, innerHeight + 80)) : innerHeight;
+    const alto = instalada && ios ? Math.max(innerHeight, Math.min(fisico, innerHeight + 80)) : innerHeight;
     document.documentElement.style.setProperty('--alto-app', `${alto}px`);
+    document.documentElement.classList.toggle('es-android', /Android/i.test(navigator.userAgent));
   };
   ajustar();
   addEventListener('resize', ajustar);

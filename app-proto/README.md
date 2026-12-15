@@ -36,10 +36,10 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
 - **No afiliado:** usa el RUT 22.222.222-2.
 - **Sucursales:**
   - **Permiso:** «Permitir» lleva al skeleton y luego al mapa. «No permitir» lleva a «Activa tu ubicación» y de ahí a la lista.
-  - **Mapa:** es un mapa real (OpenStreetMap · CARTO): se arrastra, se acerca con los dedos y cada pin abre su sucursal. El botón de ubicación centra el mapa en ti (ubicación simulada en Providencia) y las distancias se calculan desde ahí.
+  - **Mapa:** es una ilustración de ejemplo de Santiago (`web-src/public/a/suc/mapa-ilustrado.svg`) que se arrastra, se acerca con los dedos y cada pin abre su sucursal. El botón de ubicación centra el mapa en ti (ubicación simulada en Providencia) y las distancias se calculan desde ahí.
   - **Mapa y lista:** el switch alterna Mapa / Lista. Las tarjetas abren el detalle, y «Cómo llegar» abre Google Maps.
   - **Búsqueda:** busca por sucursal o comuna. Un texto sin coincidencias muestra «Sin resultados».
-- **Home privado:** por ahora muestra solo el encabezado (saludo, avatar y menú) y el contenido como skeleton con «Próximamente». El menú ☰ abre el drawer: la tarjeta con tu nombre lleva a Mi perfil y «Cerrar sesión» vuelve al home público; el resto de las opciones avisa que vienen pronto.
+- **Home privado:** por ahora muestra solo el encabezado (saludo, avatar y menú) y el contenido como skeleton con «Próximamente». El menú ☰ abre el drawer: la tarjeta con tu nombre lleva a Mi perfil y «Cerrar sesión» vuelve al home público; el resto de las opciones avisa que vienen pronto. El drawer también se cierra deslizándolo hacia la derecha. Mi perfil tiene su propio «Cerrar sesión» al final.
 - **Sesión:** una vez que ingresas, toda la app es la privada. «Inicio» lleva al home privado y los beneficios ya no piden la clave.
 - **Mi perfil · verificar cada dato:** en el home privado, toca el avatar o la tarjeta del drawer.
   - **Foto de perfil:** sin foto se ven tus iniciales. Toca el avatar para tomar una foto o elegirla de la galería, ajústala en el círculo (arrastrar y acercar) y guárdala. También puedes quitarla. La foto se ve en Mi perfil, en el home privado y en el drawer.
