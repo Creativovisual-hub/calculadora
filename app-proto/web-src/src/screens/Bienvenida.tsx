@@ -14,18 +14,22 @@ const LOGO: [string, string][] = [
 /* 5.3 · Bienvenida — Switch bienestar (fondo blanco) */
 export function Bienvenida({ nav }: { nav: Nav }) {
   const [on, setOn] = useState(false);
+  // 1) switch + «Te damos la Bienvenida» → 2) eso sale → 3) entra la animación del splash, tal cual
+  const [fase, setFase] = useState<'switch' | 'sale' | 'splash'>('switch');
   useEffect(() => {
     // Logo sonoro calzado con la animación: su clic (0,2 s) cae cuando se enciende el switch (0,9 s)
     // y su acorde principal (0,9 s) cuando aparece «bienvenida» (switch + 0,7 s)
     const s = setTimeout(() => void reproducir(SONIDO_BIENVENIDA, 0.5), 700);
     const a = setTimeout(() => { setOn(true); navigator.vibrate?.(30); }, 900);
-    const b = setTimeout(() => nav.reset('privado'), 5200); // deja ver el logo armado y la bienvenida
-    return () => { clearTimeout(s); clearTimeout(a); clearTimeout(b); };
+    const c = setTimeout(() => setFase('sale'), 2900);
+    const d = setTimeout(() => setFase('splash'), 3350);
+    const b = setTimeout(() => nav.reset('privado'), 3350 + 3000);
+    return () => { clearTimeout(s); clearTimeout(a); clearTimeout(c); clearTimeout(d); clearTimeout(b); };
   }, []);
   return (
     <div className="screen bien">
-      <div className={'bien__stage' + (on ? ' is-on' : '')}>
-        {/* Al encenderse el switch corre la misma animación del splash (trazos → isotipo → logo → «Somos CChC»), sobre el switch */}
+      <div className={'bien__stage' + (on ? ' is-on' : '') + (fase !== 'switch' ? ' is-sale' : '') + (fase === 'splash' ? ' is-splash' : '')}>
+        {/* Después del switch y la bienvenida: la animación del splash tal cual (mismas posiciones y tiempos) */}
         <div className="bien__spl" aria-label="Caja Los Andes" role="img">
           <img className="bien__spl-iso" src={`${S}isotipo.svg`} alt="" />
           <div className="bien__spl-logo">
