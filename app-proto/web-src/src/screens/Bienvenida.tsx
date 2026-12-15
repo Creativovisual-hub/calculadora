@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Nav } from '../App';
 import { reproducir, SONIDO_BIENVENIDA } from '../ui/sonido';
 
-const A = '/a/bien/';
+const S = '/a/splash/';
 
 const LOGO: [string, string][] = [
   ['v0', '8.86% 62.1% 72.66% 33.88%'], ['v1', '8.86% 56.58% 72.66% 39.05%'], ['v2', '1% 53.71% 65.39% 44.11%'],
@@ -19,27 +19,22 @@ export function Bienvenida({ nav }: { nav: Nav }) {
     // y su acorde principal (0,9 s) cuando aparece «bienvenida» (switch + 0,7 s)
     const s = setTimeout(() => void reproducir(SONIDO_BIENVENIDA, 0.5), 700);
     const a = setTimeout(() => { setOn(true); navigator.vibrate?.(30); }, 900);
-    const b = setTimeout(() => nav.reset('privado'), 3900);
+    const b = setTimeout(() => nav.reset('privado'), 5200); // deja ver el logo armado y la bienvenida
     return () => { clearTimeout(s); clearTimeout(a); clearTimeout(b); };
   }, []);
   return (
     <div className="screen bien">
       <div className={'bien__stage' + (on ? ' is-on' : '')}>
-        {/* Isotipo en outline que se dibuja solo grande y fino, por detrás de todo. Se forma como en el splash cuando se enciende el switch */}
-        <svg className="bien__trazo" viewBox="-4 -4 258 177" aria-hidden>
-          {/* Igual que el splash: los dos trazos se dibujan a la vez, solo en línea (sin relleno) */}
-          <path className="bien__trazo-a" pathLength={1} d="M250 168.947L165.193 12.4064C156.228 -4.13546 132.491 -4.13546 123.526 12.4064L84.4778 84.4777C131.13 84.4777 168.947 122.304 168.947 168.955H247.6" />
-          <path className="bien__trazo-b" pathLength={1} d="M84.4777 84.4688C37.826 84.4688 0 122.286 0 168.947H38.7103L83.1 87" />
-        </svg>
-
-        {/* Logo arriba y más pequeño */}
-        <div className="bien__marca">
-        <img className="bien__isotipo" src={`${A}isotipo.svg`} alt="" />
-        <div className="bien__logo" aria-label="Caja Los Andes">
-          <div className="pz" style={{ inset: '8.76% 68.38% 1.44% 0' }}><img src={`${A}isotype.svg`} alt="" /></div>
-          {LOGO.map(([s, i], k) => <div key={s} className="pz bien__letra" style={{ inset: i, animationDelay: `${1400 + k * 35}ms` }}><img src={`${A}${s}.svg`} alt="" /></div>)}
-        </div>
-        <img className="bien__somos" src="/a/splash/somos-cchc.svg" alt="Somos CChC" />
+        {/* Al encenderse el switch corre la misma animación del splash (trazos → isotipo → logo → «Somos CChC»), sobre el switch */}
+        <div className="bien__spl" aria-label="Caja Los Andes" role="img">
+          <img className="bien__spl-iso" src={`${S}isotipo.svg`} alt="" />
+          <div className="bien__spl-logo">
+            <div className="bien__spl-pz bien__spl-isotype" style={{ inset: '8.76% 68.38% 1.44% 0' }}><img src={`${S}isotype.svg`} alt="" /></div>
+            {LOGO.map(([s, i], k) => <div key={s} className="bien__spl-pz bien__spl-letra" style={{ inset: i, animationDelay: `${1245 + k * 20}ms` }}><img src={`${S}${s}.svg`} alt="" /></div>)}
+          </div>
+          <img className="bien__spl-somos" src={`${S}somos-cchc.svg`} alt="" />
+          <svg className="bien__spl-trazo bien__spl-trazo--azul" viewBox="0 0 167.52 170.955" fill="none"><path pathLength={1} d="M166.52 169.945L81.71 13.405C72.75 -3.135 49.01 -3.135 40.05 13.405L1 85.475C47.65 85.475 85.47 123.305 85.47 169.955L164.09 169.945" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="#094AFF" /></svg>
+          <svg className="bien__spl-trazo bien__spl-trazo--celeste" viewBox="0 0 86.48 86.48" fill="none"><path pathLength={1} d="M85.48 1C38.83 1 1 38.82 1 85.48H39.71L84.1 3.54" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="#06C2FA" /></svg>
         </div>
 
         <div className={'bien__switch' + (on ? ' is-on' : '')}>
