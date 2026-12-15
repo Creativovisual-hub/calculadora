@@ -41,6 +41,7 @@ export function Bienvenida({ nav }: { nav: Nav }) {
           <div className="pz" style={{ inset: '8.76% 68.38% 1.44% 0' }}><img src={`${A}isotype.svg`} alt="" /></div>
           {LOGO.map(([s, i], k) => <div key={s} className="pz bien__letra" style={{ inset: i, animationDelay: `${1400 + k * 35}ms` }}><img src={`${A}${s}.svg`} alt="" /></div>)}
         </div>
+        <img className="bien__somos" src="/a/splash/somos-cchc.svg" alt="Somos CChC" />
         </div>
 
         <div className={'bien__switch' + (on ? ' is-on' : '')}>

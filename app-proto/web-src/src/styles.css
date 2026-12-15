@@ -1270,6 +1270,8 @@ p { margin: 0; }
 
 /* Bienvenida: isotipo en outline que se dibuja (en lugar de los íconos) */
 .bien__marca { position: absolute; inset: 0; transform: translateY(-212px) scale(.66); transform-origin: 187.5px 340px; z-index: 1; }
+.bien__somos { position: absolute; left: 155.41px; top: 369.85px; width: 77.13px; height: 8.66px; opacity: 0; animation: bienSomos .45s cubic-bezier(.22,1,.36,1) 1.85s both; }
+@keyframes bienSomos { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .bien__trazo { position: absolute; left: -70px; top: 250px; width: 515px; height: 353px; overflow: visible; z-index: 0; }
 .bien__trazo path { stroke-width: .8; stroke-linejoin: round; stroke-linecap: butt; }
 .bien__trazo-a, .bien__trazo-b { fill: none; stroke-dasharray: 0 1; }
