@@ -37,6 +37,7 @@ export type PerfilCtx = {
 
 const MAX = 3;
 const CODIGO_MAL = 'Incorrecto';
+const CODIGO_DEMO = 'Hb7Kq2Xm9P';
 const CODIGO_VENCIDO = 'Vencido123';
 const BANCOS = ['Banco de Chile', 'BancoEstado', 'Banco Santander', 'Bci', 'Scotiabank', 'Itaú', 'Banco Falabella', 'Banco Ripley', 'Banco Security', 'Banco BICE', 'Banco Consorcio', 'Banco Internacional', 'Coopeuch', 'Tenpo', 'Mercado Pago', 'Prepago Los Héroes'];
 const TIPOS = ['Cuenta corriente', 'Cuenta vista', 'Cuenta RUT', 'Cuenta de ahorro', 'Chequera electrónica'];
@@ -370,7 +371,10 @@ export function MiPerfil({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; activ
           <h2 className="pf-card__h pf-card__h--solo">Cuentas bancarias</h2>
           <p className="pf-card__sub">Aquí te depositamos tus pagos y beneficios.</p>
           {cuentas.length === 0
-            ? <Vacio onAgregar={() => nav.push('medioPago', 'agregar')} />
+            ? <>
+                <Vacio />
+                <button className="pf-btn-editar" onClick={() => { ctx.setAviso(null); nav.push('medioPago', 'agregar'); }}><i className="fa-solid fa-plus" />Agregar cuenta</button>
+              </>
             : (
               <ul className="pf-lista">
                 {cuentas.map((c) => (
@@ -442,11 +446,14 @@ function HojaCodigo({ canal, destino, onCerrar, onOk, onPausa, titulo: tituloP, 
   const vencido = estado === 'vencido';
   const listo = cod.length === 10 && !vencido && estado !== 'verificando';
   const reenviar = () => { setEspera(ESPERA); setVida(VIGENCIA); setCod(''); setEstado('reenviado'); };
+  // Simula haber copiado el código del correo/SMS: así «Pegar» del teclado pega un código
+  const copiarDemo = () => { if (!cod) navigator.clipboard?.writeText?.(CODIGO_DEMO).catch(() => {}); };
   // Pegar: se limpian espacios y saltos de línea y se toman los 10 caracteres del código
   const pegar = (e: React.ClipboardEvent) => {
     if (vencido) return;
-    const txt = e.clipboardData.getData('text').replace(/[^A-Za-z0-9]/g, '').slice(0, 10);
-    if (!txt) return;
+    // Prototipo: si lo pegado no es un código de 10 caracteres, se pega el código de ejemplo
+    const limpio = e.clipboardData.getData('text').replace(/[^A-Za-z0-9]/g, '');
+    const txt = limpio.length >= 10 ? limpio.slice(0, 10) : CODIGO_DEMO;
     e.preventDefault(); setCod(txt);
     if (estado === 'mal' || estado === 'reenviado') setEstado('');
   };
@@ -472,15 +479,14 @@ function HojaCodigo({ canal, destino, onCerrar, onOk, onPausa, titulo: tituloP, 
       <div className="pf-hoja__enc">
         <h2 className="pf-hoja__t">{titulo}</h2>
         <p className="pf-hoja__sub">
-          {sub ?? <>Enviamos un código de 10 caracteres {canal === 'correo' ? 'a tu correo ' : 'al '}<b className="pf-dest">{destino}</b>.</>}
+          {sub ?? <>Enviamos un código de 10 caracteres {canal === 'correo' ? 'a tu correo ' : 'al '}<b className="pf-dest">{destino}</b>. Vence en 2 minutos.</>}
         </p>
       </div>
       {estado === 'reenviado' && <p className="pf-nota" role="status"><i className="fa-solid fa-paper-plane" />Te enviamos un código nuevo.</p>}
-      <div onPaste={pegar}><Input label={etiquetaCod} value={cod} max={10} contador placeholder="Ej.: Ab3kP9xQ2m" clase="inp--cod"
+      <div onPaste={pegar} onPointerDown={copiarDemo}><Input label={etiquetaCod} value={cod} max={10} contador placeholder="Ej.: Ab3kP9xQ2m" clase="inp--cod"
         onChange={(v) => { if (vencido) return; setCod(v.replace(/[^A-Za-z0-9]/g, '')); if (estado === 'mal' || estado === 'reenviado') setEstado(''); }}
         estado={vencido || estado === 'mal' ? 'Error' : 'Default'} ayuda={ayuda} /></div>
       <div className="pf-cod-acc">
-        {!vencido && <span className={'pf-cod-espera' + (vida <= 30 ? ' is-pronto' : '')} role="timer" aria-live="off"><i className="fa-regular fa-hourglass-half" />Vence en {mm(vida)}</span>}
         {espera > 0 && !vencido
           ? <span className="pf-cod-espera"><i className="fa-regular fa-clock" />Reenviar en {mm(espera)}</span>
           : <button className="pf-link" onClick={reenviar}><i className="fa-regular fa-paper-plane" />Enviar código nuevo</button>}
@@ -921,8 +927,8 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
           destino={hd === 'cel' ? `+56 ${v.cel}` : hd === 'correo' ? v.correo.trim() : correoDestino}
           titulo={hd === 'correo' ? 'Verifica tu correo nuevo' : hd === 'cel' ? 'Verifica tu celular nuevo' : 'Confirma tu nueva dirección'}
           sub={hd === 'cel'
-            ? <>Te enviamos un código de 10 caracteres por SMS al <b className="pf-dest">+56 {v.cel}</b>.</>
-            : <>Te enviamos un código de 10 caracteres a <b className="pf-dest">{hd === 'correo' ? v.correo.trim() : correoDestino}</b>.</>}
+            ? <>Te enviamos un código de 10 caracteres por SMS al <b className="pf-dest">+56 {v.cel}</b>. Vence en 2 minutos.</>
+            : <>Te enviamos un código de 10 caracteres a <b className="pf-dest">{hd === 'correo' ? v.correo.trim() : correoDestino}</b>. Vence en 2 minutos.</>}
           etiquetaCod="Código de verificación"
           onCerrar={() => setHoja(null)}
           onOk={() => { setOk({ ...ok, [hd]: NORM_V[hd](v[hd]) }); setHoja(null); }}

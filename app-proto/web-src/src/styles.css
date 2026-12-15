@@ -840,8 +840,8 @@ p { margin: 0; }
 .pf-hdr__volver { position: absolute; left: 10px; bottom: 12px; width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; }
 .pf-hdr__volver img { width: 24px; height: 24px; }
 .pf-hdr__t { margin: 0; font-weight: 700; font-size: 18px; line-height: 26px; color: #131252; }
-.pf__cont { display: flex; flex-direction: column; gap: 16px; padding: 10px 16px calc(40px + var(--safe-bottom)); }
-.pf-id { height: 234px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.pf__cont { display: flex; flex-direction: column; gap: 16px; padding: 0 16px calc(40px + var(--safe-bottom)); }
+.pf-id { height: auto; padding: 4px 0 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
 .pf-id__avatar { position: relative; width: 92px; height: 92px; border-radius: 46px; background: #fff; border: 5px solid #dce5ff; }
 .pf-id__picto { position: absolute; left: 10px; top: 8px; width: 62px; height: 62px; }
 .pf-id__cambiar { position: absolute; left: 53px; top: 53px; width: 36px; height: 36px; border-radius: 18px; background: #094aff; border: 2.5px solid #fff; color: #fff; display: grid; place-items: center; font-size: 15px; }
@@ -1179,7 +1179,7 @@ p { margin: 0; }
 
 /* ---------- Avatar con iniciales o foto ---------- */
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.av { flex: none; display: grid; place-items: center; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #e3eaff, #c9d6ff); color: #131252; font-weight: 800; letter-spacing: .02em; line-height: 1; user-select: none; }
+.av { flex: none; display: grid; place-items: center; border-radius: 50%; overflow: hidden; background: #fff; color: #094aff; font-weight: 800; letter-spacing: .02em; line-height: 1; user-select: none; }
 .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .av--anillo { box-shadow: 0 0 0 4px #094aff, 0 0 0 7px #fff; background: #fff; }
 
@@ -1271,11 +1271,14 @@ p { margin: 0; }
 /* Bienvenida: isotipo en outline que se dibuja (en lugar de los íconos) */
 .bien__marca { position: absolute; inset: 0; transform: translateY(-212px) scale(.66); transform-origin: 187.5px 340px; z-index: 1; }
 .bien__trazo { position: absolute; left: -70px; top: 250px; width: 515px; height: 353px; overflow: visible; z-index: 0; }
-.bien__trazo path { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.bien__trazo-a { stroke: #094aff; animation: trazo 2.2s cubic-bezier(.65,0,.35,1) .3s forwards; }
-.bien__trazo-b { stroke: #08c2fa; animation: trazo 1.4s cubic-bezier(.65,0,.35,1) 1.2s forwards; }
+.bien__trazo path { fill: none; stroke-width: .8; stroke-linejoin: round; stroke-linecap: butt; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.bien__trazo-a { stroke: #094aff; }
+.bien__trazo-b { stroke: #08c2fa; }
+/* El outline se forma con el switch: parte cuando se enciende, la pieza izquierda sube hasta la unión y desde ahí sigue la grande hacia la derecha */
+.bien__stage.is-on .bien__trazo-b { animation: trazo .7s cubic-bezier(.45,0,.55,1) forwards; }
+.bien__stage.is-on .bien__trazo-a { animation: trazo 1.3s cubic-bezier(.3,0,.2,1) .45s forwards; }
 .bien__switch, .bien__estado, .bien__l1, .bien__l2 { z-index: 1; }
-.bien__trazo { animation: trazoFlota 4s ease-in-out 2.6s infinite; }
+.bien__stage.is-on .bien__trazo { animation: trazoFlota 4s ease-in-out 1.6s infinite; }
 @keyframes trazo { to { stroke-dashoffset: 0; } }
 @keyframes trazoFlota { 50% { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { .bien__trazo path { animation: none; stroke-dashoffset: 0; } .bien__trazo { animation: none; } }
