@@ -4,7 +4,7 @@ import { useCarga, SkPrivado } from '../ui/Skeleton';
 import { EnApp } from '../ui/Comun';
 import { Avatar, type DatosPerfil } from './Perfil';
 import { BENEFICIOS } from '../lib/beneficios';
-import { HeartPulse, Coins, ShieldCheck, TicketPercent, PiggyBank, TreePalm, FileText, UserRound, type LucideIcon } from 'lucide-react';
+import { HeartPulse, Coins, ShieldCheck, TicketPercent, PiggyBank, TreePalm, FileText, UserRound, ExternalLink, type LucideIcon } from 'lucide-react';
 
 const A = '/a/priv/';
 
@@ -82,13 +82,13 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
 /* Accesos directos: todos los íconos en outline (Lucide, mismo estilo de trazo que la barra inferior).
    Beneficios usa el mismo ticket de la barra (TicketPercent). */
 const ICO = { size: 24, strokeWidth: 1.75, 'aria-hidden': true } as const;
-const ACCESOS: { t: string; I: LucideIcon }[] = [
+const ACCESOS: { t: string; I: LucideIcon; web?: string }[] = [
   { t: 'Licencias\nmédicas', I: HeartPulse },
   { t: 'Créditos', I: Coins },
   { t: 'Seguros', I: ShieldCheck },
   { t: 'Beneficios', I: TicketPercent },
   { t: 'Ahorro', I: PiggyBank },
-  { t: 'Turismo', I: TreePalm },
+  { t: 'Turismo', I: TreePalm, web: 'https://www.cajalosandes.cl/turismo' },
   { t: 'Certificados', I: FileText },
   { t: 'Pensionados', I: UserRound },
 ];
@@ -98,6 +98,7 @@ function CuerpoPrivado({ nav }: { nav: Nav }) {
   const [aviso, setAviso] = useState(true);
   const [pronto, setPronto] = useState('');
   const [pag, setPag] = useState(0);
+  const [web, setWeb] = useState<string | null>(null);
   const tPronto = useRef(0);
   const avisar = (t: string) => { setPronto(t); clearTimeout(tPronto.current); tPronto.current = window.setTimeout(() => setPronto(''), 2400); };
   useEffect(() => () => clearTimeout(tPronto.current), []);
@@ -125,7 +126,7 @@ function CuerpoPrivado({ nav }: { nav: Nav }) {
         <h2 className="hp-sec__t">ACCESOS DIRECTOS</h2>
         <div className="hp-accesos">
           {ACCESOS.map((a) => (
-            <button key={a.t} className="hp-acceso" onClick={() => (a.t === 'Beneficios' ? nav.tab('beneficios') : avisar(`${a.t.replace('\n', ' ')} estará disponible muy pronto.`))}>
+            <button key={a.t} className="hp-acceso" onClick={() => (a.web ? setWeb(a.web) : a.t === 'Beneficios' ? nav.tab('beneficios') : avisar(`${a.t.replace('\n', ' ')} estará disponible muy pronto.`))}>
               <span className="hp-acceso__ico"><a.I {...ICO} /></span>
               <span className="hp-acceso__t">{a.t}</span>
             </button>
@@ -153,8 +154,34 @@ function CuerpoPrivado({ nav }: { nav: Nav }) {
         <div className="hp-pag" aria-hidden>{bens.map((b, k) => <span key={b.id} className={k === pag ? 'is-on' : ''} />)}</div>
       </section>
 
+      {web && <HojaWeb url={web} onCerrar={() => setWeb(null)} />}
       <p className={'hp-pronto' + (pronto ? ' is-on' : '')} role="status" aria-live="polite"><i className="fa-regular fa-clock" />{pronto}</p>
     </main>
+  );
+}
+
+/* Aviso antes de salir al portal web (p. ej. Turismo → cajalosandes.cl/turismo) */
+function HojaWeb({ url, onCerrar }: { url: string; onCerrar: () => void }) {
+  const ok = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    ok.current?.focus();
+    const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onCerrar(); };
+    addEventListener('keydown', f); return () => removeEventListener('keydown', f);
+  }, []);
+  const sitio = url.replace(/^https?:\/\/(www\.)?/, '');
+  return (
+    <EnApp>
+      <div className="hf hf--velo" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
+        <div className="hf__hoja salir" role="dialog" aria-modal="true" aria-labelledby="web-t" aria-describedby="web-d">
+          <span className="hf__asa" />
+          <span className="salir__ico" aria-hidden><ExternalLink size={24} strokeWidth={1.75} /></span>
+          <h2 id="web-t" className="salir__t">Abriremos nuestro portal web</h2>
+          <p id="web-d" className="salir__d">Para ver este contenido te redirigiremos a <b className="web__sitio">{sitio}</b>.</p>
+          <button ref={ok} className="btn-primario" onClick={() => { window.open(url, '_blank', 'noopener'); onCerrar(); }}>Continuar</button>
+          <button className="btn-borde" onClick={onCerrar}>Quedarme en la app</button>
+        </div>
+      </div>
+    </EnApp>
   );
 }
 

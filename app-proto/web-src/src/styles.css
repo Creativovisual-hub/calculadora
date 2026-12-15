@@ -1306,7 +1306,7 @@ p { margin: 0; }
 .es-android .navbar-wrap { padding-bottom: calc(12px + var(--safe-bottom)); }
 /* Confirmación de cerrar sesión */
 .salir { align-items: center; text-align: center; padding: 10px 24px calc(20px + var(--safe-bottom)); gap: 8px; }
-.salir__ico { width: 56px; height: 56px; border-radius: 16px; background: #ebf0ff; color: #094aff; display: grid; place-items: center; font-size: 22px; margin-top: 16px; }
+.salir__ico { width: 56px; height: 56px; border-radius: 50%; background: #ebf0ff; color: #094aff; display: grid; place-items: center; font-size: 22px; margin-top: 16px; }
 .salir__t { margin: 8px 0 0; font-weight: 700; font-size: 20px; line-height: 28px; color: #131252; }
 .salir__d { margin: 0 0 12px; font-size: 15px; line-height: 22px; color: #5b6078; }
 /* Pictogramas del perfil */
@@ -1387,3 +1387,8 @@ p { margin: 0; }
 .hp-pronto i { color: #06c2fa; font-size: 18px; }
 .hp-ben__titulo, .hp-ben__marca { right: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hp-ben__cuerpo p { min-height: 51px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Botón secundario con borde (hojas de aviso) */
+.btn-borde { height: 48px; width: 100%; border-radius: 32px; border: 1.5px solid var(--blue); color: var(--blue); font-weight: 700; font-size: 16px; line-height: 24px; background: #fff; }
+.btn-borde:active { background: #eef3ff; }
+.web__sitio { color: #131252; font-weight: 700; }
