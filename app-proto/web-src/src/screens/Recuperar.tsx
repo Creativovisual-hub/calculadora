@@ -1,19 +1,19 @@
 import type { Nav } from '../App';
 import { Consejo, PantallaBlanca, PictoBiometria, TarjetaConsejos } from '../ui/Comun';
 
-/* 3.1 · ¡Hola, María! recupera tu clave */
-export function Recuperar({ nav }: { nav: Nav }) {
+/* 3.1 · ¡Hola, María! recupera tu clave · o «activa tu clave» (afiliado sin clave, flujo de la vitrina) */
+export function Recuperar({ nav, activar }: { nav: Nav; activar?: boolean }) {
   return (
     <PantallaBlanca
       onBack={nav.back}
       acciones={<>
-        <button className="btn-primario" onClick={() => nav.push('biometria')}>Comenzar</button>
+        <button className="btn-primario" onClick={() => nav.push(activar ? 'crearClave' : 'biometria')}>Comenzar</button>
         <button className="btn-texto" onClick={nav.back}>Volver</button>
       </>}
     >
       <PictoBiometria />
-      <h1 className="t-h1">¡Hola, María!<br />recupera tu clave.</h1>
-      <p className="t-body">Estás a un paso de disfrutar todos tus beneficios. Primero, verifiquemos tu identidad para recupera tu clave.</p>
+      <h1 className="t-h1">¡Hola, María!<br />{activar ? 'activa' : 'recupera'} tu clave.</h1>
+      <p className="t-body">Estás a un paso de disfrutar todos tus beneficios. Primero, verifiquemos tu identidad para {activar ? 'crear' : 'recuperar'} tu clave.</p>
       <TarjetaConsejos titulo="Antes de comenzar">
         <Consejo glifo="g-cedula.svg">Ten a mano tu cédula de identidad</Consejo>
         <Consejo glifo="g-luz.svg">Busca un lugar con buena luz</Consejo>

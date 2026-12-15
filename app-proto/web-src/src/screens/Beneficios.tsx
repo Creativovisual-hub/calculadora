@@ -5,7 +5,7 @@ import { useTirar } from '../ui/useTirar';
 import { Raspa } from '../ui/Raspa';
 import { useCarga, SkVitrina, SkDetalle, SkGrilla, SkCarrusel, SkTitulo } from '../ui/Skeleton';
 import { HeaderPublico } from './Home';
-import { BENEFICIOS, CATS, DESTACADOS, MAS_USADOS, REGIONES, SUBCATS, ben, catDe, norm, type Beneficio, type Cat } from '../lib/beneficios';
+import { BENEFICIOS, CATS, DESTACADOS, MAS_USADOS, REGIONES, SUBCATS, ben, catDe, norm, webDe, type Beneficio, type Cat } from '../lib/beneficios';
 
 const A = '/a/ben/';
 
@@ -13,7 +13,22 @@ export type BenCtx = {
   abrir: (id: string) => void;
   historial: string[];
   setHistorial: (h: string[]) => void;
+  /* Con sesión iniciada desde el home privado: header «← Beneficios» en vez del público */
+  privado: boolean;
+  volver: () => void;
 };
+
+/* Header de la vitrina: público (Ingresar) o privado (← Beneficios) */
+function HeaderVitrina({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
+  if (!ctx.privado) return <HeaderPublico nav={nav} />;
+  return (
+    <header className="suc__hdr ben__hdr">
+      <button className="suc__back" aria-label="Volver" onClick={ctx.volver}><i className="fa-solid fa-arrow-left" /></button>
+      <h1>Beneficios</h1>
+      <span className="suc__back" />
+    </header>
+  );
+}
 
 /* ---------- piezas ---------- */
 function Logo({ b, cls }: { b: Beneficio; cls: string }) {
@@ -208,7 +223,7 @@ export function Beneficios({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
 
   return (
     <div className="screen vben vben--tirar" ref={scr}>
-      <HeaderPublico nav={nav} />
+      <HeaderVitrina nav={nav} ctx={ctx} />
       {indicador}
       <div className="vben__cont" style={desplaza}>
         <div className={'bbus' + (foco ? ' is-foco' : '')}>
@@ -394,21 +409,97 @@ function Grilla({ lista, ctx, onVacio, conFiltros }: { lista: Beneficio[]; ctx: 
   );
 }
 
+/* ---------- Hojas del detalle ---------- */
+function Hoja({ label, onCerrar, children, className }: { label: string; onCerrar: () => void; children: React.ReactNode; className?: string }) {
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onCerrar(); };
+    addEventListener('keydown', f); return () => removeEventListener('keydown', f);
+  }, [onCerrar]);
+  return (
+    <div className="hf hf--velo" role="dialog" aria-modal="true" aria-label={label} onClick={onCerrar}>
+      <div className={'hf__hoja ' + (className ?? '')} onClick={(e) => e.stopPropagation()}>
+        <span className="hf__asa" />
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/* Opción B · ¿Cómo obtenerlo? (beneficio presencial, con salida al sitio del comercio) */
+function HojaComo({ b, onCerrar }: { b: Beneficio; onCerrar: () => void }) {
+  return (
+    <Hoja label="¿Cómo obtenerlo?" onCerrar={onCerrar} className="hcomo">
+      <span className="hcomo__logo" style={b.mono ? { background: b.mono.bg } : undefined}>
+        {b.logo ? <img src={`${A}${b.logo}`} alt={b.marca} /> : <b style={{ color: b.mono!.fg }}>{b.mono!.t}</b>}
+      </span>
+      <h2 className="hcomo__t">¿Cómo obtenerlo?</h2>
+      <p className="hcomo__d">Identifícate como afiliado de Caja Los Andes presentando tu Cédula de Identidad en cualquier local {b.marca}.</p>
+      <a className="btn-primario hcomo__ir" href={webDe(b.id)} target="_blank" rel="noopener noreferrer">Ir a {b.marca.toLowerCase().replace(/\s+/g, '')}</a>
+      <p className="hcomo__leyenda">Serás redirigido a un sitio externo</p>
+    </Hoja>
+  );
+}
+
+/* Opción 1 · Inicio → Deslizando → Código visible (beneficio online, con sesión) */
+const CODIGO = 'AFILIADOS CLA';
+function HojaCodigo({ b, onCerrar }: { b: Beneficio; onCerrar: () => void }) {
+  const [fase, setFase] = useState<'inicio' | 'deslizando' | 'listo'>('inicio');
+  const [copiado, setCopiado] = useState(false);
+  const copiar = () => { navigator.clipboard?.writeText(CODIGO).catch(() => {}); setCopiado(true); setTimeout(() => setCopiado(false), 1600); };
+  const descargar = () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340"><rect width="600" height="340" rx="24" fill="#fff"/><rect x="24" y="24" width="552" height="292" rx="18" fill="#ebf0ff" stroke="#084afe" stroke-width="3" stroke-dasharray="10 8"/><text x="300" y="92" text-anchor="middle" font-family="Arial" font-size="22" fill="#5b6078">Cupón Caja Los Andes · ${b.marca}</text><text x="300" y="150" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="30" fill="#094aff">${b.titulo}</text><text x="300" y="215" text-anchor="middle" font-family="Arial" font-weight="900" font-size="40" letter-spacing="3" fill="#131252">${CODIGO}</text><text x="300" y="275" text-anchor="middle" font-family="Arial" font-size="18" fill="#5b6078">Válido hasta el ${b.vigencia}</text></svg>`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    a.download = `cupon-${b.id}.svg`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  return (
+    <Hoja label={`Tu código de ${b.marca}`} onCerrar={onCerrar} className="hcod">
+      <div className="hcod__cab">
+        {b.logo ? <img className="hcod__logo" src={`${A}${b.logo.replace(".png", "-rec.png")}`} alt={b.marca} /> : <b className="hcod__marca" style={{ color: b.mono!.fg }}>{b.marca}</b>}
+        <button className={'hcod__x' + (fase === 'listo' ? ' is-listo' : '')} aria-label="Cerrar" onClick={onCerrar}><i className="fa-solid fa-xmark" /></button>
+      </div>
+      <h2 className="hcod__t">{b.titulo}</h2>
+      <p className="hcod__d">{b.desc}</p>
+      {fase === 'listo'
+        ? <p className="hcod__ind is-ok" role="status"><i className="fa-regular fa-circle-check" />¡Listo! Este es tu código</p>
+        : <p className="hcod__ind" aria-live="polite"><i className="fa-regular fa-hand-pointer" />{fase === 'inicio' ? 'Desliza tu dedo sobre la tarjeta para descubrir tu código' : '¡Muy bien! Sigue deslizando'}</p>}
+      {fase === 'listo' ? (
+        <div className="hcod__fila">
+          <div className="hcod__codigo is-visible"><span>{CODIGO}</span></div>
+          <button className="hcod__copiar" aria-label={copiado ? 'Código copiado' : 'Copiar código'} onClick={copiar}>
+            <i className={copiado ? 'fa-solid fa-check' : 'fa-regular fa-copy'} />
+          </button>
+        </div>
+      ) : (
+        <Raspa variante="desliza" onToque={() => setFase('deslizando')} onRevelado={() => setFase('listo')}>
+          <div className="hcod__codigo"><span>{CODIGO}</span></div>
+        </Raspa>
+      )}
+      <p className="hcod__vig"><i className="fa-regular fa-calendar" />Válido hasta el {b.vigencia}</p>
+      {fase === 'listo' && <p className="hcod__aviso"><i className="fa-regular fa-envelope" />También te enviamos este código a tu correo ca•••••@gmail.com</p>}
+      <div className="hcod__acc">
+        <a className="btn-primario" href={webDe(b.id)} target="_blank" rel="noopener noreferrer">Ir a tienda {b.marca}</a>
+        {fase === 'listo' && <button className="btn-texto" onClick={descargar}><i className="fa-solid fa-download" /> Descargar cupón</button>}
+      </div>
+    </Hoja>
+  );
+}
+
 /* ---------- Detalle de beneficio ---------- */
-export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener }: { nav: Nav; id: string; sesion: boolean; ctx: BenCtx; onObtener: () => void }) {
+export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener, codigoAlEntrar }: { nav: Nav; id: string; sesion: boolean; ctx: BenCtx; onObtener: () => void; codigoAlEntrar?: boolean }) {
   const b = ben(id);
   const [abierto, setAbierto] = useState<number>(0);
-  const [copiado, setCopiado] = useState(false);
-  const [revelado, setRevelado] = useState(false);
-  const como = useRef<HTMLDivElement>(null);
-  const codigo = `CLA-${b.marca.slice(0, 4).toUpperCase().replace(/[^A-Z]/g, 'X')}-4821`;
+  const [hoja, setHoja] = useState<'codigo' | 'como' | null>(null);
   const cargando = useCarga(700);
+  // Al volver del login (o tras activar Face ID) se abre directo la hoja con el código
+  useEffect(() => { if (codigoAlEntrar && sesion && !cargando) setHoja('codigo'); }, [codigoAlEntrar, sesion, cargando]);
   const relacionados = BENEFICIOS.filter((x) => x.id !== id && x.img && (x.cat === b.cat || DESTACADOS.includes(x.id))).slice(0, 5).map((x) => x.id);
   return (
     <div className="screen vben">
-      <HeaderPublico nav={nav} />
+      <HeaderVitrina nav={nav} ctx={{ ...ctx, volver: nav.back }} />
       {cargando ? <SkDetalle /> : <div className="dben">
-        <button className="dben__volver" onClick={nav.back}><i className="fa-solid fa-chevron-left" /> Volver</button>
+        {!ctx.privado && <button className="dben__volver" onClick={nav.back}><i className="fa-solid fa-chevron-left" /> Volver</button>}
         <div className="dben__img">
           {b.img ? <img src={`${A}${b.img}`} alt="" /> : <span className="cben__wordmark" style={{ color: b.mono!.fg, background: b.mono!.bg }}>{b.marca}</span>}
           <Logo b={b} cls="dben__logo" />
@@ -421,29 +512,17 @@ export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener }: { nav: Nav
           <div><span><i className="fa-solid fa-store" />Dónde</span><b>{b.donde}</b></div>
           <div><span><i className="fa-regular fa-calendar" />Vigencia</span><b>Hasta {b.vigencia}</b></div>
         </div>
-        {b.tipo === 'online' && sesion ? (
-          <div className="dben__codigo" role="status">
-            <p className="dben__codigo-l"><i className="fa-solid fa-circle-check" /> Tu beneficio está listo, María</p>
-            <Raspa onRevelado={() => setRevelado(true)}>
-              <div className="dben__codigo-c"><span>{codigo}</span>
-                <button tabIndex={revelado ? 0 : -1} onClick={() => { navigator.clipboard?.writeText(codigo).catch(() => {}); setCopiado(true); setTimeout(() => setCopiado(false), 1600); }}>{copiado ? <><i className="fa-solid fa-check" /> Copiado</> : <><i className="fa-regular fa-copy" /> Copiar</>}</button>
-              </div>
-            </Raspa>
-            <p className="dben__codigo-n">{revelado ? `Úsalo al pagar en la tienda online de ${b.marca}.` : 'Raspa con tu dedo para descubrir tu código.'}</p>
-          </div>
-        ) : (
-          <button className="btn-primario dben__cta" onClick={() => {
-            if (b.tipo === 'online') { onObtener(); return; }
-            setAbierto(1); setTimeout(() => como.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
-          }}>{b.tipo === 'online' ? 'Obtener beneficio' : 'Cómo obtener'}</button>
-        )}
+        <button className="btn-primario dben__cta" onClick={() => {
+          if (b.tipo !== 'online') { setHoja('como'); return; }
+          if (sesion) setHoja('codigo'); else onObtener();
+        }}>{b.tipo === 'online' ? 'Obtener beneficio' : 'Cómo obtener'}</button>
         <h2 className="dben__h2">Conoce el detalle</h2>
         {[
           { t: 'Qué incluye', c: <ul>{b.incluye.map((x) => <li key={x}>{x}</li>)}</ul> },
           { t: '¿Cómo obtenerlo?', c: <ul>{b.como.map((x) => <li key={x}>{x}</li>)}</ul> },
           { t: 'Condiciones de uso', c: <ul>{b.condiciones.map((x) => <li key={x}>{x}</li>)}</ul> },
         ].map((a, i) => (
-          <div key={a.t} ref={i === 1 ? como : undefined} className={'acor' + (abierto === i ? ' on' : '')}>
+          <div key={a.t} className={'acor' + (abierto === i ? ' on' : '')}>
             <button className="acor__cab" aria-expanded={abierto === i} onClick={() => setAbierto(abierto === i ? -1 : i)}>{a.t}<i className="fa-solid fa-chevron-down" /></button>
             {abierto === i && <div className="acor__c">{a.c}</div>}
           </div>
@@ -451,6 +530,8 @@ export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener }: { nav: Nav
         <h2 className="dben__h2">Otros beneficios relacionados</h2>
         <Carrusel ids={relacionados} ctx={ctx} />
       </div>}
+      {hoja === 'codigo' && <HojaCodigo b={b} onCerrar={() => setHoja(null)} />}
+      {hoja === 'como' && <HojaComo b={b} onCerrar={() => setHoja(null)} />}
     </div>
   );
 }

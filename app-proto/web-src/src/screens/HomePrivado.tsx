@@ -9,9 +9,11 @@ const PASOS = [
 ];
 
 /* Walking tour + Home privado */
-export function HomePrivado({ nav, tourInicial }: { nav: Nav; tourInicial: boolean }) {
+export function HomePrivado({ nav, tourInicial, alFaceId }: { nav: Nav; tourInicial: boolean; alFaceId?: () => void }) {
   const cargando = useCarga(900);
-  const [tour, setTour] = useState(tourInicial);
+  const [tour, setTour] = useState(tourInicial && !alFaceId);
+  // Tras crear la clave desde la vitrina: ofrece Face ID y luego vuelve al beneficio
+  const [faceId, setFaceId] = useState<'oferta' | 'permiso' | null>(alFaceId ? 'oferta' : null);
   const paso = PASOS[0];
   return (
     <div className="screen priv">
@@ -68,7 +70,7 @@ export function HomePrivado({ nav, tourInicial }: { nav: Nav; tourInicial: boole
           <p className="mini-t">TU ESPACIO</p>
           <div className="botonera__grid">
             {TILES.map((t) => (
-              <button key={t} className="tile">
+              <button key={t} className="tile" onClick={t === 'Beneficios' ? () => nav.push('beneficios') : undefined}>
                 <span className="tile__ico"><i className="fa-solid fa-house tile__b" /><i className="fa-solid fa-house tile__f" /></span>
                 <span className="tile__t">{t}</span>
               </button>
@@ -93,6 +95,36 @@ export function HomePrivado({ nav, tourInicial }: { nav: Nav; tourInicial: boole
           <img className="benef__pag" src={`${A}paginacion.svg`} alt="" />
         </section>
       </main>}
+
+      {faceId && !cargando && (
+        <div className="hf hf--velo" role="dialog" aria-modal="true" aria-label="Entra más rápido con Face ID">
+          <div className="hf__hoja hfid">
+            <span className="hf__asa" />
+            <span className="hfid__ico" aria-hidden>
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 18V10a6 6 0 0 1 6-6h8M46 4h8a6 6 0 0 1 6 6v8M60 46v8a6 6 0 0 1-6 6h-8M18 60h-8a6 6 0 0 1-6-6v-8" />
+                <path d="M22 24v5M42 24v5M32 25v11h-3M23 44c5 4 13 4 18 0" />
+              </svg>
+            </span>
+            <h2 className="hfid__t">Entra más rápido con Face ID</h2>
+            <p className="hfid__d">La próxima vez entra sin escribir tu clave. Puedes cambiarlo cuando quieras en Mi perfil.</p>
+            <button className="btn-primario" onClick={() => setFaceId('permiso')}>Activar Face ID</button>
+            <button className="btn-texto" onClick={() => { setFaceId(null); alFaceId?.(); }}>Ahora no</button>
+          </div>
+          {faceId === 'permiso' && (
+            <div className="ios-alerta" role="alertdialog" aria-modal="true" aria-labelledby="ios-alerta-t">
+              <div className="ios-alerta__caja">
+                <p id="ios-alerta-t" className="ios-alerta__t">¿Permitir que “Caja Los Andes” use Face ID?</p>
+                <p className="ios-alerta__d">Úsalo para entrar a tu cuenta de forma rápida y segura.</p>
+                <div className="ios-alerta__acc">
+                  <button onClick={() => { setFaceId(null); alFaceId?.(); }}>No permitir</button>
+                  <button className="is-ok" onClick={() => { setFaceId(null); alFaceId?.(); }}>OK</button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {tour && !cargando && (
         <div className="tour" role="dialog" aria-label={`Recorrido ${paso.n} de 4`}>

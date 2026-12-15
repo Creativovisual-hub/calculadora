@@ -3,6 +3,7 @@ import type { Nav } from '../App';
 import { formatRut, rutValido, rutCompleto } from '../lib/rut';
 import { desbloquearAudio, SONIDO_BIENVENIDA } from '../ui/sonido';
 import { Input } from '../ui/Input';
+import { HeaderApp } from '../ui/Comun';
 
 const A = '/a/login/';
 
@@ -48,7 +49,7 @@ function BotonPrimario({ label, disabled, loading, onClick }: { label: string; d
 }
 
 /* ---------- 1.x · Conecta con tu sistema de bienestar ---------- */
-export function LoginRut({ nav, setRut: guardar }: { nav: Nav; setRut: (r: string) => void }) {
+export function LoginRut({ nav, setRut: guardar, conectar }: { nav: Nav; setRut: (r: string) => void; conectar?: boolean }) {
   const [rut, setRut] = useState('');
   const [foco, setFoco] = useState(false);
   const [tocado, setTocado] = useState(false);
@@ -61,7 +62,7 @@ export function LoginRut({ nav, setRut: guardar }: { nav: Nav; setRut: (r: strin
     if (!ok) { setTocado(true); return; }
     setValidando(true);
     (document.activeElement as HTMLElement | null)?.blur();
-    setTimeout(() => { guardar(rut); setValidando(false); nav.push(rut.replace(/\D/g, '').startsWith('22222222') ? 'noAfiliado' : 'clave'); }, 1600);
+    setTimeout(() => { guardar(rut); setValidando(false); nav.push(conectar ? 'conectando' : rut.replace(/\D/g, '').startsWith('22222222') ? 'noAfiliado' : 'clave'); }, conectar ? 400 : 1600);
   };
   return (
     <div className="screen login">
@@ -78,7 +79,7 @@ export function LoginRut({ nav, setRut: guardar }: { nav: Nav; setRut: (r: strin
           <BotonPrimario label="Ingresar" disabled={!ok} loading={validando} />
         </form>
         <Atajos nav={nav} />
-        <p className="demo">Prueba: <b onClick={() => { setRut('12.345.678-5'); setTocado(true); }}>12.345.678-5</b> · no afiliado: <b onClick={() => { setRut('22.222.222-2'); setTocado(true); }}>22.222.222-2</b></p>
+        <p className="demo">Prueba: <b onClick={() => { setRut('12.345.678-5'); setTocado(true); }}>12.345.678-5</b> · no afiliado: <b onClick={() => { setRut('22.222.222-2'); setTocado(true); }}>22.222.222-2</b>{conectar && <> · sin clave: <b onClick={() => { setRut('33.333.333-3'); setTocado(true); }}>33.333.333-3</b></>}</p>
       </section>
     </div>
   );
@@ -164,6 +165,26 @@ export function LoginRapido({ nav, onOk }: { nav: Nav; onOk: () => void }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/* ---------- V4 · Buscándote en tu Caja («Conectando con tu bienestar…») ----------
+   Flujo de la vitrina: según el RUT sigue a «Ingresa tu clave», «activa tu clave» (afiliado sin clave) o «No afiliado». */
+export function Conectando({ nav, rut }: { nav: Nav; rut: string }) {
+  useEffect(() => {
+    const n = rut.replace(/\D/g, '');
+    const t = setTimeout(() => nav.replace(n.startsWith('22222222') ? 'noAfiliado' : n.startsWith('33333333') ? 'activar' : 'clave'), 1800);
+    return () => clearTimeout(t);
+  }, [nav, rut]);
+  return (
+    <div className="screen blanca conectando" role="status" aria-live="polite">
+      <HeaderApp />
+      <div className="conectando__c">
+        <span className="conectando__iso"><svg viewBox="0 0 250 170" aria-hidden><path d="M250 168.947L165.193 12.4064C156.228 -4.13546 132.491 -4.13546 123.526 12.4064L84.4778 84.4777C131.13 84.4777 168.947 122.304 168.947 168.955H249.991L250 168.947Z" fill="#094AFF" /><path d="M84.4777 84.4688C37.826 84.4688 0 122.286 0 168.947H38.7103L84.4777 84.4688Z" fill="#08C2FA" /></svg></span>
+        <h1 className="conectando__t">Conectando con tu<br />bienestar...</h1>
+        <p className="conectando__d">Solo será un segundo.</p>
+      </div>
     </div>
   );
 }

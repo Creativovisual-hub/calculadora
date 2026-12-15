@@ -57,6 +57,13 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
   - **Celular:** el +56 va fijo y solo se escriben los 9 números, que empiezan con 9. «Verificar» aparece solo cuando el número está completo.
   - **Dirección:** se valida en duro mientras no tengamos Google Maps. Pide calle, número y una comuna conocida, y sugiere direcciones de una lista fija.
   - Sirven los mismos casos de prueba: `Hb7Kq2Xm9P`, tres códigos incorrectos para pausar la verificación, «falla» en el correo y «error» en el correo o la dirección.
+- **Vitrina de beneficios** (flujos del Figma, página «vitrina»):
+  - **Pública:**
+    - Un beneficio **presencial** muestra «Cómo obtener», que abre la hoja «¿Cómo obtenerlo?» con el botón al sitio del comercio.
+    - Un beneficio **online** muestra «Obtener beneficio», que lleva al login con RUT y luego a «Conectando con tu bienestar».
+    - Con **12.345.678-5** sigue a «Ingresa tu clave». Con **33.333.333-3** (afiliado sin clave) sigue a «activa tu clave», «Crea tu clave», «Ingresa tu clave», la oferta de Face ID en el home privado y vuelve al beneficio. Con **22.222.222-2** sigue a «No afiliado».
+    - Al ingresar vuelves al detalle con la hoja del código abierta: deslizas el dedo sobre «DESLIZA AQUÍ» y aparece el código, con copiar, «Ir a tienda» y «Descargar cupón».
+  - **Privada:** desde el home privado (mosaico o pestaña «Beneficios»), la vitrina tiene el header «← Beneficios» y «Obtener beneficio» abre directo la hoja del código, sin login.
 - **Volver al inicio del prototipo:** en el home privado, toca el logo.
 
 ## Actualizar pantallas

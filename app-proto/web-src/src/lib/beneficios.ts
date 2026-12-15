@@ -61,3 +61,12 @@ export const MAS_USADOS = ['cinemark', 'smartfit', 'drsimi', 'mediclic'];
 export const ben = (id: string) => BENEFICIOS.find((b) => b.id === id)!;
 export const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 export const catDe = (k: Cat) => CATS.find((c) => c.k === k)!;
+
+/* Sitio de cada comercio (botón «Ir a …» de las hojas del detalle) */
+const WEB: Record<string, string> = {
+  salcobrand: 'https://salcobrand.cl', cruzverde: 'https://www.cruzverde.cl', ahumada: 'https://www.farmaciasahumada.cl', knop: 'https://www.knop.cl',
+  drsimi: 'https://www.drsimi.cl', farmaloop: 'https://www.farmaloop.cl', mediclic: 'https://www.mediclic.cl', examedi: 'https://www.examedi.com',
+  mutual: 'https://www.mutual.cl', davila: 'https://www.davila.cl', mindsight: 'https://mindsight.cl', jetsmart: 'https://jetsmart.com/cl/es/',
+  transvip: 'https://www.transvip.cl', cinemark: 'https://www.cinemark.cl', smartfit: 'https://www.smartfit.cl', samsung: 'https://www.samsung.com/cl/',
+};
+export const webDe = (id: string) => WEB[id] ?? 'https://masbeneficios.cajalosandes.cl';

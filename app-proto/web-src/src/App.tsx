@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Home } from './screens/Home';
-import { LoginRut, LoginClave } from './screens/Login';
+import { LoginRut, LoginClave, Conectando } from './screens/Login';
 import { Recuperar, NoAfiliado } from './screens/Recuperar';
 import { Biometria } from './screens/Biometria';
 import { IdentidadOk, CrearClave } from './screens/CrearClave';
@@ -12,7 +12,7 @@ import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios'
 import { LoginRapido } from './screens/Login';
 import { NavBar, type Tab } from './ui/NavBar';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'perfil' | 'medioPago' | 'perfilBio';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio';
 export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
 type Entrada = { id: number; r: Route; p?: string };
 type Anim = 'push' | 'pop' | 'fade' | 'none';
@@ -28,6 +28,8 @@ export default function App() {
   const [sesion, setSesion] = useState(false);
   const [historial, setHistorial] = useState<string[]>([]);
   const [volverBen, setVolverBen] = useState(false);
+  // Entrada del detalle que debe abrir la hoja del código al mostrarse (tras ingresar desde «Obtener beneficio»)
+  const [codigoEn, setCodigoEn] = useState(0);
   const [barra, setBarra] = useState(true);
   const [perfil, setPerfil] = useState<DatosPerfil>(PERFIL_INICIAL);
   const [avisoPerfil, setAvisoPerfil] = useState<Aviso>(null);
@@ -85,12 +87,32 @@ export default function App() {
   // Botón/gesto "atrás" del teléfono
   useEffect(() => { const f = () => back(); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [back]);
 
-  const ctx: BenCtx = { abrir: (id) => nav.push('beneficio', id), historial, setHistorial };
-  // Tras ingresar desde un beneficio, vuelve al detalle con el beneficio desbloqueado
+  const enPrivado = stack[0].r === 'privado';
+  const conSesion = sesion || enPrivado;
+  const ctx: BenCtx = { abrir: (id) => nav.push('beneficio', id), historial, setHistorial, privado: enPrivado,
+    volver: () => (stack.length > 1 ? back() : nav.tab('privado')) };
+  // Tras ingresar desde un beneficio, vuelve al detalle con el beneficio desbloqueado y abre la hoja del código
   const alBeneficio = () => {
     setSesion(true); setVolverBen(false);
-    setStack((s) => { const i = s.map((x) => x.r).lastIndexOf('beneficio'); return i >= 0 ? s.slice(0, i + 1) : s; });
+    setStack((s) => {
+      const i = s.map((x) => x.r).lastIndexOf('beneficio');
+      if (i < 0) return s;
+      setCodigoEn(s[i].id);
+      return s.slice(0, i + 1);
+    });
     animar('pop');
+  };
+  // Afiliado sin clave: tras crear la clave e ingresar pasa por el home privado (oferta de Face ID) y vuelve al beneficio
+  const alActivar = () => {
+    const ben = [...stack].reverse().find((x) => x.r === 'beneficio')?.p ?? 'samsung';
+    setSesion(true); setVolverBen(false);
+    setStack([nueva('privado', 'faceid:' + ben)]); animar('fade');
+  };
+  const trasFaceId = (ben: string) => {
+    const e = nueva('beneficio', ben);
+    setCodigoEn(e.id);
+    setStack((s) => [{ ...s[0], p: undefined }, e]);
+    animar('push');
   };
   // Mi perfil: la biometría (solo rostro) confirma el cambio; al terminar vuelve a la pantalla que la pidió y aplica el cambio
   const pctx: PerfilCtx = { datos: perfil, setDatos: setPerfil, aviso: avisoPerfil, setAviso: setAvisoPerfil,
@@ -103,18 +125,20 @@ export default function App() {
   const pantalla = (e: Entrada, activo = true) => {
     switch (e.r) {
       case 'home': return <Home nav={nav} />;
-      case 'rut': return <LoginRut nav={nav} setRut={setRut} />;
-      case 'clave': return <LoginClave nav={nav} rut={rut} onIngresar={() => (volverBen ? alBeneficio() : nav.replace('bienvenida'))} />;
+      case 'rut': return <LoginRut nav={nav} setRut={setRut} conectar={volverBen} />;
+      case 'conectando': return <Conectando nav={nav} rut={rut} />;
+      case 'activar': return <Recuperar nav={nav} activar />;
+      case 'clave': return <LoginClave nav={nav} rut={rut} onIngresar={() => (!volverBen ? nav.replace('bienvenida') : stack.some((x) => x.r === 'activar') ? alActivar() : alBeneficio())} />;
       case 'recuperar': return <Recuperar nav={nav} />;
       case 'noAfiliado': return <NoAfiliado nav={nav} rut={rut} />;
       case 'biometria': return <Biometria nav={nav} />;
       case 'identidadOk': return <IdentidadOk nav={nav} />;
       case 'crearClave': return <CrearClave nav={nav} />;
       case 'bienvenida': return <Bienvenida nav={nav} />;
-      case 'privado': return <HomePrivado nav={nav} tourInicial />;
+      case 'privado': return <HomePrivado nav={nav} tourInicial alFaceId={e.p?.startsWith('faceid:') ? () => trasFaceId(e.p!.slice(7)) : undefined} />;
       case 'sucursales': return <Sucursales nav={nav} />;
       case 'beneficios': return <Beneficios nav={nav} ctx={ctx} />;
-      case 'beneficio': return <DetalleBeneficio nav={nav} id={e.p ?? 'salcobrand'} sesion={sesion} ctx={ctx} onObtener={() => { setVolverBen(true); nav.push('loginRapido'); }} />;
+      case 'beneficio': return <DetalleBeneficio key={e.id} nav={nav} id={e.p ?? 'salcobrand'} sesion={conSesion} ctx={ctx} codigoAlEntrar={e.id === codigoEn} onObtener={() => { setVolverBen(true); nav.push('rut'); }} />;
       case 'loginRapido': return <LoginRapido nav={nav} onOk={alBeneficio} />;
       case 'perfil': return <MiPerfil nav={nav} ctx={pctx} activo={activo} modo={modoPerfil} onModo={setModoPerfil} />;
       case 'perfilBio': return <Biometria nav={nav} soloRostro onFin={finBioPerfil} />;
@@ -132,7 +156,6 @@ export default function App() {
   const top = stack[n - 1].r;
   const TAB: Partial<Record<Route, Tab>> = { home: 'inicio', privado: 'inicio', beneficios: 'beneficios', beneficio: 'beneficios', sucursales: 'sucursales' };
   const tabActiva = TAB[top];
-  const enPrivado = stack[0].r === 'privado';
   const irTab = (t: Tab) => {
     if (t === tabActiva && n === 1) return;
     if (t === 'inicio') nav.tab(enPrivado ? 'privado' : 'home');

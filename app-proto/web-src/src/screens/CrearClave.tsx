@@ -39,9 +39,10 @@ export function CrearClave({ nav }: { nav: Nav }) {
   const [salio1, setSalio1] = useState(false);
   const [cargando, setCargando] = useState(false);
   const reglas = [
-    { t: 'Mínimo 8 caracteres', ok: c1.length >= 8 },
-    { t: 'Mayúsculas y minúsculas', ok: /[a-z]/.test(c1) && /[A-Z]/.test(c1) },
-    { t: 'Al menos 1 número', ok: /\d/.test(c1) },
+    { t: 'Al menos 1 letra mayúscula (A-Z)', ok: /[A-ZÑ]/.test(c1) },
+    { t: 'Al menos 1 letra minúscula (a-z)', ok: /[a-zñ]/.test(c1) },
+    { t: 'Al menos 1 número (0-9)', ok: /\d/.test(c1) },
+    { t: 'Al menos 1 carácter especial (ej. #, $, %)', ok: /[^A-Za-zÑñ0-9\s]/.test(c1) },
   ];
   const segura = reglas.every((r) => r.ok);
   const coinciden = !!c2 && c1 === c2;
