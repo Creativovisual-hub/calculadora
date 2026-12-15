@@ -1314,3 +1314,9 @@ p { margin: 0; }
 .pf-pic__check { position: absolute; right: -2px; top: -2px; width: 22px; height: 22px; border-radius: 50%; background: #094aff; border: 2px solid #fff; color: #fff; display: grid; place-items: center; font-size: 10px; animation: pop .2s; }
 .pf-pic__error { display: flex; gap: 8px; align-items: center; font-size: 14px; line-height: 20px; color: #c8102e; margin: 0 0 4px; }
 .pf-cod-espera.is-pronto { color: #bf5c00; }
+
+/* Eliminar cuenta · paso 2 */
+.pf-borrado { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 6px 12px; border-radius: 999px; background: #e7f6ec; color: #1a7a3c; font-weight: 600; font-size: 14px; line-height: 20px; animation: pop .25s; }
+.pf-paso2 { animation: pasoEntra .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pasoEntra { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.btn-peligro { background: #c8102e; }

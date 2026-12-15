@@ -575,11 +575,24 @@ export function MedioPago({ nav, ctx, activo, abrirAgregar }: { nav: Nav; ctx: P
     }
   };
   const conRostro = (accion: 'agregar' | 'cambiar', cuenta: Cuenta) => { setHoja(null); ctx.pedirBio(() => aplicar(accion, cuenta)); };
-  const borrar = (c: Cuenta, nuevaSel?: string | null) => {
+  // Paso 1: eliminar. Si era la cuenta de pagos y quedan otras, la misma hoja sigue con el paso 2 (elegir dónde recibir pagos).
+  const borrar = (c: Cuenta) => {
     const resto = cuentas.filter((x) => x.id !== c.id);
-    ctx.setDatos({ ...datos, cuentas: resto, sel: c.id === datos.sel ? (nuevaSel ?? null) : datos.sel });
+    const eraSel = c.id === datos.sel;
+    ctx.setDatos({ ...datos, cuentas: resto, sel: eraSel ? null : datos.sel });
+    if (eraSel && resto.length > 0) return;
     setHoja(null);
-    ctx.setAviso({ tipo: 'ok', t: `Eliminamos ${nombreCuenta(c)}`, d: 'Ya no está en tu lista.' });
+    ctx.setAviso({ tipo: 'ok', t: `Eliminamos ${nombreCuenta(c)}`, d: eraSel ? 'Agrega una cuenta para recibir tus pagos.' : 'Ya no está en tu lista.' });
+  };
+  // Paso 2: elegir la nueva cuenta de pagos (o dejarlo para después)
+  const elegirTrasBorrar = (c: Cuenta, id: string | null) => {
+    setHoja(null);
+    if (id) {
+      ctx.setDatos({ ...ctx.datos, cuentas: ctx.datos.cuentas, sel: id });
+      ctx.setAviso({ tipo: 'ok', t: `Listo. Recibirás tus pagos en ${nombreCuenta(cuentas.find((x) => x.id === id) ?? c)}`, d: 'Se aplica desde tu próximo pago.' });
+    } else {
+      ctx.setAviso({ tipo: 'ok', t: `Eliminamos ${nombreCuenta(c)}`, d: 'Recuerda elegir dónde recibir tus pagos.' });
+    }
   };
 
   return (
@@ -642,7 +655,7 @@ export function MedioPago({ nav, ctx, activo, abrirAgregar }: { nav: Nav; ctx: P
       )}
       {activo && hoja?.k === 'borrar' && (
         <HojaBorrar cuenta={hoja.c} esSel={hoja.c.id === datos.sel} otras={cuentas.filter((x) => x.id !== hoja.c.id)}
-          onCerrar={() => setHoja(null)} onBorrar={(n) => borrar(hoja.c, n)} />
+          onCerrar={() => setHoja(null)} onBorrar={() => borrar(hoja.c)} onElegir={(id) => elegirTrasBorrar(hoja.c, id)} />
       )}
       {activo && hoja?.k === 'confirmar' && (
         <Hoja onCerrar={() => setHoja(null)} etiqueta="Confirma que eres tú">
@@ -751,39 +764,60 @@ function HojaLista({ titulo, opciones, valor, buscar, onElegir, onCerrar }: { ti
   );
 }
 
-/* Confirmar eliminación de una cuenta */
-function HojaBorrar({ cuenta, esSel, otras, onCerrar, onBorrar }: { cuenta: Cuenta; esSel: boolean; otras: Cuenta[]; onCerrar: () => void; onBorrar: (nuevaSel?: string | null) => void }) {
+/* Eliminar una cuenta en dos pasos separados, para que no se mezclen:
+   1) «¿Eliminar X?» → «Sí, eliminar» (la cuenta se elimina de inmediato).
+   2) Solo si era la cuenta de pagos y quedan otras: confirmación de que se eliminó y luego «¿Dónde quieres recibir tus pagos?». */
+function HojaBorrar({ cuenta, esSel: esSelIni, otras, onCerrar, onBorrar, onElegir }: { cuenta: Cuenta; esSel: boolean; otras: Cuenta[]; onCerrar: () => void; onBorrar: () => void; onElegir: (id: string | null) => void }) {
+  const [esSel] = useState(esSelIni);
+  const [paso, setPaso] = useState<'confirmar' | 'eliminando' | 'elegir'>('confirmar');
   const [elegida, setElegida] = useState<string | null>(otras[0]?.id ?? null);
   const unica = otras.length === 0;
+  const eliminar = () => {
+    setPaso('eliminando');
+    setTimeout(() => { onBorrar(); if (esSel && !unica) setPaso('elegir'); }, 700);
+  };
+  if (paso === 'elegir') {
+    return (
+      <Hoja onCerrar={() => onElegir(null)} etiqueta="Dónde recibir tus pagos">
+        <p className="pf-borrado" role="status"><i className="fa-solid fa-circle-check" />Eliminamos {nombreCuenta(cuenta)}</p>
+        <div className="pf-hoja__enc pf-paso2">
+          <h2 className="pf-hoja__t">¿Dónde quieres recibir tus pagos?</h2>
+          <p className="pf-hoja__sub">Elige una de tus cuentas para seguir recibiendo tus pagos sin atrasos.</p>
+        </div>
+        <div className="pf-elegir pf-paso2" role="radiogroup" aria-label="Dónde recibir tus pagos">
+          {otras.map((c) => {
+            const on = elegida === c.id;
+            return (
+              <button key={c.id} className={'pf-elegir__op' + (on ? ' is-on' : '')} role="radio" aria-checked={on} onClick={() => setElegida(c.id)}>
+                {on ? <img src={`${A}radio-on.svg`} alt="" width={24} height={24} /> : <span className="pf-cb__radio pf-cb__radio--off" />}
+                <span className="pf-cb__txt">
+                  <span className="pf-cb__fila"><b>{c.banco}</b></span>
+                  <span className="pf-cb__det">{c.detalle}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <button className="btn-primario" onClick={() => onElegir(elegida)}>Recibir mis pagos aquí</button>
+        <button className="pf-sec" onClick={() => onElegir(null)}>Elegir más tarde</button>
+      </Hoja>
+    );
+  }
   return (
     <Hoja onCerrar={onCerrar} etiqueta={`Eliminar ${cuenta.banco}`}>
       <div className="pf-bio">
         <span className="pf-bio__picto pf-bio__picto--borrar"><i className="fa-regular fa-trash-can" /></span>
         <h2 className="pf-hoja__t">¿Eliminar {cuenta.banco}?</h2>
         <p className="pf-hoja__sub">
-          {unica ? 'Es tu única cuenta. Si la eliminas, no tendrás dónde recibir tus pagos hasta que agregues otra.'
-            : esSel ? 'Aquí recibes tus pagos. Te recomendamos elegir dónde recibirlos desde ahora.'
-              : `${cuenta.detalle}. Se quitará de tu lista.`}
+          {cuenta.detalle}.{' '}
+          {unica ? 'Es tu única cuenta: si la eliminas, no tendrás dónde recibir tus pagos hasta que agregues otra.'
+            : esSel ? 'Hoy recibes tus pagos aquí.' : 'Se quitará de tu lista.'}
         </p>
       </div>
-      {esSel && !unica && (
-        <div className="pf-elegir" role="radiogroup" aria-label="Dónde recibir tus pagos">
-          {[...otras, null].map((c, k) => {
-            const id = c ? c.id : null, on = elegida === id;
-            return (
-              <button key={id ?? 'ninguna'} className={'pf-elegir__op' + (on ? ' is-on' : '')} role="radio" aria-checked={on} onClick={() => setElegida(id)}>
-                {on ? <img src={`${A}radio-on.svg`} alt="" width={24} height={24} /> : <span className="pf-cb__radio pf-cb__radio--off" />}
-                <span className="pf-cb__txt">
-                  <span className="pf-cb__fila"><b>{c ? c.banco : 'Ninguna por ahora'}</b>{c && k === 0 && <span className="pf-elegir__rec">Recomendada</span>}</span>
-                  <span className="pf-cb__det">{c ? c.detalle : 'No podremos depositarte hasta que elijas una.'}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-      <button className="btn-primario" onClick={() => onBorrar(esSel ? elegida : undefined)}>Sí, eliminar</button>
-      <button className="pf-sec" onClick={onCerrar}>Cancelar</button>
+      <button className="btn-primario btn-peligro" onClick={() => paso === 'confirmar' && eliminar()} aria-disabled={paso !== 'confirmar'}>
+        {paso === 'eliminando' ? <span className="spinner-anillo spinner-anillo--btn" aria-label="Eliminando" /> : 'Sí, eliminar'}
+      </button>
+      <button className="pf-sec" onClick={onCerrar} disabled={paso !== 'confirmar'}>Cancelar</button>
     </Hoja>
   );
 }
