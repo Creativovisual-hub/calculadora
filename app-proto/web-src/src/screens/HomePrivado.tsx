@@ -3,10 +3,11 @@ import type { Nav } from '../App';
 import { useCarga, SkPrivado } from '../ui/Skeleton';
 import { EnApp } from '../ui/Comun';
 import { Avatar, type DatosPerfil } from './Perfil';
+import { BENEFICIOS } from '../lib/beneficios';
 
 const A = '/a/priv/';
 
-/* Home privado: por ahora solo el encabezado (saludo, avatar y menú). El contenido se muestra como skeleton con «Próximamente». */
+/* Home privado (Figma · 1_Bienvenida HOME): aviso de datos, banner, accesos directos y beneficios para ti. */
 export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Nav; perfil: DatosPerfil; onCerrarSesion: () => void; alFaceId?: () => void }) {
   const cargando = useCarga(700);
   // Tras crear la clave desde la vitrina: ofrece Face ID y luego vuelve al beneficio
@@ -37,18 +38,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
         </div>
       </header>
 
-      {cargando ? <SkPrivado /> : (
-        <main className="priv__pronto">
-          <div className="priv__aviso" role="status">
-            <span className="priv__aviso-ico" aria-hidden><i className="fa-regular fa-clock" /></span>
-            <div>
-              <p className="priv__aviso-t">Próximamente</p>
-              <p className="priv__aviso-d">Estamos preparando tu inicio. Mientras, revisa Mi perfil o tus beneficios.</p>
-            </div>
-          </div>
-          <div aria-hidden className="priv__fantasma"><SkPrivado /></div>
-        </main>
-      )}
+      {cargando ? <SkPrivado /> : <CuerpoPrivado nav={nav} />}
 
       {faceId && !cargando && (<EnApp>
         <div className="hf hf--velo" role="dialog" aria-modal="true" aria-label="Entra más rápido con Face ID">
@@ -85,6 +75,92 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
 
       {salir && <ConfirmarSalida onCancelar={() => { setSalir(false); btnMenu.current?.focus(); }} onSalir={() => { setSalir(false); onCerrarSesion(); }} />}
     </div>
+  );
+}
+
+/* Ícono «Beneficios» igual al de la barra inferior, en el color de los accesos */
+function IcoBeneficios() {
+  return (
+    <svg viewBox="0 0 20 20" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.45833" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M1.66667 7.5C2.32971 7.5 2.96559 7.76339 3.43443 8.23223C3.90327 8.70107 4.16667 9.33696 4.16667 10C4.16667 10.663 3.90327 11.2989 3.43443 11.7678C2.96559 12.2366 2.32971 12.5 1.66667 12.5V14.1667C1.66667 14.6087 1.84226 15.0326 2.15482 15.3452C2.46738 15.6577 2.89131 15.8333 3.33333 15.8333H16.6667C17.1087 15.8333 17.5326 15.6577 17.8452 15.3452C18.1577 15.0326 18.3333 14.6087 18.3333 14.1667V12.5C17.6703 12.5 17.0344 12.2366 16.5656 11.7678C16.0967 11.2989 15.8333 10.663 15.8333 10C15.8333 9.33696 16.0967 8.70107 16.5656 8.23223C17.0344 7.76339 17.6703 7.5 18.3333 7.5V5.83333C18.3333 5.39131 18.1577 4.96738 17.8452 4.65482C17.5326 4.34226 17.1087 4.16667 16.6667 4.16667H3.33333C2.89131 4.16667 2.46738 4.34226 2.15482 4.65482C1.84226 4.96738 1.66667 5.39131 1.66667 5.83333V7.5Z" />
+      <path d="M7.5 7.5H7.50833M12.5 7.5L7.5 12.5M12.5 12.5H12.5083" />
+    </svg>
+  );
+}
+
+const ACCESOS: { t: string; i: string | null }[] = [
+  { t: 'Licencias\nmédicas', i: 'fa-solid fa-heart-pulse' },
+  { t: 'Créditos', i: 'fa-solid fa-coins' },
+  { t: 'Seguros', i: 'fa-solid fa-shield-heart' },
+  { t: 'Beneficios', i: null },
+  { t: 'Ahorro', i: 'fa-solid fa-piggy-bank' },
+  { t: 'Turismo', i: 'fa-solid fa-umbrella-beach' },
+  { t: 'Certificados', i: 'fa-regular fa-file-lines' },
+  { t: 'Pensionados', i: 'fa-solid fa-hand-holding-dollar' },
+];
+const PARA_TI = ['cruzverde', 'transvip', 'mindsight']; // títulos cortos, como en Figma
+
+function CuerpoPrivado({ nav }: { nav: Nav }) {
+  const [aviso, setAviso] = useState(true);
+  const [pronto, setPronto] = useState('');
+  const [pag, setPag] = useState(0);
+  const tPronto = useRef(0);
+  const avisar = (t: string) => { setPronto(t); clearTimeout(tPronto.current); tPronto.current = window.setTimeout(() => setPronto(''), 2400); };
+  useEffect(() => () => clearTimeout(tPronto.current), []);
+  const bens = PARA_TI.map((id) => BENEFICIOS.find((b) => b.id === id)).filter(Boolean) as typeof BENEFICIOS;
+  return (
+    <main className="hp">
+      {aviso && (
+        <div className="hp-datos">
+          <button className="hp-datos__btn" onClick={() => nav.push('perfil')}>
+            <img src="/a/picto/identidad.svg" alt="" width={40} height={40} />
+            <span>
+              <b>¿Tus datos siguen al día?</b>
+              <span>Actualiza tu correo y teléfono para no perderte ningún beneficio.</span>
+            </span>
+          </button>
+          <button className="hp-datos__x" aria-label="Cerrar aviso" onClick={() => setAviso(false)}><i className="fa-solid fa-xmark" /></button>
+        </div>
+      )}
+
+      <button className="hp-banner" onClick={() => avisar('Créditos estará disponible muy pronto.')}>
+        <img src="/a/priv/banner.png" alt="Tienes un crédito pre aprobado. Revísalo aquí" />
+      </button>
+
+      <section className="hp-sec">
+        <h2 className="hp-sec__t">ACCESOS DIRECTOS</h2>
+        <div className="hp-accesos">
+          {ACCESOS.map((a) => (
+            <button key={a.t} className="hp-acceso" onClick={() => (a.t === 'Beneficios' ? nav.tab('beneficios') : avisar(`${a.t.replace('\n', ' ')} estará disponible muy pronto.`))}>
+              <span className="hp-acceso__ico">{a.i ? <i className={a.i} aria-hidden /> : <IcoBeneficios />}</span>
+              <span className="hp-acceso__t">{a.t}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="hp-sec">
+        <h2 className="hp-sec__t hp-sec__t--ben">BENEFICIOS PARA TI</h2>
+        <div className="hp-car" onScroll={(e) => { const el = e.currentTarget; setPag(Math.round(el.scrollLeft / 269)); }}>
+          {bens.map((b) => (
+            <article key={b.id} className="hp-ben">
+              <button className="hp-ben__img" onClick={() => nav.push('beneficio', b.id)} aria-label={`${b.titulo} ${b.nombre}`}>
+                <img src={`/a/ben/${b.img}`} alt="" />
+                <span className="hp-ben__titulo">{b.titulo}</span>
+                <span className="hp-ben__marca">{b.nombre}</span>
+              </button>
+              <div className="hp-ben__cuerpo">
+                <p>{b.desc}</p>
+                <button className="hp-ben__acc" onClick={() => nav.push('beneficio', b.id)}><i className="fa-solid fa-qrcode" aria-hidden />Obtener código</button>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="hp-pag" aria-hidden>{bens.map((b, k) => <span key={b.id} className={k === pag ? 'is-on' : ''} />)}</div>
+      </section>
+
+      <p className={'hp-pronto' + (pronto ? ' is-on' : '')} role="status" aria-live="polite"><i className="fa-regular fa-clock" />{pronto}</p>
+    </main>
   );
 }
 
