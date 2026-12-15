@@ -27,7 +27,7 @@ Si el celular y el computador están en la misma red wifi, puedes usar `npx expo
   1. Escribe el RUT. El formato se arma solo y se valida el dígito verificador.
   2. Si el RUT está incompleto o no es válido, aparece el error.
   3. Luego vienen «Validando» y «Ingresa tu clave». Ahí el ojo muestra u oculta la clave.
-  4. «Ingresar» lleva a la bienvenida con el switch y luego al walking tour.
+  4. «Ingresar» lleva a la bienvenida: se enciende el switch, arriba se arma el logo con la animación del splash y abajo aparece «Te damos la Bienvenida»; luego pasa al home privado.
 - **Olvidé mi clave:**
   1. «¡Hola, María!» → «Comenzar».
   2. Biometría: liveness, cédula y chip NFC avanzan solos, sin tocar nada.
