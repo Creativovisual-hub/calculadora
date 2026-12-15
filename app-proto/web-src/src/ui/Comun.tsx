@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 const C = '/a/comun/';
 const P = '/a/picto/';
@@ -78,4 +79,9 @@ export function PantallaBlanca({ onBack, children, acciones }: { onBack?: () => 
       <div className="blanca__acciones">{acciones}</div>
     </div>
   );
+}
+
+/* Hojas y diálogos: se montan en .app para quedar por encima de la barra inferior (las pantallas tienen su propio contexto de apilamiento) */
+export function EnApp({ children }: { children: ReactNode }) {
+  return createPortal(children, document.querySelector('.app') ?? document.body);
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Nav } from '../App';
 import { useCarga, SkPrivado } from '../ui/Skeleton';
+import { EnApp } from '../ui/Comun';
 
 const A = '/a/priv/';
 const TILES = ['Mis\nlicencias', 'Créditos', 'Seguros', 'Beneficios', 'Ahorro', 'Turismo', 'Certificados', 'Pensionados'];
@@ -96,7 +97,7 @@ export function HomePrivado({ nav, tourInicial, alFaceId }: { nav: Nav; tourInic
         </section>
       </main>}
 
-      {faceId && !cargando && (
+      {faceId && !cargando && (<EnApp>
         <div className="hf hf--velo" role="dialog" aria-modal="true" aria-label="Entra más rápido con Face ID">
           <div className="hf__hoja hfid">
             <span className="hf__asa" />
@@ -124,7 +125,7 @@ export function HomePrivado({ nav, tourInicial, alFaceId }: { nav: Nav; tourInic
             </div>
           )}
         </div>
-      )}
+      </EnApp>)}
 
       {tour && !cargando && (
         <div className="tour" role="dialog" aria-label={`Recorrido ${paso.n} de 4`}>

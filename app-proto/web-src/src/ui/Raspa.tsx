@@ -4,6 +4,11 @@ import { confeti } from './confeti';
 /* Tarjeta para raspar: cubre el contenido con una capa de marca que se borra con el dedo.
    Al despejar ~35 % se revela completa.
    variante «desliza» (hoja del código, Figma «Opción 1»): degradado azul con burbujas y rótulo «DESLIZA AQUÍ». */
+const ISOTIPO = typeof Path2D === 'undefined' ? [] : [
+  new Path2D('M250 168.947L165.193 12.4064C156.228 -4.13546 132.491 -4.13546 123.526 12.4064L84.4778 84.4777C131.13 84.4777 168.947 122.304 168.947 168.955H249.991L250 168.947Z'),
+  new Path2D('M84.4777 84.4688C37.826 84.4688 0 122.286 0 168.947H38.7103L84.4777 84.4688Z'),
+];
+
 export function Raspa({ children, onRevelado, onToque, variante = 'raspa' }: { children: ReactNode; onRevelado: () => void; onToque?: () => void; variante?: 'raspa' | 'desliza' }) {
   const caja = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
@@ -26,11 +31,13 @@ export function Raspa({ children, onRevelado, onToque, variante = 'raspa' }: { c
       g.addColorStop(0, '#084afe'); g.addColorStop(1, '#3c29b8');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.roundRect(0, 0, w, h, 12); ctx.fill();
-      // burbujas del diseño (posiciones relativas a una tarjeta de 327 × 72)
+      // isotipo de Caja Los Andes repetido como textura (posiciones relativas a una tarjeta de 327 × 72; ancho del isotipo en px)
       ctx.save(); ctx.beginPath(); ctx.roundRect(0, 0, w, h, 12); ctx.clip();
       ctx.fillStyle = 'rgba(255,255,255,.12)';
-      [[38, 10, 20], [81, 57, 11], [155, 0, 15], [243, 63, 23], [304, 6, 14], [309, 61, 9]].forEach(([x, y, r]) => {
-        ctx.beginPath(); ctx.arc((x / 327) * w, y, r, 0, Math.PI * 2); ctx.fill();
+      [[16, -6, 50], [72, 46, 30], [146, -10, 40], [226, 38, 62], [296, -4, 38], [300, 54, 24]].forEach(([x, y, s]) => {
+        ctx.save(); ctx.translate((x / 327) * w, y); ctx.scale(s / 250, s / 250);
+        ISOTIPO.forEach((p) => ctx.fill(p));
+        ctx.restore();
       });
       ctx.restore();
       return;

@@ -31,6 +31,8 @@
 @keyframes splIsotype { 0%, 56.89% { opacity: 0; } 57.25%, 100% { opacity: 1; } }
 .splash__letra { opacity: 0; transform: translateX(-11.2px); animation: splLetra .37s cubic-bezier(.22,1,.36,1) both; }
 @keyframes splLetra { from { opacity: 0; transform: translateX(-11.2px); } 80% { opacity: 1; } to { opacity: 1; transform: none; } }
+.splash__somos { position: absolute; left: 155.41px; top: 435.85px; width: 77.13px; height: 8.66px; opacity: 0; animation: splSomos .45s cubic-bezier(.22,1,.36,1) 1.5s both; }
+@keyframes splSomos { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .splash__trazo { position: absolute; overflow: visible; animation: splTrazoOut 2.8s linear forwards; }
 .splash__trazo path { stroke-dasharray: 0 1; }
 .splash__trazo--azul { left: 146.98px; top: 321.52px; width: 165.52px; height: 168.955px; }
@@ -41,7 +43,7 @@
 @keyframes splTrazoOut { 0%, 33.93% { opacity: 1; animation-timing-function: cubic-bezier(.4,0,.2,1); } 44.64%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .splash__isotipo, .splash__trazo { display: none; }
-  .splash__isotype, .splash__letra { animation: none; opacity: 1; transform: none; }
+  .splash__isotype, .splash__letra, .splash__somos { animation: none; opacity: 1; transform: none; }
 }
 </style>
 </head>
@@ -64,6 +66,7 @@
       <div class="splash__pz splash__letra" style="inset:28.94% 25.69% -0.08% 61.15%;animation-delay:1.443s"><img src="/a/splash/v10.svg" alt="" /></div>
       <div class="splash__pz splash__letra" style="inset:44.96% 39.97% 1.1% 48.59%;animation-delay:1.464s"><img src="/a/splash/v11.svg" alt="" /></div>
     </div>
+    <img class="splash__somos" src="/a/splash/somos-cchc.svg" alt="Somos CChC" />
     <svg class="splash__trazo splash__trazo--azul" viewBox="0 0 167.52 170.955" fill="none" aria-hidden="true"><path pathLength="1" d="M166.52 169.945L81.71 13.405C72.75 -3.135 49.01 -3.135 40.05 13.405L1 85.475C47.65 85.475 85.47 123.305 85.47 169.955L164.09 169.945" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#094AFF"/></svg>
     <svg class="splash__trazo splash__trazo--celeste" viewBox="0 0 86.48 86.48" fill="none" aria-hidden="true"><path pathLength="1" d="M85.48 1C38.83 1 1 38.82 1 85.48H39.71L84.1 3.54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#06C2FA"/></svg>
   </div>

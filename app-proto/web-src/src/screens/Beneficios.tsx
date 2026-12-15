@@ -5,6 +5,7 @@ import { useTirar } from '../ui/useTirar';
 import { Raspa } from '../ui/Raspa';
 import { useCarga, SkVitrina, SkDetalle, SkGrilla, SkCarrusel, SkTitulo } from '../ui/Skeleton';
 import { HeaderPublico } from './Home';
+import { EnApp } from '../ui/Comun';
 import { BENEFICIOS, CATS, DESTACADOS, MAS_USADOS, REGIONES, SUBCATS, ben, catDe, norm, webDe, type Beneficio, type Cat } from '../lib/beneficios';
 
 const A = '/a/ben/';
@@ -120,7 +121,7 @@ function HojaFiltros({ cat, base, filtro, onAplicar, onCerrar }: { cat: Cat; bas
   const n = aplicar(base, f).length;
   const algo = !!f.region || f.subs.length > 0;
   return (
-    <div className="hf" role="dialog" aria-modal="true" aria-label="Filtrar beneficios" onClick={onCerrar}>
+    <EnApp><div className="hf" role="dialog" aria-modal="true" aria-label="Filtrar beneficios" onClick={onCerrar}>
       <div className="hf__hoja" onClick={(e) => e.stopPropagation()}>
         <span className="hf__asa" />
         <div className="hf__cab">
@@ -156,7 +157,7 @@ function HojaFiltros({ cat, base, filtro, onAplicar, onCerrar }: { cat: Cat; bas
           <button className="hf__ver" disabled={n === 0} onClick={() => onAplicar(f)}>{n === 0 ? 'Sin beneficios' : `Ver ${n} beneficio${n === 1 ? '' : 's'}`}</button>
         </div>
       </div>
-    </div>
+    </div></EnApp>
   );
 }
 const aplicar = (l: Beneficio[], f: Filtro) => l.filter((b) => (!f.region || b.regiones?.includes(f.region)) && (f.subs.length === 0 || (b.sub && f.subs.includes(b.sub))));
@@ -416,12 +417,12 @@ function Hoja({ label, onCerrar, children, className }: { label: string; onCerra
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
   }, [onCerrar]);
   return (
-    <div className="hf hf--velo" role="dialog" aria-modal="true" aria-label={label} onClick={onCerrar}>
+    <EnApp><div className="hf hf--velo" role="dialog" aria-modal="true" aria-label={label} onClick={onCerrar}>
       <div className={'hf__hoja ' + (className ?? '')} onClick={(e) => e.stopPropagation()}>
         <span className="hf__asa" />
         {children}
       </div>
-    </div>
+    </div></EnApp>
   );
 }
 
@@ -464,23 +465,24 @@ function HojaCodigo({ b, onCerrar }: { b: Beneficio; onCerrar: () => void }) {
       {fase === 'listo'
         ? <p className="hcod__ind is-ok" role="status"><i className="fa-regular fa-circle-check" />¡Listo! Este es tu código</p>
         : <p className="hcod__ind" aria-live="polite"><i className="fa-regular fa-hand-pointer" />{fase === 'inicio' ? 'Desliza tu dedo sobre la tarjeta para descubrir tu código' : '¡Muy bien! Sigue deslizando'}</p>}
-      {fase === 'listo' ? (
-        <div className="hcod__fila">
-          <div className="hcod__codigo is-visible"><span>{CODIGO}</span></div>
-          <button className="hcod__copiar" aria-label={copiado ? 'Código copiado' : 'Copiar código'} onClick={copiar}>
-            <i className={copiado ? 'fa-solid fa-check' : 'fa-regular fa-copy'} />
-          </button>
-        </div>
-      ) : (
+      {/* La tarjeta no se reemplaza al revelar: se angosta para dar lugar a «copiar» y lo nuevo se despliega suave (sin saltos) */}
+      <div className={'hcod__fila' + (fase === 'listo' ? ' is-listo' : '')}>
         <Raspa variante="desliza" onToque={() => setFase('deslizando')} onRevelado={() => setFase('listo')}>
           <div className="hcod__codigo"><span>{CODIGO}</span></div>
         </Raspa>
-      )}
+        <button className="hcod__copiar" aria-label={copiado ? 'Código copiado' : 'Copiar código'} onClick={copiar} tabIndex={fase === 'listo' ? 0 : -1} aria-hidden={fase !== 'listo'}>
+          <i className={copiado ? 'fa-solid fa-check' : 'fa-regular fa-copy'} />
+        </button>
+      </div>
       <p className="hcod__vig"><i className="fa-regular fa-calendar" />Válido hasta el {b.vigencia}</p>
-      {fase === 'listo' && <p className="hcod__aviso"><i className="fa-regular fa-envelope" />También te enviamos este código a tu correo ca•••••@gmail.com</p>}
+      <div className={'hcod__extra' + (fase === 'listo' ? ' is-on' : '')} aria-hidden={fase !== 'listo'}>
+        <div><p className="hcod__aviso"><i className="fa-regular fa-envelope" />También te enviamos este código a tu correo ca•••••@gmail.com</p></div>
+      </div>
       <div className="hcod__acc">
         <a className="btn-primario" href={webDe(b.id)} target="_blank" rel="noopener noreferrer">Ir a tienda {b.marca}</a>
-        {fase === 'listo' && <button className="btn-texto" onClick={descargar}><i className="fa-solid fa-download" /> Descargar cupón</button>}
+        <div className={'hcod__extra' + (fase === 'listo' ? ' is-on' : '')}>
+          <div><button className="btn-texto" onClick={descargar} tabIndex={fase === 'listo' ? 0 : -1}><i className="fa-solid fa-download" /> Descargar cupón</button></div>
+        </div>
       </div>
     </Hoja>
   );

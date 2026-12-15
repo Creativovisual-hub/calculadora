@@ -1120,19 +1120,26 @@ p { margin: 0; }
 .hcod__x.is-listo { background: transparent; color: #094aff; font-size: 20px; }
 .hcod__t { margin: 16px 0 0; font-weight: 700; font-size: 30px; line-height: 40px; color: #094aff; }
 .hcod__d { margin: 6px 0 0; font-size: 16px; line-height: 24px; color: #5b6078; }
-.hcod__ind { display: flex; gap: 8px; align-items: flex-start; margin: 16px 0; font-weight: 700; font-size: 14px; line-height: 20px; color: #000; }
+.hcod__ind { display: flex; gap: 8px; align-items: flex-start; min-height: 40px; margin: 16px 0; font-weight: 700; font-size: 14px; line-height: 20px; color: #000; }
 .hcod__ind i { color: #084afe; font-size: 17px; line-height: 20px; width: 20px; text-align: center; flex: none; }
 .hcod__ind.is-ok { color: #12733e; animation: fadeIn .3s; }
 .hcod__ind.is-ok i { color: #156f3f; }
-.hcod__codigo { height: 72px; border-radius: 12px; background: #ebf0ff; display: grid; place-items: center; }
+.hcod__codigo { height: 72px; border-radius: 12px; background: #ebf0ff; display: grid; place-items: center; border: 1.5px dashed transparent; transition: border-color .3s .15s; }
+.hcod__fila .raspa { flex: 1; min-width: 0; }
+.hcod__fila.is-listo .hcod__codigo { border-color: #084afe; }
+.hcod__fila.is-listo .raspa__capa { transition: opacity .25s ease; }
 .hcod__codigo span { font-weight: 800; font-size: 22px; line-height: 28px; letter-spacing: 2px; color: #131252; }
-.hcod__fila { display: flex; gap: 8px; animation: pop .35s cubic-bezier(.3,1.4,.5,1); }
-.hcod__codigo.is-visible { flex: 1; border: 1.5px dashed #084afe; }
-.hcod__copiar { width: 64px; height: 72px; border-radius: 12px; border: 1.5px solid #084afe; color: #084afe; font-size: 22px; flex: none; }
+.hcod__fila { display: flex; }
+.hcod__copiar { width: 0; margin-left: 0; opacity: 0; overflow: hidden; height: 72px; border-radius: 12px; border: 1.5px solid #084afe; color: #084afe; font-size: 22px; flex: none; pointer-events: none;
+  transition: width .35s cubic-bezier(.2,.8,.2,1), margin-left .35s cubic-bezier(.2,.8,.2,1), opacity .25s .15s; }
+.hcod__fila.is-listo .hcod__copiar { width: 64px; margin-left: 8px; opacity: 1; pointer-events: auto; }
+/* El espacio del aviso y de «Descargar cupón» queda reservado desde el inicio: al revelar solo aparecen, la hoja no cambia de alto */
+.hcod__extra { opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .3s .1s, transform .3s .1s, visibility 0s .4s; }
+.hcod__extra.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .3s .1s, transform .3s .1s, visibility 0s; }
 .hcod__copiar:active { background: #ebf0ff; }
 .hcod__vig { display: flex; align-items: center; gap: 6px; margin: 16px 0 0; font-weight: 600; font-size: 13px; line-height: 16px; color: #5b6078; }
 .hcod__vig i { font-size: 14px; width: 16px; text-align: center; }
-.hcod__aviso { display: flex; gap: 8px; margin: 16px 0 0; padding: 12px; border-radius: 12px; background: #c7e7d6; font-weight: 600; font-size: 13px; line-height: 18px; color: #156f3f; animation: subir .35s cubic-bezier(.2,.8,.2,1); }
+.hcod__aviso { display: flex; gap: 8px; margin: 16px 0 0; padding: 12px; border-radius: 12px; background: #c7e7d6; font-weight: 600; font-size: 13px; line-height: 18px; color: #156f3f; }
 .hcod__aviso i { font-size: 16px; line-height: 18px; width: 20px; text-align: center; flex: none; }
 .hcod__acc { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
 .hcod__acc a.btn-primario { text-decoration: none; }
