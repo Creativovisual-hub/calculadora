@@ -1397,7 +1397,11 @@ p { margin: 0; }
 .priv__hdr--pegajoso { position: sticky; z-index: 6; --t: 0; --d: 72px; box-shadow: 0 10px 24px rgba(19,18,82, calc(.28 * var(--t))); }
 /* La fila de arriba queda quieta; el saludo sube con el scroll y se oculta bajo ella (recorte, sin escalar ni moverse aparte) */
 .priv__hdr--pegajoso .priv__top { position: relative; z-index: 1; transform: translateY(calc(var(--d) * var(--t))); }
-.priv__hdr--pegajoso .priv__perfil { clip-path: inset(max(0px, calc(var(--d) * var(--t) - 16px)) 0 0 0); }
+/* Se desvanece de forma suave al pasar bajo la fila del logo (borde difuminado, sin corte) */
+.priv__hdr--pegajoso .priv__perfil { opacity: calc(1 - var(--t) * 1.25);
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--d) * var(--t) - 16px), #000 calc(var(--d) * var(--t) + 20px));
+          mask-image: linear-gradient(to bottom, transparent calc(var(--d) * var(--t) - 16px), #000 calc(var(--d) * var(--t) + 20px)); }
+.priv__hdr--pegajoso { border-bottom-color: rgba(8,194,250, calc(.4 * (1 - var(--t)))); }
 .priv__acc { position: relative; }
 .priv__hdr--pegajoso.is-compacto .priv__perfil { pointer-events: none; }
 /* Home privado: tirar para actualizar (mismo indicador y velo que el público) */
