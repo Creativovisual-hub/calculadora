@@ -78,7 +78,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
       {velo}
 
       {faceId && !cargando && (<EnApp>
-        <div className="hf hf--velo" role="dialog" aria-modal="true" aria-label="Entra más rápido con Face ID">
+        <div className="hf hf--velo" role="dialog" aria-modal="true" aria-label="Entra más rápido con Face ID" onClick={(e) => { if (e.target === e.currentTarget && faceId !== 'permiso') { setFaceId(null); alFaceId?.(); } }}>
           <div className="hf__hoja hfid">
             <span className="hf__asa" />
             <span className="hfid__ico" aria-hidden>
