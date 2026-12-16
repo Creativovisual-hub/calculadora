@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useArrastrarCerrar } from '../ui/useArrastrarCerrar';
 import type { Nav } from '../App';
 import { useCarga, SkPrivado } from '../ui/Skeleton';
 import { EnApp } from '../ui/Comun';
@@ -30,6 +31,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
   // Tirar para actualizar (igual que el home público): el encabezado queda fijo y el contenido baja
   const scr = useRef<HTMLDivElement>(null);
   const { desplaza, indicador, velo } = useTirar(scr);
+  const arrastreFid = useArrastrarCerrar(() => { setFaceId(null); alFaceId?.(); }, faceId === 'oferta' && !cargando);
   useLayoutEffect(() => {
     const medir = () => {
       const b = filaTop.current, h = hdr.current; if (!b || !h) return;
@@ -79,7 +81,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
 
       {faceId && !cargando && (<EnApp>
         <div className="hf hf--velo" role="dialog" aria-modal="true" aria-label="Entra más rápido con Face ID" onClick={(e) => { if (e.target === e.currentTarget && faceId !== 'permiso') { setFaceId(null); alFaceId?.(); } }}>
-          <div className="hf__hoja hfid">
+          <div className="hf__hoja hfid" ref={arrastreFid}>
             <span className="hf__asa" />
             <span className="hfid__ico" aria-hidden>
               <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -203,11 +205,12 @@ function HojaWeb({ url, onCerrar }: { url: string; onCerrar: () => void }) {
     const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onCerrar(); };
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
   }, []);
+  const arrastre = useArrastrarCerrar(onCerrar);
   const sitio = url.replace(/^https?:\/\/(www\.)?/, '');
   return (
     <EnApp>
       <div className="hf hf--velo" onClick={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
-        <div className="hf__hoja salir" role="dialog" aria-modal="true" aria-labelledby="web-t" aria-describedby="web-d">
+        <div className="hf__hoja salir" ref={arrastre} role="dialog" aria-modal="true" aria-labelledby="web-t" aria-describedby="web-d">
           <span className="hf__asa" />
           <span className="salir__ico" aria-hidden><ExternalLink size={24} strokeWidth={1.75} /></span>
           <h2 id="web-t" className="salir__t">Abriremos nuestro portal web</h2>
@@ -222,6 +225,7 @@ function HojaWeb({ url, onCerrar }: { url: string; onCerrar: () => void }) {
 
 /* Confirmación antes de cerrar sesión: «Cerrar sesión» lleva al espacio público; «Cancelar» deja todo igual */
 function ConfirmarSalida({ onCancelar, onSalir }: { onCancelar: () => void; onSalir: () => void }) {
+  const arrastre = useArrastrarCerrar(onCancelar);
   const ok = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     ok.current?.focus();
@@ -231,7 +235,7 @@ function ConfirmarSalida({ onCancelar, onSalir }: { onCancelar: () => void; onSa
   return (
     <EnApp>
       <div className="hf hf--velo" onClick={(e) => { if (e.target === e.currentTarget) onCancelar(); }}>
-        <div className="hf__hoja salir" role="alertdialog" aria-modal="true" aria-labelledby="salir-t" aria-describedby="salir-d">
+        <div className="hf__hoja salir" ref={arrastre} role="alertdialog" aria-modal="true" aria-labelledby="salir-t" aria-describedby="salir-d">
           <span className="hf__asa" />
           <span className="salir__ico" aria-hidden><i className="fa-solid fa-arrow-right-from-bracket" /></span>
           <h2 id="salir-t" className="salir__t">¿Deseas cerrar sesión?</h2>

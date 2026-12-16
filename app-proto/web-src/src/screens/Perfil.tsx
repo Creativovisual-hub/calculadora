@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useArrastrarCerrar } from '../ui/useArrastrarCerrar';
 import { createPortal } from 'react-dom';
 import type { Nav } from '../App';
 import { Sk } from '../ui/Skeleton';
@@ -414,6 +415,7 @@ function CampoLista({ label, value, placeholder, onAbrir, error }: { label: stri
 
 /* Hoja inferior genérica: velo + hoja que sube */
 function Hoja({ children, onCerrar, etiqueta, cerrar }: { children: React.ReactNode; onCerrar: () => void; etiqueta: string; cerrar?: boolean }) {
+  const arrastre = useArrastrarCerrar(onCerrar);
   useEffect(() => {
     const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onCerrar(); };
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
@@ -421,7 +423,7 @@ function Hoja({ children, onCerrar, etiqueta, cerrar }: { children: React.ReactN
   return enApp(
     <div className="pf-modal" role="dialog" aria-modal="true" aria-label={etiqueta}>
       <div className="pf-modal__velo" onClick={onCerrar} />
-      <div className="pf-modal__hoja">
+      <div className="pf-modal__hoja" ref={arrastre}>
         <span className="pf-modal__asa" />
         {cerrar && <button className="pf-modal__x" aria-label="Cerrar" onClick={onCerrar}><i className="fa-solid fa-xmark" /></button>}
         {children}

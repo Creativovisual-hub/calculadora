@@ -63,6 +63,47 @@ export function Sucursales({ nav }: { nav: Nav }) {
     },
   };
   const [centrar, setCentrar] = useState(0);
+  // Arrastrar la hoja desde cualquier parte (no solo el asa): hacia abajo baja el listado; hacia arriba lo sube.
+  // En el listado, arrastrar hacia abajo solo mueve la hoja cuando la lista ya está arriba del todo; si no, la lista se desplaza.
+  const hoja = useRef<HTMLDivElement>(null);
+  const est = useRef({ nivel, vista, fase }); est.current = { nivel, vista, fase };
+  useEffect(() => {
+    const el = hoja.current; if (!el) return;
+    type N = 'baja' | 'media' | 'alta';
+    let y0 = 0, h0 = 0, h = 0, ult = 0, tUlt = 0, vel = 0, modo: '' | 'hoja' | 'nada' = 'nada';
+    const ini = (e: TouchEvent) => {
+      const s = est.current;
+      if (s.vista !== 'mapa' || s.fase !== 'listo' || e.touches.length !== 1 || (e.target as HTMLElement).closest('.hoja-suc__asa')) { modo = 'nada'; return; }
+      y0 = ult = e.touches[0].clientY; tUlt = e.timeStamp; vel = 0; h0 = h = alturas()[s.nivel]; modo = '';
+    };
+    const mover = (e: TouchEvent) => {
+      if (modo === 'nada') return;
+      const y = e.touches[0].clientY;
+      if (modo === '') {
+        const dy = y - y0; if (Math.abs(dy) < 8) return;
+        const cont = (e.target as HTMLElement).closest('.hoja-suc__cont') as HTMLElement | null;
+        const listaArriba = !cont || cont.scrollTop <= 0;
+        if (dy > 0 ? listaArriba : est.current.nivel !== 'alta') { modo = 'hoja'; y0 = y; (document.activeElement as HTMLElement | null)?.blur?.(); }
+        else { modo = 'nada'; return; }
+      }
+      e.preventDefault();
+      const a = alturas(); h = Math.min(a.alta, Math.max(110, h0 - (y - y0))); setArrastre(h);
+      const dt = e.timeStamp - tUlt; if (dt > 0) vel = (y - ult) / dt; ult = y; tUlt = e.timeStamp;
+    };
+    const fin = () => {
+      if (modo !== 'hoja') { modo = 'nada'; return; }
+      modo = 'nada'; const a = alturas(); const orden: N[] = ['baja', 'media', 'alta'];
+      let k: N;
+      if (vel > 0.4) k = [...orden].reverse().find((n) => a[n] < h - 4) ?? 'baja';
+      else if (vel < -0.4) k = orden.find((n) => a[n] > h + 4) ?? 'alta';
+      else k = orden.reduce((m, n) => (Math.abs(a[n] - h) < Math.abs(a[m] - h) ? n : m), 'media' as N);
+      setArrastre(null); setNivel(k);
+    };
+    el.addEventListener('touchstart', ini, { passive: true });
+    el.addEventListener('touchmove', mover, { passive: false });
+    el.addEventListener('touchend', fin); el.addEventListener('touchcancel', fin);
+    return () => { el.removeEventListener('touchstart', ini); el.removeEventListener('touchmove', mover); el.removeEventListener('touchend', fin); el.removeEventListener('touchcancel', fin); };
+  }, [fase, vista]);
 
   useEffect(() => { nav.barra(fase !== 'sinPermiso'); return () => nav.barra(true); }, [fase]);
   useEffect(() => {
@@ -117,7 +158,7 @@ export function Sucursales({ nav }: { nav: Nav }) {
               <button className="btn-texto" onClick={() => { setVista('lista'); setFase('listo'); }}>Continuar sin ubicación</button>
             </div>
           ) : (
-            <div className={'hoja-suc' + (vista === 'lista' && fase === 'listo' ? ' is-lista' : ` is-${nivel}`) + (fase === 'permiso' ? ' is-permiso' : '') + (arrastre !== null ? ' is-arrastre' : '')}
+            <div ref={hoja} className={'hoja-suc' + (vista === 'lista' && fase === 'listo' ? ' is-lista' : ` is-${nivel}`) + (fase === 'permiso' ? ' is-permiso' : '') + (arrastre !== null ? ' is-arrastre' : '')}
               style={vista === 'mapa' && fase !== 'permiso' ? { height: arrastre ?? alturas()[nivel] } : undefined}>
               {vista === 'mapa' && <button className="hoja-suc__asa" aria-label={nivel === 'baja' ? 'Subir listado' : 'Bajar listado para ver el mapa'} {...asa}><i /></button>}
               <div className="hoja-suc__cab">

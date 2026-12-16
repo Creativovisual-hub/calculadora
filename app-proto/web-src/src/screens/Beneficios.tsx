@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useArrastrarCerrar } from '../ui/useArrastrarCerrar';
 import type { Nav } from '../App';
 import { Carrusel as CarruselBanners } from '../ui/Carrusel';
 import { useTirar } from '../ui/useTirar';
@@ -120,10 +121,11 @@ function HojaFiltros({ cat, base, filtro, onAplicar, onCerrar }: { cat: Cat; bas
   const [f, setF] = useState<Filtro>(filtro);
   const subs = SUBCATS[cat] ?? Array.from(new Set(base.map((b) => b.sub).filter(Boolean) as string[]));
   const n = aplicar(base, f).length;
+  const arrastre = useArrastrarCerrar(onCerrar);
   const algo = !!f.region || f.subs.length > 0;
   return (
     <EnApp><div className="hf" role="dialog" aria-modal="true" aria-label="Filtrar beneficios" onClick={onCerrar}>
-      <div className="hf__hoja" onClick={(e) => e.stopPropagation()}>
+      <div className="hf__hoja" ref={arrastre} onClick={(e) => e.stopPropagation()}>
         <span className="hf__asa" />
         <div className="hf__cab">
           <div><p className="hf__t">Filtrar beneficios</p><p className="hf__s">Categoría {catDe(cat).t}</p></div>
@@ -406,13 +408,14 @@ function Grilla({ lista, ctx, onVacio, conFiltros }: { lista: Beneficio[]; ctx: 
 
 /* ---------- Hojas del detalle ---------- */
 function Hoja({ label, onCerrar, children, className }: { label: string; onCerrar: () => void; children: React.ReactNode; className?: string }) {
+  const arrastre = useArrastrarCerrar(onCerrar);
   useEffect(() => {
     const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onCerrar(); };
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
   }, [onCerrar]);
   return (
     <EnApp><div className="hf hf--velo" role="dialog" aria-modal="true" aria-label={label} onClick={onCerrar}>
-      <div className={'hf__hoja ' + (className ?? '')} onClick={(e) => e.stopPropagation()}>
+      <div className={'hf__hoja ' + (className ?? '')} ref={arrastre} onClick={(e) => e.stopPropagation()}>
         <span className="hf__asa" />
         {children}
       </div>
