@@ -92,7 +92,7 @@ export function Sucursales({ nav }: { nav: Nav }) {
       {fase === 'cargando' ? <Esqueleto /> : (
         <div className="suc__zona" ref={zona}>
           {mostrarMapa && (
-            <Mapa ubic={fase === 'listo' && ubic} pins={fase === 'listo'} centrar={centrar} onPin={setDetalle} />
+            <Mapa ubic={fase === 'listo' && ubic} pins={fase === 'listo'} centrar={centrar} onPin={setDetalle} onTocar={() => { if (fase === 'listo' && vista === 'mapa') setNivel('baja'); }} />
           )}
 
           <div className="suc__ctrl">
@@ -167,11 +167,12 @@ export function Sucursales({ nav }: { nav: Nav }) {
 }
 
 /* Mapa ilustrado de ejemplo: se arrastra, se acerca con los dedos y cada pin abre su sucursal */
-function Mapa({ ubic, pins, centrar, onPin }: { ubic: boolean; pins: boolean; centrar: number; onPin: (s: Suc) => void }) {
+function Mapa({ ubic, pins, centrar, onPin, onTocar }: { ubic: boolean; pins: boolean; centrar: number; onPin: (s: Suc) => void; onTocar?: () => void }) {
   const div = useRef<HTMLDivElement>(null);
   const mapa = useRef<L.Map | null>(null);
   const capa = useRef<L.LayerGroup | null>(null);
   const alPin = useRef(onPin); alPin.current = onPin;
+  const alTocar = useRef(onTocar); alTocar.current = onTocar;
   useEffect(() => {
     const limites = L.latLngBounds([0, 0], [MH, MW]);
     const m = L.map(div.current!, {
@@ -181,6 +182,8 @@ function Mapa({ ubic, pins, centrar, onPin }: { ubic: boolean; pins: boolean; ce
     L.imageOverlay(`${S}mapa-ilustrado.svg`, limites).addTo(m);
     capa.current = L.layerGroup().addTo(m);
     mapa.current = m;
+    // Tocar o mover el mapa baja la hoja para dejarlo a la vista (como en Google Maps); los pines no cuentan
+    m.on('click dragstart', () => alTocar.current?.());
     // La pantalla entra con una transición: se recalcula el tamaño cuando ya está en su lugar
     const t = setTimeout(() => m.invalidateSize(), 450);
     const ro = new ResizeObserver(() => m.invalidateSize());
