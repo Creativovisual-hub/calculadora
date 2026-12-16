@@ -133,7 +133,7 @@ export function Sucursales({ nav }: { nav: Nav }) {
       {fase === 'cargando' ? <Esqueleto /> : (
         <div className="suc__zona" ref={zona}>
           {mostrarMapa && (
-            <Mapa ubic={fase === 'listo' && ubic} pins={fase === 'listo'} centrar={centrar} onPin={setDetalle} onTocar={() => { if (fase === 'listo' && vista === 'mapa') setNivel('baja'); }} />
+            <Mapa ubic={fase === 'listo' && ubic} pins={fase === 'listo'} centrar={centrar} onPin={setDetalle} onTocar={() => { if (fase === 'listo' && vista === 'mapa' && nivel === 'alta') setNivel('media'); }} />
           )}
 
           <div className="suc__ctrl">
@@ -223,7 +223,7 @@ function Mapa({ ubic, pins, centrar, onPin, onTocar }: { ubic: boolean; pins: bo
     L.imageOverlay(`${S}mapa-ilustrado.svg`, limites).addTo(m);
     capa.current = L.layerGroup().addTo(m);
     mapa.current = m;
-    // Tocar o mover el mapa baja la hoja para dejarlo a la vista (como en Google Maps); los pines no cuentan
+    // Tocar o mover el mapa deja la hoja a media altura si estaba arriba (los pines no cuentan)
     m.on('click dragstart', () => alTocar.current?.());
     // La pantalla entra con una transición: se recalcula el tamaño cuando ya está en su lugar
     const t = setTimeout(() => m.invalidateSize(), 450);
