@@ -154,9 +154,9 @@ export default function App() {
     if (i === n - 2 && anim === 'push') return 'pg pg--atras';
     return 'pg pg--oculta';
   };
-  // Barra inferior global: pestaña según la pantalla de arriba
+  // Barra inferior global: pestaña según la pantalla de arriba (el detalle de un beneficio va sin barra)
   const top = stack[n - 1].r;
-  const TAB: Partial<Record<Route, Tab>> = { home: 'inicio', privado: 'inicio', beneficios: 'beneficios', beneficio: 'beneficios', sucursales: 'sucursales' };
+  const TAB: Partial<Record<Route, Tab>> = { home: 'inicio', privado: 'inicio', beneficios: 'beneficios', sucursales: 'sucursales' };
   const tabActiva = TAB[top];
   const irTab = (t: Tab) => {
     if (t === tabActiva && n === 1) return;
