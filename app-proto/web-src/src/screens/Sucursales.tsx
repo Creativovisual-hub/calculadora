@@ -48,12 +48,20 @@ export function Sucursales({ nav }: { nav: Nav }) {
   const [arrastre, setArrastre] = useState<number | null>(null);
   const zona = useRef<HTMLDivElement>(null);
   const ini = useRef<{ y: number; h: number } | null>(null);
-  const alturas = () => { const z = zona.current?.clientHeight ?? 700; return { baja: 150, media: Math.round(z * 0.46), alta: z - 72 }; };
+  const hoja = useRef<HTMLDivElement>(null);
+  // Mínimo: se ven el título y el buscador justo sobre la barra de navegación
+  const minima = () => {
+    const z = zona.current, cab = hoja.current?.querySelector<HTMLElement>('.hoja-suc__cab'), barra = document.querySelector<HTMLElement>('.navbar');
+    if (!z || !cab) return 190;
+    const tapa = barra ? Math.max(0, z.getBoundingClientRect().bottom - barra.getBoundingClientRect().top) : 0;
+    return Math.round(cab.offsetTop + cab.offsetHeight + 12 + tapa);
+  };
+  const alturas = () => { const z = zona.current?.clientHeight ?? 700; const alta = z - 72, baja = Math.min(minima(), alta - 160); return { baja, media: Math.min(alta - 60, Math.max(Math.round(z * 0.46), baja + 100)), alta }; };
   const hojaAlta = nivel === 'alta';
   const setHojaAlta = (v: boolean) => setNivel(v ? 'alta' : 'media');
   const asa = {
     onPointerDown: (e: React.PointerEvent) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); ini.current = { y: e.clientY, h: alturas()[nivel] }; },
-    onPointerMove: (e: React.PointerEvent) => { if (!ini.current) return; const a = alturas(); setArrastre(Math.min(a.alta, Math.max(110, ini.current.h - (e.clientY - ini.current.y)))); },
+    onPointerMove: (e: React.PointerEvent) => { if (!ini.current) return; const a = alturas(); setArrastre(Math.min(a.alta, Math.max(a.baja, ini.current.h - (e.clientY - ini.current.y)))); },
     onPointerUp: (e: React.PointerEvent) => {
       const s0 = ini.current; ini.current = null; if (!s0) return;
       const a = alturas(); const h = arrastre ?? s0.h; setArrastre(null);
@@ -66,7 +74,6 @@ export function Sucursales({ nav }: { nav: Nav }) {
   // Arrastre de la hoja (además del asa):
   // · Desde el título o el buscador: arrastrar sube o baja la hoja directamente.
   // · En el listado: deslizar hace scroll normal; mantener presionado ~0,35 s «agarra» la hoja y al mover el dedo sube o baja.
-  const hoja = useRef<HTMLDivElement>(null);
   const [agarrada, setAgarrada] = useState(false);
   const est = useRef({ nivel, vista, fase }); est.current = { nivel, vista, fase };
   useEffect(() => {
@@ -93,7 +100,7 @@ export function Sucursales({ nav }: { nav: Nav }) {
       if (modo === 'agarrada') { e.preventDefault(); if (Math.abs(y - y0) < 3) return; modo = 'hoja'; y0 = y; }
       if (modo === 'directo') { if (Math.abs(y - y0) < 8) return; modo = 'hoja'; y0 = y; (document.activeElement as HTMLElement | null)?.blur?.(); }
       e.preventDefault();
-      const a = alturas(); h = Math.min(a.alta, Math.max(110, h0 - (y - y0))); setArrastre(h);
+      const a = alturas(); h = Math.min(a.alta, Math.max(a.baja, h0 - (y - y0))); setArrastre(h);
       const dt = e.timeStamp - tUlt; if (dt > 0) vel = (y - ult) / dt; ult = y; tUlt = e.timeStamp;
     };
     const fin = () => {
