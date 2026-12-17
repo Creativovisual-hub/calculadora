@@ -457,6 +457,13 @@ p { margin: 0; }
 .hoja-suc.is-lista { box-shadow: none; padding-top: 0; }
 .hoja-suc.is-permiso { height: 219px; }
 .hoja-suc.is-arrastre { transition: none; }
+/* Mantener presionado el listado «agarra» la hoja: se levanta un poco y el asa se marca */
+.hoja-suc { -webkit-touch-callout: none; }
+.hoja-suc__cont { -webkit-user-select: none; user-select: none; }
+.hoja-suc.is-agarrada { box-shadow: 0 -10px 36px rgba(19,18,82,.28); }
+.hoja-suc.is-agarrada .hoja-suc__asa i { width: 56px; background: #084afe; transition: width .15s, background .15s; }
+@media (prefers-reduced-motion: no-preference) { .hoja-suc.is-agarrada { animation: agarrar .18s ease-out; } }
+@keyframes agarrar { 50% { transform: translateY(-4px); } }
 .hoja-suc__asa { touch-action: none; cursor: grab; }
 .hoja-suc__asa { height: 24px; margin-top: -8px; width: 100%; display: grid; place-items: center; flex: none; margin-bottom: -4px; }
 .hoja-suc__asa i { width: 40px; height: 4px; border-radius: 4px; background: #c5c5c5; }

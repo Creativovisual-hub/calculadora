@@ -63,46 +63,58 @@ export function Sucursales({ nav }: { nav: Nav }) {
     },
   };
   const [centrar, setCentrar] = useState(0);
-  // Arrastrar la hoja desde cualquier parte (no solo el asa): hacia abajo baja el listado; hacia arriba lo sube.
-  // En el listado, arrastrar hacia abajo solo mueve la hoja cuando la lista ya está arriba del todo; si no, la lista se desplaza.
+  // Arrastre de la hoja (además del asa):
+  // · Desde el título o el buscador: arrastrar sube o baja la hoja directamente.
+  // · En el listado: deslizar hace scroll normal; mantener presionado ~0,35 s «agarra» la hoja y al mover el dedo sube o baja.
   const hoja = useRef<HTMLDivElement>(null);
+  const [agarrada, setAgarrada] = useState(false);
   const est = useRef({ nivel, vista, fase }); est.current = { nivel, vista, fase };
   useEffect(() => {
     const el = hoja.current; if (!el) return;
     type N = 'baja' | 'media' | 'alta';
-    let y0 = 0, h0 = 0, h = 0, ult = 0, tUlt = 0, vel = 0, modo: '' | 'hoja' | 'nada' = 'nada';
+    let y0 = 0, x0 = 0, h0 = 0, h = 0, ult = 0, tUlt = 0, vel = 0, timer = 0;
+    let modo: 'nada' | 'directo' | 'espera' | 'agarrada' | 'hoja' = 'nada';
+    const soltarAgarre = () => { window.clearTimeout(timer); setAgarrada(false); };
+    // Tras agarrar la hoja, el «click» que genera el navegador al soltar no debe abrir la sucursal de abajo
+    const anularClick = () => { const f = (e: Event) => { e.stopPropagation(); e.preventDefault(); }; el.addEventListener('click', f, { capture: true, once: true }); window.setTimeout(() => el.removeEventListener('click', f, { capture: true }), 400); };
     const ini = (e: TouchEvent) => {
       const s = est.current;
       if (s.vista !== 'mapa' || s.fase !== 'listo' || e.touches.length !== 1 || (e.target as HTMLElement).closest('.hoja-suc__asa')) { modo = 'nada'; return; }
-      y0 = ult = e.touches[0].clientY; tUlt = e.timeStamp; vel = 0; h0 = h = alturas()[s.nivel]; modo = '';
+      y0 = ult = e.touches[0].clientY; x0 = e.touches[0].clientX; tUlt = e.timeStamp; vel = 0; h0 = h = alturas()[s.nivel];
+      if ((e.target as HTMLElement).closest('.hoja-suc__cont')) {
+        modo = 'espera';
+        timer = window.setTimeout(() => { if (modo !== 'espera') return; modo = 'agarrada'; setAgarrada(true); navigator.vibrate?.(10); }, 350);
+      } else modo = 'directo';
     };
     const mover = (e: TouchEvent) => {
       if (modo === 'nada') return;
-      const y = e.touches[0].clientY;
-      if (modo === '') {
-        const dy = y - y0; if (Math.abs(dy) < 8) return;
-        const cont = (e.target as HTMLElement).closest('.hoja-suc__cont') as HTMLElement | null;
-        const listaArriba = !cont || cont.scrollTop <= 0;
-        if (dy > 0 ? listaArriba : est.current.nivel !== 'alta') { modo = 'hoja'; y0 = y; (document.activeElement as HTMLElement | null)?.blur?.(); }
-        else { modo = 'nada'; return; }
-      }
+      const y = e.touches[0].clientY, x = e.touches[0].clientX;
+      if (modo === 'espera') { if (Math.abs(y - y0) > 8 || Math.abs(x - x0) > 8) { window.clearTimeout(timer); modo = 'nada'; } return; }
+      if (modo === 'agarrada') { e.preventDefault(); if (Math.abs(y - y0) < 3) return; modo = 'hoja'; y0 = y; }
+      if (modo === 'directo') { if (Math.abs(y - y0) < 8) return; modo = 'hoja'; y0 = y; (document.activeElement as HTMLElement | null)?.blur?.(); }
       e.preventDefault();
       const a = alturas(); h = Math.min(a.alta, Math.max(110, h0 - (y - y0))); setArrastre(h);
       const dt = e.timeStamp - tUlt; if (dt > 0) vel = (y - ult) / dt; ult = y; tUlt = e.timeStamp;
     };
     const fin = () => {
-      if (modo !== 'hoja') { modo = 'nada'; return; }
-      modo = 'nada'; const a = alturas(); const orden: N[] = ['baja', 'media', 'alta'];
+      const m = modo; modo = 'nada'; soltarAgarre();
+      if (m === 'agarrada') { anularClick(); return; }
+      if (m !== 'hoja') return;
+      anularClick();
+      const a = alturas(); const orden: N[] = ['baja', 'media', 'alta'];
       let k: N;
       if (vel > 0.4) k = [...orden].reverse().find((n) => a[n] < h - 4) ?? 'baja';
       else if (vel < -0.4) k = orden.find((n) => a[n] > h + 4) ?? 'alta';
-      else k = orden.reduce((m, n) => (Math.abs(a[n] - h) < Math.abs(a[m] - h) ? n : m), 'media' as N);
+      else k = orden.reduce((mm, n) => (Math.abs(a[n] - h) < Math.abs(a[mm] - h) ? n : mm), 'media' as N);
       setArrastre(null); setNivel(k);
     };
+    // Mantener presionado no debe abrir el menú contextual ni seleccionar texto
+    const menu = (e: Event) => { if (modo === 'agarrada' || modo === 'hoja') e.preventDefault(); };
     el.addEventListener('touchstart', ini, { passive: true });
     el.addEventListener('touchmove', mover, { passive: false });
     el.addEventListener('touchend', fin); el.addEventListener('touchcancel', fin);
-    return () => { el.removeEventListener('touchstart', ini); el.removeEventListener('touchmove', mover); el.removeEventListener('touchend', fin); el.removeEventListener('touchcancel', fin); };
+    el.addEventListener('contextmenu', menu);
+    return () => { soltarAgarre(); el.removeEventListener('touchstart', ini); el.removeEventListener('touchmove', mover); el.removeEventListener('touchend', fin); el.removeEventListener('touchcancel', fin); el.removeEventListener('contextmenu', menu); };
   }, [fase, vista]);
 
   useEffect(() => { nav.barra(fase !== 'sinPermiso'); return () => nav.barra(true); }, [fase]);
@@ -158,7 +170,7 @@ export function Sucursales({ nav }: { nav: Nav }) {
               <button className="btn-texto" onClick={() => { setVista('lista'); setFase('listo'); }}>Continuar sin ubicación</button>
             </div>
           ) : (
-            <div ref={hoja} className={'hoja-suc' + (vista === 'lista' && fase === 'listo' ? ' is-lista' : ` is-${nivel}`) + (fase === 'permiso' ? ' is-permiso' : '') + (arrastre !== null ? ' is-arrastre' : '')}
+            <div ref={hoja} className={'hoja-suc' + (vista === 'lista' && fase === 'listo' ? ' is-lista' : ` is-${nivel}`) + (fase === 'permiso' ? ' is-permiso' : '') + (arrastre !== null ? ' is-arrastre' : '') + (agarrada ? ' is-agarrada' : '')}
               style={vista === 'mapa' && fase !== 'permiso' ? { height: arrastre ?? alturas()[nivel] } : undefined}>
               {vista === 'mapa' && <button className="hoja-suc__asa" aria-label={nivel === 'baja' ? 'Subir listado' : 'Bajar listado para ver el mapa'} {...asa}><i /></button>}
               <div className="hoja-suc__cab">
