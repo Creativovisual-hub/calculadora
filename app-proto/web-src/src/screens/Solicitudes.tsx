@@ -143,7 +143,19 @@ export function MisSolicitudes({ nav, ctx, activo }: { nav: Nav; ctx: SolCtx; ac
       <main className="sl__cont">
         {ctx.sols.length === 0 ? (
           <div className="sl-vacio">
-            <span className="sl-vacio__picto" aria-hidden><i className="fa-solid fa-clipboard-list" /></span>
+            <span className="sl-vacio__picto" aria-hidden>
+              <svg viewBox="0 0 120 120" className="sl-picto">
+                <g className="sl-picto__hoja">
+                  <rect x="33" y="24" width="54" height="72" rx="9" fill="#fff" stroke="#094aff" strokeWidth="3.5" />
+                  <rect x="47" y="17" width="26" height="14" rx="5" fill="#e6edff" stroke="#094aff" strokeWidth="3.5" />
+                  <path className="sl-picto__l sl-picto__l1" d="M45 46h30" /><path className="sl-picto__l sl-picto__l2" d="M45 58h22" /><path className="sl-picto__l sl-picto__l3" d="M45 70h26" />
+                  <rect className="sl-picto__sello" x="45" y="78" width="30" height="8" rx="4" fill="#094aff" />
+                </g>
+                <g className="sl-picto__lupa"><circle cx="86" cy="80" r="11" fill="#e6edff" stroke="#131252" strokeWidth="3.5" /><path d="M94 88l8 8" stroke="#131252" strokeWidth="4" strokeLinecap="round" /></g>
+                <path className="sl-picto__chispa sl-picto__c1" d="M24 36l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#3ec5f5" />
+                <path className="sl-picto__chispa sl-picto__c2" d="M96 26l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#094aff" />
+              </svg>
+            </span>
             <h2 className="sl-vacio__t">Aún no tienes solicitudes</h2>
             <p className="sl-vacio__d">Aquí podrás revisar el estado y hacer seguimiento a todas tus solicitudes.</p>
           </div>
@@ -302,14 +314,19 @@ export function FormSolicitud({ nav, ctx, p, activo }: { nav: Nav; ctx: SolCtx; 
   return (
     <div className="screen pf sl">
       <Cabecera titulo="Nueva solicitud" onVolver={volver} />
-      <div className="sl-avance" role="progressbar" aria-label="Avance" aria-valuemin={1} aria-valuemax={2} aria-valuenow={paso} aria-valuetext={`Paso ${paso} de 2`}>
+      <div className="sl-avance" aria-hidden>
         <span className="on" /><span className={paso === 2 ? 'on' : ''} />
       </div>
       {paso === 1 ? (
-        <main key="p1" className="sl__cont sl-paso-anim">
+        <main key="p1" className="sl__cont sl__cont--form sl-paso-anim">
           <div className="sl-intro">
-            <h2 ref={titulo1} tabIndex={-1} className="sl-h sl-h--s">¿Cómo te podemos ayudar?</h2>
-            <p>Sobre <b>«{item}»</b> · <button className="sl-link sl-link--in" onClick={nav.back}>Cambiar tema</button></p>
+            <h2 ref={titulo1} tabIndex={-1} className="sl-h sl-h--s"><span className="sr-only">Paso 1 de 2. </span>¿Cómo te podemos ayudar?</h2>
+            <p>Elige la opción que mejor te represente.</p>
+          </div>
+          <div className="sl-elegido">
+            <span className="sl-tipo__ico is-on" aria-hidden><i className={tema.i} /></span>
+            <span><small>{tema.t} · {grupo}</small><b>{item}</b></span>
+            <button className="sl-link" onClick={nav.back} aria-label={`Cambiar tema: ${item}`}>Cambiar</button>
           </div>
           <fieldset className="sl-campo">
             <legend className="sr-only">Elige una opción</legend>
@@ -327,9 +344,9 @@ export function FormSolicitud({ nav, ctx, p, activo }: { nav: Nav; ctx: SolCtx; 
           <p className="sl-tranqui"><i className="fa-regular fa-clock" aria-hidden />Toma menos de 2 minutos. Te respondemos en 5 días hábiles.</p>
         </main>
       ) : (
-        <main key="p2" className="sl__cont sl-paso-anim">
+        <main key="p2" className="sl__cont sl__cont--form sl-paso-anim">
           <div className="sl-intro">
-            <h2 ref={titulo2} tabIndex={-1} className="sl-h sl-h--s">{tipoSel?.h ?? 'Cuéntanos más'}</h2>
+            <h2 ref={titulo2} tabIndex={-1} className="sl-h sl-h--s"><span className="sr-only">Paso 2 de 2. </span>{tipoSel?.h ?? 'Cuéntanos más'}</h2>
             <p>Con tus palabras, sin apuro.</p>
           </div>
           <div className="sl-resumen">
