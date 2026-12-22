@@ -79,13 +79,23 @@ export default function App() {
   const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido'];
   const arribaAzul = AZUL.includes(stack[stack.length - 1].r);
   const arribaGris = ['perfil', 'medioPago', 'solicitudes', 'solNueva', 'solTema', 'solForm', 'solEnviada', 'solDetalle'].includes(stack[stack.length - 1].r);
+  // Con el teclado abierto (un campo de texto con foco) el fondo que asoma al moverse la pantalla es blanco, como en las apps nativas
+  const [teclado, setTeclado] = useState(false);
   useEffect(() => {
-    const color = arribaAzul ? '#191467' : arribaGris ? '#f4f4f8' : '#ffffff';
+    const esCampo = (el: EventTarget | null) => el instanceof HTMLTextAreaElement
+      || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'range', 'file', 'button', 'submit'].includes(el.type));
+    const entra = (e: FocusEvent) => { if (esCampo(e.target)) setTeclado(true); };
+    const sale = (e: FocusEvent) => { if (!esCampo(e.relatedTarget)) setTeclado(false); };
+    addEventListener('focusin', entra); addEventListener('focusout', sale);
+    return () => { removeEventListener('focusin', entra); removeEventListener('focusout', sale); };
+  }, []);
+  useEffect(() => {
+    const color = teclado ? (arribaGris ? '#f4f4f8' : '#ffffff') : arribaAzul ? '#191467' : arribaGris ? '#f4f4f8' : '#ffffff';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
     // La zona de la hora muestra el fondo de la página: mismo color que la parte de arriba de la pantalla
     document.documentElement.style.backgroundColor = color;
     document.body.style.backgroundColor = color;
-  }, [arribaAzul, arribaGris]);
+  }, [arribaAzul, arribaGris, teclado]);
   // Botón/gesto "atrás" del teléfono
   useEffect(() => { const f = () => back(); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, [back]);
 
