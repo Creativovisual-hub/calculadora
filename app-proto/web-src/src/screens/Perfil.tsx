@@ -365,9 +365,7 @@ export function MiPerfil({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; activ
               <span className="pf-dato__txt"><span className="pf-dato__l">Dirección</span><span className="pf-dato__v">{fmtDom(datos.dom) || 'Sin dirección'}</span></span>
             </li>
           </ul>
-        </section>
-
-        <section className="pf-card">
+          <div className="pf-card__sep" role="presentation" />
           <h2 className="pf-card__h pf-card__h--solo">Cuentas bancarias</h2>
           <p className="pf-card__sub">Aquí te depositamos tus pagos y beneficios.</p>
           {cuentas.length === 0
@@ -387,8 +385,8 @@ export function MiPerfil({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; activ
               </ul>
             )}
           {cuentas.length > 0 && !datos.sel && <p className="pf-nota"><i className="fa-solid fa-circle-info" />Aún no eliges dónde recibir tus pagos.</p>}
+          <button className="pf-btn-editar" onClick={abrirEdicion}><i className="fa-regular fa-pen-to-square" />Editar mis datos</button>
         </section>
-        <button className="pf-btn-editar pf-btn-editar--unico" onClick={abrirEdicion}><i className="fa-regular fa-pen-to-square" />Editar mis datos</button>
         </>}
       </main>
     </div>
@@ -1057,10 +1055,10 @@ function SkTarjetas() {
     <div className="sk-col pf-sk" aria-busy="true" aria-label="Cargando">
       <div className="pf-card"><Sk w="55%" h={20} r={6} />
         {[0, 1, 2].map((k) => <div key={k} className="pf-sk__fila"><Sk w={24} h={24} r={12} /><div className="pf-sk__txt"><Sk w="40%" h={12} r={6} /><Sk w="75%" h={14} r={6} /></div></div>)}
-        <Sk h={44} r={22} style={{ marginTop: 10 }} />
-      </div>
-      <div className="pf-card"><Sk w="45%" h={20} r={6} /><Sk w="70%" h={14} r={6} />
+        <div className="pf-card__sep" />
+        <Sk w="45%" h={20} r={6} /><Sk w="70%" h={14} r={6} />
         <div className="pf-sk__fila"><Sk w={24} h={24} r={12} /><div className="pf-sk__txt"><Sk w="35%" h={12} r={6} /><Sk w="60%" h={14} r={6} /></div></div>
+        <Sk h={44} r={22} style={{ marginTop: 10 }} />
       </div>
     </div>
   );
