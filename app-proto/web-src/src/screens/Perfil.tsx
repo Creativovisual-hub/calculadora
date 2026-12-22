@@ -999,7 +999,7 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
           </div>
           <div className="pf-card__sep" role="presentation" />
           <h2 className="pf-card__h pf-card__h--solo">Cuentas bancarias</h2>
-          <p className="pf-card__sub">Elige en cuál quieres recibir tus pagos. Agregar o eliminar una cuenta se confirma al momento con tu huella o rostro.</p>
+          <p className="pf-card__sub">Elige en cuál quieres recibir tus pagos.</p>
           <GestorCuentas ctx={ctx} activo={activo} sel={sel} setSel={setSel} alElegir={(c) => setSel(c.id)} />
         </section>
         <div className="pf-acciones">
