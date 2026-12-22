@@ -213,7 +213,7 @@ const detalleFila = (c: Cuenta, sel: boolean) => {
 };
 
 /* ---------- piezas comunes ---------- */
-function Encabezado({ titulo, onVolver }: { titulo: string; onVolver: () => void }) {
+export function Encabezado({ titulo, onVolver }: { titulo: string; onVolver: () => void }) {
   return (
     <header className="pf-hdr">
       <button className="pf-hdr__volver" aria-label="Volver" onClick={onVolver}><img src={`${A}flecha.svg`} alt="" /></button>
@@ -294,7 +294,7 @@ function Identidad({ ctx }: { ctx: PerfilCtx }) {
   );
 }
 
-function AvisoCambio({ aviso, onCerrar }: { aviso: Aviso; onCerrar: () => void }) {
+export function AvisoCambio({ aviso, onCerrar }: { aviso: Aviso; onCerrar: () => void }) {
   useEffect(() => {
     if (!aviso || aviso.tipo !== 'ok') return;
     const t = setTimeout(onCerrar, 4000);
@@ -408,7 +408,7 @@ function CampoLista({ label, value, placeholder, onAbrir, error }: { label: stri
 }
 
 /* Hoja inferior genérica: velo + hoja que sube */
-function Hoja({ children, onCerrar, etiqueta, cerrar }: { children: React.ReactNode; onCerrar: () => void; etiqueta: string; cerrar?: boolean }) {
+export function Hoja({ children, onCerrar, etiqueta, cerrar }: { children: React.ReactNode; onCerrar: () => void; etiqueta: string; cerrar?: boolean }) {
   const arrastre = useArrastrarCerrar(onCerrar);
   useEffect(() => {
     const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onCerrar(); };

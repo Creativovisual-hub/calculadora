@@ -11,7 +11,7 @@ import { HeartPulse, CircleDollarSign, ShieldCheck, PiggyBank, Sun, FileText, Us
 const A = '/a/priv/';
 
 /* Home privado (Figma · 1_Bienvenida HOME): aviso de datos, banner, accesos directos y beneficios para ti. */
-export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Nav; perfil: DatosPerfil; onCerrarSesion: () => void; alFaceId?: () => void }) {
+export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitudes = 0 }: { nav: Nav; perfil: DatosPerfil; onCerrarSesion: () => void; alFaceId?: () => void; nSolicitudes?: number }) {
   const cargando = useCarga(700);
   // Tras crear la clave desde la vitrina: ofrece Face ID y luego vuelve al beneficio
   const [faceId, setFaceId] = useState<'oferta' | 'permiso' | null>(alFaceId ? 'oferta' : null);
@@ -110,6 +110,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId }: { nav: Na
       </EnApp>)}
 
       {menu && <Drawer perfil={perfil} onCerrar={() => { setMenu(false); btnMenu.current?.focus(); }}
+        nSolicitudes={nSolicitudes} onSolicitudes={() => { setMenu(false); nav.push('solicitudes'); }}
         onPerfil={() => { setMenu(false); nav.push('perfil'); }} onCerrarSesion={() => { setMenu(false); setSalir(true); }} />}
 
       {salir && <ConfirmarSalida onCancelar={() => { setSalir(false); btnMenu.current?.focus(); }} onSalir={() => { setSalir(false); onCerrarSesion(); }} />}
@@ -258,7 +259,7 @@ const AJUSTES = [
   { t: 'Configuración', i: 'fa-solid fa-sliders' },
   { t: 'Centro de ayuda', i: 'fa-regular fa-circle-question' },
 ];
-function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion }: { perfil: DatosPerfil; onCerrar: () => void; onPerfil: () => void; onCerrarSesion: () => void }) {
+function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitudes, nSolicitudes = 0 }: { perfil: DatosPerfil; onCerrar: () => void; onPerfil: () => void; onCerrarSesion: () => void; onSolicitudes: () => void; nSolicitudes?: number }) {
   // Entra y sale con transición (misma curva en ambos sentidos) y se puede cerrar deslizando hacia la derecha
   const [abierto, setAbierto] = useState(false);
   const [arrastre, setArrastre] = useState(0);
@@ -311,8 +312,10 @@ function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion }: { perfil: DatosP
   const avisar = (t: string) => { setPronto(t); clearTimeout(tPronto.current); tPronto.current = window.setTimeout(() => setPronto(''), 2200); };
   const fila = (o: { t: string; i: string }) => (
     <li key={o.t}>
-      <button className="dw__op" onClick={() => avisar(o.t)}>
-        <i className={o.i + ' dw__ico'} aria-hidden /><span>{o.t}</span><i className="fa-solid fa-chevron-right dw__chev" aria-hidden />
+      <button className="dw__op" onClick={() => (o.t === 'Solicitudes' ? cerrar(onSolicitudes) : avisar(o.t))}>
+        <i className={o.i + ' dw__ico'} aria-hidden /><span>{o.t}</span>
+        {o.t === 'Solicitudes' && nSolicitudes > 0 && <b className="dw__num" aria-label={`${nSolicitudes} en curso`}>{nSolicitudes}</b>}
+        <i className="fa-solid fa-chevron-right dw__chev" aria-hidden />
       </button>
     </li>
   );

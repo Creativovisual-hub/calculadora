@@ -7,12 +7,13 @@ import { IdentidadOk, CrearClave, ClaveCreada } from './screens/CrearClave';
 import { Bienvenida } from './screens/Bienvenida';
 import { MiPerfil, MedioPago, PERFIL_INICIAL, type DatosPerfil, type Aviso, type PerfilCtx } from './screens/Perfil';
 import { HomePrivado } from './screens/HomePrivado';
+import { MisSolicitudes, NuevaSolicitud, TemaSolicitud, FormSolicitud, SolicitudEnviada, DetalleSolicitud, enCurso, type Sol, type SolCtx } from './screens/Solicitudes';
 import { Sucursales } from './screens/Sucursales';
 import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios';
 import { LoginRapido } from './screens/Login';
 import { NavBar, type Tab } from './ui/NavBar';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio' | 'solicitudes' | 'solNueva' | 'solTema' | 'solForm' | 'solEnviada' | 'solDetalle';
 export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
 type Entrada = { id: number; r: Route; p?: string };
 type Anim = 'push' | 'pop' | 'fade' | 'none';
@@ -33,6 +34,9 @@ export default function App() {
   const [barra, setBarra] = useState(true);
   const [perfil, setPerfil] = useState<DatosPerfil>(PERFIL_INICIAL);
   const [avisoPerfil, setAvisoPerfil] = useState<Aviso>(null);
+  // Mis solicitudes: parte vacía («primera vez»); en el prototipo se alterna con un ejemplo manteniendo presionado el título
+  const [sols, setSols] = useState<Sol[]>([]);
+  const [avisoSol, setAvisoSol] = useState<Aviso>(null);
   const alBio = useRef<(() => void) | null>(null);
   const timer = useRef<number>(0);
   const animar = useCallback((a: Anim) => {
@@ -74,7 +78,7 @@ export default function App() {
   // Color de la zona de la hora según la pantalla: azul si su parte superior es azul, blanco si es blanca
   const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido'];
   const arribaAzul = AZUL.includes(stack[stack.length - 1].r);
-  const arribaGris = ['perfil', 'medioPago'].includes(stack[stack.length - 1].r);
+  const arribaGris = ['perfil', 'medioPago', 'solicitudes', 'solNueva', 'solTema', 'solForm', 'solEnviada', 'solDetalle'].includes(stack[stack.length - 1].r);
   useEffect(() => {
     const color = arribaAzul ? '#191467' : arribaGris ? '#f4f4f8' : '#ffffff';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
@@ -118,6 +122,11 @@ export default function App() {
   // Mi perfil: la biometría (solo rostro) confirma el cambio; al terminar vuelve a la pantalla que la pidió y aplica el cambio
   const pctx: PerfilCtx = { datos: perfil, setDatos: setPerfil, aviso: avisoPerfil, setAviso: setAvisoPerfil,
     pedirBio: (onOk) => { alBio.current = onOk; nav.push('perfilBio'); } };
+  const sctx: SolCtx = { sols, setSols, aviso: avisoSol, setAviso: setAvisoSol,
+    // Al enviar: vuelve a «Mis solicitudes» (se quitan los pasos del formulario) y muestra la confirmación encima
+    alEnviar: (id) => { setStack((s) => { const i = s.map((x) => x.r).lastIndexOf('solicitudes'); return [...(i >= 0 ? s.slice(0, i + 1) : s), nueva('solEnviada', id)]; }); animar('push'); },
+    verSolicitud: (id) => { setStack((s) => [...s.slice(0, -1), nueva('solDetalle', id)]); animar('fade'); },
+  };
   const finBioPerfil = () => {
     const cb = alBio.current; alBio.current = null;
     back();
@@ -137,7 +146,7 @@ export default function App() {
       case 'crearClave': return <CrearClave nav={nav} />;
       case 'claveCreada': return <ClaveCreada nav={nav} />;
       case 'bienvenida': return <Bienvenida nav={nav} />;
-      case 'privado': return <HomePrivado nav={nav} perfil={perfil} onCerrarSesion={cerrarSesion} alFaceId={e.p?.startsWith('faceid:') ? () => trasFaceId(e.p!.slice(7)) : undefined} />;
+      case 'privado': return <HomePrivado nav={nav} perfil={perfil} nSolicitudes={enCurso(sols).length} onCerrarSesion={cerrarSesion} alFaceId={e.p?.startsWith('faceid:') ? () => trasFaceId(e.p!.slice(7)) : undefined} />;
       case 'sucursales': return <Sucursales nav={nav} />;
       case 'beneficios': return <Beneficios nav={nav} ctx={ctx} />;
       case 'beneficio': return <DetalleBeneficio key={e.id} nav={nav} id={e.p ?? 'salcobrand'} sesion={conSesion} ctx={ctx} codigoAlEntrar={e.id === codigoEn} onObtener={() => { setVolverBen(true); nav.push('rut'); }} />;
@@ -145,6 +154,12 @@ export default function App() {
       case 'perfil': return <MiPerfil nav={nav} ctx={pctx} activo={activo} />;
       case 'perfilBio': return <Biometria nav={nav} soloRostro onFin={finBioPerfil} />;
       case 'medioPago': return <MedioPago nav={nav} ctx={pctx} activo={activo} abrirAgregar={e.p === 'agregar'} />;
+      case 'solicitudes': return <MisSolicitudes nav={nav} ctx={sctx} activo={activo} />;
+      case 'solNueva': return <NuevaSolicitud nav={nav} />;
+      case 'solTema': return <TemaSolicitud nav={nav} id={e.p ?? 'creditos'} />;
+      case 'solForm': return <FormSolicitud key={e.id} nav={nav} ctx={sctx} p={e.p ?? 'creditos|Pagué y no se refleja'} activo={activo} />;
+      case 'solEnviada': return <SolicitudEnviada nav={nav} ctx={sctx} id={e.p ?? ''} activo={activo} />;
+      case 'solDetalle': return <DetalleSolicitud key={e.id} nav={nav} ctx={sctx} id={e.p ?? ''} activo={activo} />;
       default: return <Pendiente nombre={e.r} nav={nav} />;
     }
   };
