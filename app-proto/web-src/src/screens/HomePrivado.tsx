@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useArrastrarCerrar } from '../ui/useArrastrarCerrar';
 import type { Nav } from '../App';
@@ -250,14 +251,25 @@ function ConfirmarSalida({ onCancelar, onSalir }: { onCancelar: () => void; onSa
 }
 
 /* Menú lateral del sitio privado. Por ahora solo «Mi perfil» y «Cerrar sesión» funcionan; el resto avisa que viene pronto. */
+/* Íconos del menú: todos de línea, mismo grosor y tamaño */
+const ICO_DW: Record<string, ReactNode> = {
+  Solicitudes: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4" /><path d="M14 3v4a1 1 0 0 0 1 1h4v2" /><path d="M9 9h2M9 13h4M9 17h1.5" /><path d="M18.4 13.6a1.9 1.9 0 0 1 2.7 2.7L16.5 21 14 21.5l.5-2.5z" /></>,
+  Certificados: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M9 13h6M9 17h6M9 9h1" /></>,
+  'Cargas familiares': <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6" /><path d="M18 14.2a6.5 6.5 0 0 1 3.5 5.8" /></>,
+  'Configuración': <><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" /><circle cx="15" cy="6" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="18" r="2" /></>,
+  'Centro de ayuda': <><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6" /><path d="M12 17.2h.01" strokeWidth="2.4" /></>,
+};
+const IcoDw = ({ t }: { t: string }) => (
+  <svg className="dw__ico dw__ico--svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICO_DW[t]}</svg>
+);
 const OPCIONES = [
-  { t: 'Solicitudes', i: 'fa-solid fa-file-pen' },
-  { t: 'Certificados', i: 'fa-regular fa-file-lines' },
-  { t: 'Cargas familiares', i: 'fa-solid fa-user-group' },
+  { t: 'Solicitudes', i: '' },
+  { t: 'Certificados', i: '' },
+  { t: 'Cargas familiares', i: '' },
 ];
 const AJUSTES = [
-  { t: 'Configuración', i: 'fa-solid fa-sliders' },
-  { t: 'Centro de ayuda', i: 'fa-regular fa-circle-question' },
+  { t: 'Configuración', i: '' },
+  { t: 'Centro de ayuda', i: '' },
 ];
 function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitudes, nSolicitudes = 0 }: { perfil: DatosPerfil; onCerrar: () => void; onPerfil: () => void; onCerrarSesion: () => void; onSolicitudes: () => void; nSolicitudes?: number }) {
   // Entra y sale con transición (misma curva en ambos sentidos) y se puede cerrar deslizando hacia la derecha
@@ -313,7 +325,7 @@ function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitudes, nSo
   const fila = (o: { t: string; i: string }) => (
     <li key={o.t}>
       <button className="dw__op" onClick={() => (o.t === 'Solicitudes' ? cerrar(onSolicitudes) : avisar(o.t))}>
-        <i className={o.i + ' dw__ico'} aria-hidden /><span>{o.t}</span>
+        <IcoDw t={o.t} /><span>{o.t}</span>
         {o.t === 'Solicitudes' && nSolicitudes > 0 && <b className="dw__num" aria-label={`${nSolicitudes} en curso`}>{nSolicitudes}</b>}
         <i className="fa-solid fa-chevron-right dw__chev" aria-hidden />
       </button>

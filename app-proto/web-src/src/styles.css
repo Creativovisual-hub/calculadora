@@ -1612,3 +1612,4 @@ p { margin: 0; }
 .sl-tipo__radio { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid #a3a8ba; transition: border .15s; }
 .sl-tipo.on .sl-tipo__radio { border: 7px solid #094aff; }
 @media (prefers-reduced-motion: reduce) { .sl-tipo, .sl-tipo__ico, .sl-tipo__radio { transition: none; } }
+.dw__ico--svg { width: 24px; height: 24px; flex: none; }
