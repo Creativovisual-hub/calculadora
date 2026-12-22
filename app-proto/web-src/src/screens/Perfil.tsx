@@ -997,8 +997,7 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
               {estado('dir')}
             </div>
           </div>
-        </section>
-        <section className="pf-card">
+          <div className="pf-card__sep" role="presentation" />
           <h2 className="pf-card__h pf-card__h--solo">Cuentas bancarias</h2>
           <p className="pf-card__sub">Elige en cuál quieres recibir tus pagos. Agregar o eliminar una cuenta se confirma al momento con tu huella o rostro.</p>
           <GestorCuentas ctx={ctx} activo={activo} sel={sel} setSel={setSel} alElegir={(c) => setSel(c.id)} />
@@ -1069,6 +1068,9 @@ function SkEdicion() {
       <div className="sk-col pf-sk" aria-busy="true" aria-label="Cargando">
         <div className="pf-card"><Sk w="55%" h={20} r={6} /><Sk w="85%" h={14} r={6} />
           {[0, 1, 2].map((k) => <div key={k} className="pf-sk__campo"><Sk w={24} h={24} r={12} style={{ marginTop: 45 }} /><div className="pf-sk__txt"><Sk w="45%" h={14} r={6} /><Sk h={50} r={12} /></div></div>)}
+          <div className="pf-card__sep" />
+          <Sk w="45%" h={20} r={6} /><Sk w="85%" h={14} r={6} />
+          {[0, 1].map((k) => <Sk key={k} h={72} r={16} />)}
         </div>
       </div>
       <div className="pf-acciones pf-sk__pie"><Sk w="80%" h={14} r={6} /><Sk h={50} r={25} /></div>
