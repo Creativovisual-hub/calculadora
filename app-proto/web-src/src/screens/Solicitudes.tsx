@@ -86,10 +86,10 @@ const docsPara = (grupo: string): { n: string; oblig: boolean }[] =>
   grupo === 'Pagos y cuotas' ? [{ n: 'Comprobante de pago', oblig: true }, { n: 'Otro documento', oblig: false }] : [{ n: 'Documento de respaldo', oblig: false }];
 
 const ICONO: Record<TipoSol, string> = { Reclamo: 'fa-regular fa-flag', Consulta: 'fa-regular fa-circle-question', Sugerencia: 'fa-regular fa-lightbulb' };
-const TIPOS: { t: TipoSol; d: string; q: string; ph: string }[] = [
-  { t: 'Reclamo', d: 'Algo no salió como esperabas', q: '¿Qué pasó?', ph: 'Ej: Pagué la cuota el 5/11 y sigue apareciendo en mora.' },
-  { t: 'Consulta', d: 'Tienes una duda sobre algo', q: '¿Cuál es tu duda?', ph: 'Ej: ¿Cuándo se refleja mi pago?' },
-  { t: 'Sugerencia', d: 'Una idea para mejorar', q: '¿Qué te gustaría que mejoremos?', ph: 'Ej: Que me avisen antes del vencimiento.' },
+const TIPOS: { t: TipoSol; d: string; h: string; ph: string }[] = [
+  { t: 'Consulta', d: 'Tengo una duda', h: 'Cuéntanos tu duda', ph: 'Ej: ¿Cuándo se refleja mi pago?' },
+  { t: 'Sugerencia', d: 'Tengo una idea para mejorar', h: 'Cuéntanos tu idea', ph: 'Ej: Que me avisen antes del vencimiento.' },
+  { t: 'Reclamo', d: 'Algo no salió como esperaba', h: 'Cuéntanos qué pasó', ph: 'Ej: Pagué la cuota el 5/11 y sigue apareciendo en mora.' },
 ];
 const ESTADO_TXT: Record<EstadoSol, string> = { recibida: 'Recibida', evaluacion: 'En evaluación', pausa: 'Requiere tu acción', respondida: 'Respondida', cerrada: 'Cerrada sin resolución' };
 const PASO: Record<EstadoSol, number> = { recibida: 1, evaluacion: 2, pausa: 2, respondida: 3, cerrada: 3 };
@@ -253,7 +253,8 @@ export function FormSolicitud({ nav, ctx, p, activo }: { nav: Nav; ctx: SolCtx; 
   const [temaId, item] = previa ? [previa.temaId, previa.tema] : p.split('|');
   const tema = temaDe(temaId);
   const grupo = grupoDe(tema, item) || tema.t;
-  const docs = docsPara(grupo);
+  // En dos pasos: 1) qué quieres hacer  2) contarlo. Al reenviar se parte en el paso 2 con todo listo.
+  const [paso, setPaso] = useState<1 | 2>(previa ? 2 : 1);
   const [tipo, setTipo] = useState<TipoSol | ''>(previa?.tipo ?? '');
   const [texto, setTexto] = useState(previa?.texto ?? '');
   const [archivos, setArchivos] = useState<Record<string, string>>({});
@@ -261,10 +262,24 @@ export function FormSolicitud({ nav, ctx, p, activo }: { nav: Nav; ctx: SolCtx; 
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(false);
   const fallas = useRef(0);
+  const titulo2 = useRef<HTMLHeadingElement>(null);
+  const titulo1 = useRef<HTMLHeadingElement>(null);
+  // Los documentos solo son obligatorios en un reclamo; en una consulta o sugerencia son opcionales
+  const docs = docsPara(grupo).map((d) => ({ ...d, oblig: d.oblig && tipo === 'Reclamo' }));
   const faltaTexto = texto.trim().length < 10;
   const faltaDoc = docs.filter((d) => d.oblig && !archivos[d.n]);
   const ok = !!tipo && !faltaTexto && faltaDoc.length === 0;
   const tipoSel = TIPOS.find((t) => t.t === tipo);
+
+  const elegir = (t: TipoSol) => {
+    setTipo(t);
+    // Avanza solo, con una pausa breve para ver la selección
+    window.setTimeout(() => { setPaso(2); setTocado(false); requestAnimationFrame(() => titulo2.current?.focus({ preventScroll: true })); }, 260);
+  };
+  const volver = () => {
+    if (paso === 2 && !previa) { setPaso(1); requestAnimationFrame(() => titulo1.current?.focus({ preventScroll: true })); }
+    else nav.back();
+  };
 
   const enviar = () => {
     setTocado(true);
@@ -286,64 +301,82 @@ export function FormSolicitud({ nav, ctx, p, activo }: { nav: Nav; ctx: SolCtx; 
 
   return (
     <div className="screen pf sl">
-      <Cabecera titulo="Nueva solicitud" onVolver={nav.back} />
-      <main className="sl__cont">
-        <h2 className="sl-h sl-h--s">Cuéntanos más</h2>
-        <div className="sl-elegido">
-          <span><small>{tema.t} · {grupo}</small><b>{item}</b></span>
-          <button className="sl-link" onClick={nav.back}>Cambiar</button>
-        </div>
-        <fieldset className="sl-campo">
-          <legend className="sl-l">¿Qué quieres hacer?</legend>
-          <div className="sl-tipos">
-            {TIPOS.map((t) => (
-              <label key={t.t} className={'sl-tipo' + (tipo === t.t ? ' on' : '')}>
-                <input type="radio" name="sl-tipo" className="sr-only" checked={tipo === t.t} onChange={() => setTipo(t.t)} />
-                <span className="sl-tipo__ico" aria-hidden><i className={ICONO[t.t]} /></span>
-                <span className="sl-tipo__txt"><b>{t.t}</b><small>{t.d}</small></span>
-                <span className="sl-tipo__radio" aria-hidden />
-              </label>
-            ))}
-          </div>
-          {tocado && !tipo && <span className="sl-err" role="alert">Elige si es un reclamo, una consulta o una sugerencia.</span>}
-        </fieldset>
-        <label className="sl-campo">
-          <span className="sl-l">{tipoSel?.q ?? 'Cuéntanos qué pasó'}</span>
-          <span className={'sl-area' + (tocado && faltaTexto ? ' is-error' : '')}>
-            <textarea value={texto} maxLength={500} rows={3} placeholder={tipoSel?.ph ?? 'Escribe con tus palabras'} aria-invalid={tocado && faltaTexto}
-              onChange={(e) => setTexto(e.target.value)} onBlur={() => setTocado(true)} />
-            <small>{texto.length}/500</small>
-          </span>
-          {tocado && faltaTexto && <span className="sl-err" role="alert">Cuéntanos un poco más (mínimo 10 caracteres).</span>}
-        </label>
-        <div className="sl-campo">
-          <span className="sl-l">Documentos</span>
-          <ul className="sl-docs">
-            {docs.map((d) => {
-              const f = archivos[d.n];
-              return (
-                <li key={d.n} className={tocado && d.oblig && !f ? 'is-error' : ''}>
-                  <i className={(f ? 'fa-solid fa-file-circle-check' : 'fa-regular fa-file-lines') + ' sl-docs__ico' + (d.oblig && !f ? ' is-oblig' : '')} aria-hidden />
-                  <span className="sl-docs__txt"><b>{d.n}</b><small className={d.oblig ? 'is-oblig' : ''}>{f ?? (d.oblig ? 'Obligatorio' : 'Opcional')}</small></span>
-                  {f
-                    ? <button className="sl-docs__quitar" aria-label={`Quitar ${d.n}`} onClick={() => setArchivos((a) => { const b = { ...a }; delete b[d.n]; return b; })}><i className="fa-regular fa-trash-can" /></button>
-                    : <label className="sl-adjuntar"><i className="fa-solid fa-paperclip" aria-hidden />Adjuntar
-                        <input type="file" accept=".pdf,image/png,image/jpeg" className="sr-only" aria-label={`Adjuntar ${d.n}`}
-                          onChange={(e) => { const x = e.target.files?.[0]; if (x) setArchivos((a) => ({ ...a, [d.n]: x.name })); e.target.value = ''; }} />
-                      </label>}
-                </li>
-              );
-            })}
-          </ul>
-          {tocado && faltaDoc.length > 0 && <span className="sl-err" role="alert">Adjunta {faltaDoc.map((d) => d.n.toLowerCase()).join(' y ')} para enviar.</span>}
-          <span className="sl-ayuda"><i className="fa-regular fa-circle-question" aria-hidden />PDF, PNG o JPG · máx. 5 MB</span>
-        </div>
-      </main>
-      <div className="sl-pie">
-        <button className={'btn-primario' + (ok ? '' : ' is-off')} aria-disabled={!ok} onClick={enviar}>
-          {enviando ? <span className="spinner-anillo spinner-anillo--btn" aria-label="Enviando" /> : 'Enviar solicitud'}
-        </button>
+      <Cabecera titulo="Nueva solicitud" onVolver={volver} />
+      <div className="sl-avance" role="progressbar" aria-label="Avance" aria-valuemin={1} aria-valuemax={2} aria-valuenow={paso} aria-valuetext={`Paso ${paso} de 2`}>
+        <span className="on" /><span className={paso === 2 ? 'on' : ''} />
       </div>
+      {paso === 1 ? (
+        <main key="p1" className="sl__cont sl-paso-anim">
+          <div className="sl-intro">
+            <h2 ref={titulo1} tabIndex={-1} className="sl-h sl-h--s">¿Cómo te podemos ayudar?</h2>
+            <p>Sobre <b>«{item}»</b> · <button className="sl-link sl-link--in" onClick={nav.back}>Cambiar tema</button></p>
+          </div>
+          <fieldset className="sl-campo">
+            <legend className="sr-only">Elige una opción</legend>
+            <div className="sl-tipos">
+              {TIPOS.map((t) => (
+                <label key={t.t} className={'sl-tipo' + (tipo === t.t ? ' on' : '')}>
+                  <input type="radio" name="sl-tipo" className="sr-only" checked={tipo === t.t} onChange={() => elegir(t.t)} onClick={() => tipo === t.t && elegir(t.t)} />
+                  <span className="sl-tipo__ico" aria-hidden><i className={ICONO[t.t]} /></span>
+                  <span className="sl-tipo__txt"><b>{t.d}</b><small>{t.t}</small></span>
+                  <i className="fa-solid fa-chevron-right sl-tipo__chev" aria-hidden />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p className="sl-tranqui"><i className="fa-regular fa-clock" aria-hidden />Toma menos de 2 minutos. Te respondemos en 5 días hábiles.</p>
+        </main>
+      ) : (
+        <main key="p2" className="sl__cont sl-paso-anim">
+          <div className="sl-intro">
+            <h2 ref={titulo2} tabIndex={-1} className="sl-h sl-h--s">{tipoSel?.h ?? 'Cuéntanos más'}</h2>
+            <p>Con tus palabras, sin apuro.</p>
+          </div>
+          <div className="sl-resumen">
+            <span className="sl-tipo__ico is-on" aria-hidden><i className={ICONO[(tipo || 'Consulta') as TipoSol]} /></span>
+            <span><small>{tipo} · {tema.t}</small><b>{item}</b></span>
+            {!previa && <button className="sl-link" onClick={volver} aria-label="Cambiar tipo de solicitud">Cambiar</button>}
+          </div>
+          <label className="sl-campo">
+            <span className="sl-l">Tu mensaje</span>
+            <span className={'sl-area' + (tocado && faltaTexto ? ' is-error' : '')}>
+              <textarea value={texto} maxLength={500} rows={4} placeholder={tipoSel?.ph} aria-invalid={tocado && faltaTexto}
+                onChange={(e) => setTexto(e.target.value)} onBlur={() => texto && setTocado(true)} />
+              <small aria-hidden>{texto.length}/500</small>
+            </span>
+            {tocado && faltaTexto && <span className="sl-err" role="alert">Cuéntanos un poco más (mínimo 10 caracteres).</span>}
+          </label>
+          <div className="sl-campo">
+            <span className="sl-l">{faltaDoc.length || docs.some((d) => d.oblig) ? 'Documentos' : <>¿Quieres adjuntar algo? <span className="sl-opc">Opcional</span></>}</span>
+            <ul className="sl-docs">
+              {docs.map((d) => {
+                const f = archivos[d.n];
+                return (
+                  <li key={d.n} className={tocado && d.oblig && !f ? 'is-error' : ''}>
+                    <i className={(f ? 'fa-solid fa-file-circle-check' : 'fa-regular fa-file-lines') + ' sl-docs__ico' + (d.oblig && !f ? ' is-oblig' : '')} aria-hidden />
+                    <span className="sl-docs__txt"><b>{d.n}</b><small className={d.oblig && !f ? 'is-oblig' : ''}>{f ?? (d.oblig ? 'Lo necesitamos para revisar tu caso' : 'Opcional')}</small></span>
+                    {f
+                      ? <button className="sl-docs__quitar" aria-label={`Quitar ${d.n}`} onClick={() => setArchivos((a) => { const b = { ...a }; delete b[d.n]; return b; })}><i className="fa-regular fa-trash-can" /></button>
+                      : <label className="sl-adjuntar"><i className="fa-solid fa-paperclip" aria-hidden />Adjuntar
+                          <input type="file" accept=".pdf,image/png,image/jpeg" className="sr-only" aria-label={`Adjuntar ${d.n}`}
+                            onChange={(e) => { const x = e.target.files?.[0]; if (x) setArchivos((a) => ({ ...a, [d.n]: x.name })); e.target.value = ''; }} />
+                        </label>}
+                  </li>
+                );
+              })}
+            </ul>
+            {tocado && faltaDoc.length > 0 && <span className="sl-err" role="alert">Adjunta {faltaDoc.map((d) => d.n.toLowerCase()).join(' y ')} para enviar.</span>}
+            <span className="sl-ayuda"><i className="fa-regular fa-circle-question" aria-hidden />PDF, PNG o JPG · máx. 5 MB</span>
+          </div>
+        </main>
+      )}
+      {paso === 2 && (
+        <div className="sl-pie">
+          <button className={'btn-primario' + (ok ? '' : ' is-off')} aria-disabled={!ok} onClick={enviar}>
+            {enviando ? <span className="spinner-anillo spinner-anillo--btn" aria-label="Enviando" /> : 'Enviar solicitud'}
+          </button>
+        </div>
+      )}
       {activo && error && (
         <Hoja onCerrar={() => setError(false)} etiqueta="No se pudo enviar">
           <div className="pf-bio">
