@@ -1417,3 +1417,4 @@ p { margin: 0; }
 .priv__tirar .tirar__ico { top: 10px; }
 .priv__cuerpo { will-change: transform; }
 .priv__hdr { background-origin: border-box; }
+.pf-btn-editar--unico { margin-top: 2px; min-height: 48px; border-radius: 24px; font-size: 16px; }

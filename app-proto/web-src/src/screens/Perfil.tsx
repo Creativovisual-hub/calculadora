@@ -365,17 +365,13 @@ export function MiPerfil({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; activ
               <span className="pf-dato__txt"><span className="pf-dato__l">Dirección</span><span className="pf-dato__v">{fmtDom(datos.dom) || 'Sin dirección'}</span></span>
             </li>
           </ul>
-          <button className="pf-btn-editar" onClick={abrirEdicion}><i className="fa-regular fa-pen-to-square" />Editar datos</button>
         </section>
 
         <section className="pf-card">
           <h2 className="pf-card__h pf-card__h--solo">Cuentas bancarias</h2>
           <p className="pf-card__sub">Aquí te depositamos tus pagos y beneficios.</p>
           {cuentas.length === 0
-            ? <>
-                <Vacio />
-                <button className="pf-btn-editar" onClick={() => { ctx.setAviso(null); nav.push('medioPago', 'agregar'); }}><i className="fa-solid fa-plus" />Agregar cuenta</button>
-              </>
+            ? <Vacio />
             : (
               <ul className="pf-lista">
                 {cuentas.map((c) => (
@@ -391,8 +387,8 @@ export function MiPerfil({ nav, ctx, activo }: { nav: Nav; ctx: PerfilCtx; activ
               </ul>
             )}
           {cuentas.length > 0 && !datos.sel && <p className="pf-nota"><i className="fa-solid fa-circle-info" />Aún no eliges dónde recibir tus pagos.</p>}
-          {cuentas.length > 0 && <button className="pf-btn-editar" onClick={() => { ctx.setAviso(null); nav.push('medioPago'); }}><i className="fa-regular fa-pen-to-square" />Editar cuentas</button>}
         </section>
+        <button className="pf-btn-editar pf-btn-editar--unico" onClick={abrirEdicion}><i className="fa-regular fa-pen-to-square" />Editar mis datos</button>
         </>}
       </main>
     </div>
@@ -536,7 +532,7 @@ function HojaBioFallo({ correo, cel, dir, onReintentar, onVolver }: { correo: bo
         {correo && <span><i className="fa-regular fa-circle-check" />Correo verificado</span>}
         {cel && <span><i className="fa-regular fa-circle-check" />Celular verificado</span>}
         {dir && <span><i className="fa-regular fa-circle-check" />Dirección verificada</span>}
-        <p>No necesitas códigos nuevos. Tus cambios se mantienen por 10 minutos.</p>
+        <p>{correo ? 'No necesitas un código nuevo. ' : ''}Tus cambios se mantienen por 10 minutos.</p>
       </div>
       <button className="btn-primario" onClick={onReintentar}>Intentar de nuevo</button>
       <button className="pf-sec" onClick={onVolver}>Volver a mis datos</button>
@@ -555,18 +551,14 @@ type HojaMP =
   | { k: 'confirmar'; accion: 'agregar' | 'cambiar'; cuenta: Cuenta }
   | { k: 'clave'; accion: 'agregar' | 'cambiar'; cuenta: Cuenta };
 
-export function MedioPago({ nav, ctx, activo, abrirAgregar }: { nav: Nav; ctx: PerfilCtx; activo: boolean; abrirAgregar?: boolean }) {
+/* Gestión de cuentas (lista con radio, opciones, agregar y eliminar) — se usa en «Cuentas bancarias» y dentro de «Editar mis datos».
+   Agregar, eliminar o cambiar la cuenta de pago se confirma al momento con huella o rostro.
+   Con «alElegir» (edición unificada), elegir dónde recibir los pagos queda pendiente y se guarda junto con los demás datos. */
+function GestorCuentas({ ctx, activo, sel, setSel, abrirAgregar, alElegir }: { ctx: PerfilCtx; activo: boolean; sel: string | null; setSel: (id: string | null) => void; abrirAgregar?: boolean; alElegir?: (c: Cuenta) => void }) {
   const { datos } = ctx;
-  const [sel, setSel] = useState<string | null>(datos.sel);
   const [hoja, setHoja] = useState<HojaMP>(abrirAgregar && datos.cuentas.length < MAX ? { k: 'agregar' } : null);
-  useEffect(() => { ctx.setAviso(null); }, []);
-  // Si los datos cambian (otra cuenta confirmada o eliminada), la selección visible vuelve a la guardada
-  useEffect(() => { setSel(datos.sel); }, [datos.sel, datos.cuentas.length]);
-
   const cuentas = datos.cuentas;
   const lleno = cuentas.length >= MAX;
-  const elegida = cuentas.find((c) => c.id === sel);
-  const cambio = sel !== datos.sel && !!elegida;
 
   const aplicar = (accion: 'agregar' | 'cambiar', cuenta: Cuenta) => {
     setHoja(null);
@@ -584,7 +576,7 @@ export function MedioPago({ nav, ctx, activo, abrirAgregar }: { nav: Nav; ctx: P
     const resto = cuentas.filter((x) => x.id !== c.id);
     const eraSel = c.id === datos.sel;
     ctx.setDatos({ ...datos, cuentas: resto, sel: eraSel ? null : datos.sel });
-    if (eraSel && sel === c.id) setSel(null);
+    if (sel === c.id) setSel(eraSel ? null : datos.sel);
     setHoja({ k: 'eliminada', c, elegir: eraSel && resto.length > 0 });
   };
   const elegirTrasBorrar = (id: string | null) => {
@@ -596,42 +588,28 @@ export function MedioPago({ nav, ctx, activo, abrirAgregar }: { nav: Nav; ctx: P
   };
 
   return (
-    <div className="screen pf">
-      <Encabezado titulo="Cuentas bancarias" onVolver={nav.back} />
-      {activo && <AvisoCambio aviso={ctx.aviso} onCerrar={() => ctx.setAviso(null)} />}
-      <main className={'pf__cont pf__cont--mp' + (cambio ? ' pf__cont--pie' : '')}>
-        <div className="pf-card__enc pf-mp__enc">
-          <h2 className="pf-card__h">Tus cuentas</h2>
-          <p className="pf-card__sub">Elige en cuál quieres recibir tus pagos.</p>
-        </div>
-        {cuentas.length === 0 && <Vacio />}
-        <div className="pf-mp__lista" role="radiogroup" aria-label="Cuenta donde recibes tus pagos">
-          {cuentas.map((c) => {
-            const on = c.id === sel;
-            return (
-              <div key={c.id} className={'pf-cb' + (on ? ' is-sel' : '')} role="radio" aria-checked={on} tabIndex={0}
-                onClick={() => setSel(c.id)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setSel(c.id); } }}>
-                {on ? <img className="pf-cb__radio" src={`${A}radio-on.svg`} alt="" width={24} height={24} /> : <span className="pf-cb__radio pf-cb__radio--off" />}
-                <span className="pf-cb__txt">
-                  <span className="pf-cb__fila"><b>{c.banco}</b>{on && <span className="pf-cb__chip">Seleccionada</span>}</span>
-                  <span className="pf-cb__det">{c.detalle}</span>
-                </span>
-                <button className="pf-cb__borrar" aria-label={`Más opciones de ${c.banco}`} onClick={(e) => { e.stopPropagation(); setHoja({ k: 'opciones', c }); }}>
-                  <i className="fa-solid fa-ellipsis-vertical" />
-                </button>
-              </div>
-            );
-          })}
-        </div>
-        <button className="pf-agregar" disabled={lleno} onClick={() => setHoja({ k: 'agregar' })}><i className="fa-regular fa-square-plus" />{cuentas.length === 0 ? 'Agregar cuenta' : 'Agregar otra cuenta'}</button>
-        {lleno && <p className="pf-card__nota pf-card__nota--mp">Llegaste al máximo de 3 cuentas. Para agregar otra, primero elimina una.</p>}
-        <p className="pf-acciones__aviso"><i className="fa-regular fa-id-card" />Para agregar o cambiar una cuenta te pediremos tu huella o rostro. Te avisaremos por correo.</p>
-        {cambio && elegida && (
-          <div className="pf-acciones">
-            <button className="btn-primario" onClick={() => setHoja({ k: 'confirmar', accion: 'cambiar', cuenta: elegida })}>Recibir mis pagos en {elegida.banco}</button>
-          </div>
-        )}
-      </main>
+    <>
+      {cuentas.length === 0 && <Vacio />}
+      <div className="pf-mp__lista" role="radiogroup" aria-label="Cuenta donde recibes tus pagos">
+        {cuentas.map((c) => {
+          const on = c.id === sel;
+          return (
+            <div key={c.id} className={'pf-cb' + (on ? ' is-sel' : '')} role="radio" aria-checked={on} tabIndex={0}
+              onClick={() => setSel(c.id)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setSel(c.id); } }}>
+              {on ? <img className="pf-cb__radio" src={`${A}radio-on.svg`} alt="" width={24} height={24} /> : <span className="pf-cb__radio pf-cb__radio--off" />}
+              <span className="pf-cb__txt">
+                <span className="pf-cb__fila"><b>{c.banco}</b>{on && <span className="pf-cb__chip">Seleccionada</span>}</span>
+                <span className="pf-cb__det">{c.detalle}</span>
+              </span>
+              <button className="pf-cb__borrar" aria-label={`Más opciones de ${c.banco}`} onClick={(e) => { e.stopPropagation(); setHoja({ k: 'opciones', c }); }}>
+                <i className="fa-solid fa-ellipsis-vertical" />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      <button className="pf-agregar" disabled={lleno} onClick={() => setHoja({ k: 'agregar' })}><i className="fa-regular fa-square-plus" />{cuentas.length === 0 ? 'Agregar cuenta' : 'Agregar otra cuenta'}</button>
+      {lleno && <p className="pf-card__nota pf-card__nota--mp">Llegaste al máximo de 3 cuentas. Para agregar otra, primero elimina una.</p>}
 
       {activo && hoja?.k === 'agregar' && (
         <HojaAgregar existentes={cuentas} onCerrar={() => setHoja(null)} onAgregar={(c) => setHoja({ k: 'confirmar', accion: 'agregar', cuenta: c })} />
@@ -643,8 +621,8 @@ export function MedioPago({ nav, ctx, activo, abrirAgregar }: { nav: Nav; ctx: P
             <p className="pf-hoja__sub">{hoja.c.detalle}</p>
           </div>
           <div className="pf-ops">
-            {hoja.c.id !== datos.sel && (
-              <button className="pf-op" onClick={() => setHoja({ k: 'confirmar', accion: 'cambiar', cuenta: hoja.c })}>
+            {hoja.c.id !== (alElegir ? sel : datos.sel) && (
+              <button className="pf-op" onClick={() => { if (alElegir) { alElegir(hoja.c); setHoja(null); } else setHoja({ k: 'confirmar', accion: 'cambiar', cuenta: hoja.c }); }}>
                 <i className="fa-regular fa-circle-check" />Recibir mis pagos aquí
               </button>
             )}
@@ -675,6 +653,54 @@ export function MedioPago({ nav, ctx, activo, abrirAgregar }: { nav: Nav; ctx: P
       {activo && hoja?.k === 'clave' && (
         <HojaClave onCerrar={() => setHoja(null)} onOk={() => aplicar(hoja.accion, hoja.cuenta)} />
       )}
+    </>
+  );
+}
+
+export function MedioPago({ nav, ctx, activo, abrirAgregar }: { nav: Nav; ctx: PerfilCtx; activo: boolean; abrirAgregar?: boolean }) {
+  const { datos } = ctx;
+  const [sel, setSel] = useState<string | null>(datos.sel);
+  const [confirmar, setConfirmar] = useState<Cuenta | null>(null);
+  const [clave, setClave] = useState<Cuenta | null>(null);
+  useEffect(() => { ctx.setAviso(null); }, []);
+  // Si los datos cambian (otra cuenta confirmada o eliminada), la selección visible vuelve a la guardada
+  useEffect(() => { setSel(datos.sel); }, [datos.sel, datos.cuentas.length]);
+  const elegida = datos.cuentas.find((c) => c.id === sel);
+  const cambio = sel !== datos.sel && !!elegida;
+  const aplicar = (c: Cuenta) => {
+    setConfirmar(null); setClave(null);
+    ctx.setDatos({ ...datos, sel: c.id });
+    ctx.setAviso({ tipo: 'ok', t: '¡Listo! Cambiamos tu cuenta de pago', d: 'Se aplica desde tu próximo pago.' });
+  };
+  return (
+    <div className="screen pf">
+      <Encabezado titulo="Cuentas bancarias" onVolver={nav.back} />
+      {activo && <AvisoCambio aviso={ctx.aviso} onCerrar={() => ctx.setAviso(null)} />}
+      <main className={'pf__cont pf__cont--mp' + (cambio ? ' pf__cont--pie' : '')}>
+        <div className="pf-card__enc pf-mp__enc">
+          <h2 className="pf-card__h">Tus cuentas</h2>
+          <p className="pf-card__sub">Elige en cuál quieres recibir tus pagos.</p>
+        </div>
+        <GestorCuentas ctx={ctx} activo={activo} sel={sel} setSel={setSel} abrirAgregar={abrirAgregar} />
+        <p className="pf-acciones__aviso"><i className="fa-regular fa-id-card" />Para agregar o cambiar una cuenta te pediremos tu huella o rostro. Te avisaremos por correo.</p>
+        {cambio && elegida && (
+          <div className="pf-acciones">
+            <button className="btn-primario" onClick={() => setConfirmar(elegida)}>Recibir mis pagos en {elegida.banco}</button>
+          </div>
+        )}
+      </main>
+      {activo && confirmar && (
+        <Hoja onCerrar={() => setConfirmar(null)} etiqueta="Confirma que eres tú">
+          <div className="pf-bio">
+            <span className="pf-bio__picto"><img src={`${A}identidad.svg`} alt="" width={48} height={48} /></span>
+            <h2 className="pf-hoja__t">Confirma que eres tú</h2>
+            <p className="pf-hoja__sub">Usa tu huella o rostro para guardar el cambio.</p>
+          </div>
+          <button className="btn-primario" onClick={() => { const c = confirmar; setConfirmar(null); ctx.pedirBio(() => aplicar(c)); }}>Usar huella o rostro</button>
+          <button className="pf-sec" onClick={() => { setClave(confirmar); setConfirmar(null); }}>Usar mi clave</button>
+        </Hoja>
+      )}
+      {activo && clave && <HojaClave onCerrar={() => setClave(null)} onOk={() => aplicar(clave)} />}
     </div>
   );
 }
@@ -847,6 +873,8 @@ const NORM_V: Record<DatoV, (x: string) => string> = {
   cel: digitos,
   dir: (x) => x.trim().replace(/\s+/g, ' '),
 };
+// Solo el correo se verifica con código (OTP); celular y dirección se confirman con la biometría al guardar
+const CON_CODIGO: DatoV[] = ['correo'];
 const VERIFICADO_TXT: Record<DatoV, string> = { correo: 'Correo verificado', cel: 'Celular verificado', dir: 'Dirección verificada' };
 const PENDIENTE_TXT: Record<DatoV, string> = { correo: 'tu correo nuevo', cel: 'tu celular nuevo', dir: 'tu nueva dirección' };
 const DATO_TXT: Record<DatoV, string> = { correo: 'correo', cel: 'celular', dir: 'dirección' };
@@ -861,6 +889,10 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
   const [toc, setToc] = useState<Record<DatoV, boolean>>({ correo: false, cel: false, dir: false });
   const [hoja, setHoja] = useState<HojaV>(null);
   const intentosBio = useRef(0);
+  // Cuenta donde recibir los pagos: se elige aquí y se guarda junto con los datos de contacto
+  const [sel, setSel] = useState<string | null>(datos.sel);
+  useEffect(() => { if (sel && !datos.cuentas.some((c) => c.id === sel)) setSel(datos.sel); }, [datos.cuentas.length, datos.sel]);
+  const cuentaNueva = sel !== datos.sel ? datos.cuentas.find((c) => c.id === sel) ?? null : null;
 
   const cambio = (d: DatoV) => NORM_V[d](v[d]) !== NORM_V[d](ini[d]);
   const verificado = (d: DatoV) => cambio(d) && ok[d] === NORM_V[d](v[d]);
@@ -871,9 +903,10 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
     dir: toc.dir ? errorDir(v.dir) : '',
   };
   const cambiados = DATOS_V.filter(cambio);
-  const pendientes = cambiados.filter((d) => !verificado(d));
+  const pendientes = cambiados.filter((d) => CON_CODIGO.includes(d) && !verificado(d));
   const hayErr = cambiados.some((d) => !valido[d]);
-  const listo = cambiados.length > 0 && pendientes.length === 0 && !hayErr;
+  const hayCambios = cambiados.length > 0 || !!cuentaNueva;
+  const listo = hayCambios && pendientes.length === 0 && !hayErr;
 
   const set = (d: DatoV, x: string) => { setV({ ...v, [d]: d === 'cel' ? fmtCel(x) : x }); if (ctx.aviso?.tipo === 'error') ctx.setAviso(null); };
   const pedirCodigo = (d: DatoV) => {
@@ -888,6 +921,7 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
     if (!listo) return;
     const snap = { ...v };
     const cambio2 = cambiados;
+    const cuenta2 = cuentaNueva;
     setHoja(null);
     ctx.pedirBio(() => {
       if (/falla/i.test(snap.correo) && intentosBio.current === 0) { intentosBio.current++; setHoja({ k: 'bioFallo' }); return; }
@@ -901,10 +935,13 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
         correo: snap.correo.trim(),
         cel: fmtCel(snap.cel),
         dom: cambio2.includes('dir') ? { ...datos.dom, ...partirDir(snap.dir), depto: '' } : datos.dom,
+        sel: cuenta2 ? cuenta2.id : datos.sel,
       });
       const l = cambio2.map((d) => LISTA_TXT[d]);
       const txt = l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0];
-      ctx.setAviso({ tipo: 'ok', t: '¡Listo! Guardamos tus datos', d: `${txt[0].toUpperCase()}${txt.slice(1)} al día.` });
+      const dCont = txt ? `${txt[0].toUpperCase()}${txt.slice(1)} al día.` : '';
+      const dCta = cuenta2 ? `Recibirás tus pagos en ${nombreCuenta(cuenta2)} desde el próximo pago.` : '';
+      ctx.setAviso({ tipo: 'ok', t: '¡Listo! Guardamos tus datos', d: [dCont, dCta].filter(Boolean).join(' ') });
       onGuardado();
     });
   };
@@ -912,7 +949,7 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
   // Función (no componente) para que el botón no se vuelva a montar al salir del campo y el toque no se pierda
   const estado = (d: DatoV) => {
     // Hasta que el dato esté completo y bien escrito no se ofrece verificar
-    if (!cambio(d) || err[d] || !valido[d]) return null;
+    if (!cambio(d) || err[d] || !valido[d] || !CON_CODIGO.includes(d)) return null;
     if (verificado(d)) return <p className="pf-ver is-ok" role="status"><i className="fa-regular fa-circle-check" />{VERIFICADO_TXT[d]}</p>;
     return (
       <div className="pf-ver">
@@ -926,12 +963,12 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
   if (listo) pie = <><i className="fa-regular fa-id-card" />Todo listo. Al guardar te pediremos tu huella o rostro una sola vez.</>;
   else if (hayErr) pie = <><i className="fa-regular fa-circle-question" />Revisa {cambiados.filter((d) => !valido[d]).length > 1 ? 'los datos marcados' : 'el dato marcado'} para poder verificar y guardar.</>;
   else if (pendientes.length > 1) pie = <><i className="fa-regular fa-circle-question" />Para guardar, verifica los {pendientes.length} datos que cambiaste.</>;
-  else if (pendientes.length === 1) pie = <><i className="fa-regular fa-circle-question" />Para guardar, primero verifica {PENDIENTE_TXT[pendientes[0]]}.</>;
-  else pie = <><i className="fa-regular fa-id-card" />Si cambias un dato, te enviaremos un código para verificarlo.</>;
+  else if (pendientes.length === 1) pie = <><i className="fa-regular fa-circle-question" />Para guardar, primero verifica {PENDIENTE_TXT[pendientes[0]]} con el código que te enviaremos.</>;
+  else pie = <><i className="fa-regular fa-id-card" />Si cambias tu correo, te enviaremos un código para verificarlo. Al guardar te pediremos tu huella o rostro.</>;
 
   const hd = hoja && (hoja.k === 'codigo' || hoja.k === 'pausa') ? hoja.d : null;
   // Salir con cambios sin guardar: se avisa antes de perderlos
-  const volver = () => { if (cambiados.length) { ctx.setAviso(null); setHoja({ k: 'salir' }); } else onVolver(); };
+  const volver = () => { if (hayCambios) { ctx.setAviso(null); setHoja({ k: 'salir' }); } else onVolver(); };
   const nVerif = cambiados.filter(verificado).length;
   return (
     <div className="screen pf">
@@ -942,7 +979,7 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
         {cargando ? <SkEdicion /> : <>
         <section className="pf-card">
           <h2 className="pf-card__h pf-card__h--solo">Datos de contacto</h2>
-          <p className="pf-card__sub">Cambia lo que necesites y guarda todo de una vez.</p>
+          <p className="pf-card__sub">Cambia lo que necesites y guarda todo de una vez. Solo tu correo se verifica con un código.</p>
           <div className="pf-ed">
             <div className="pf-ed__campo">
               <CampoCorreo value={v.correo} onChange={(x) => set('correo', x)} tocado={toc.correo} onBlur={() => setToc((t) => ({ ...t, correo: true }))} />
@@ -962,6 +999,11 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
               {estado('dir')}
             </div>
           </div>
+        </section>
+        <section className="pf-card">
+          <h2 className="pf-card__h pf-card__h--solo">Cuentas bancarias</h2>
+          <p className="pf-card__sub">Elige en cuál quieres recibir tus pagos. Agregar o eliminar una cuenta se confirma al momento con tu huella o rostro.</p>
+          <GestorCuentas ctx={ctx} activo={activo} sel={sel} setSel={setSel} alElegir={(c) => setSel(c.id)} />
         </section>
         <div className="pf-acciones">
           <p className="pf-acciones__aviso">{pie}</p>
@@ -994,7 +1036,7 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
             <span className="pf-bio__picto pf-bio__picto--alerta"><i className="fa-regular fa-floppy-disk" /></span>
             <h2 className="pf-hoja__t">¿Salir sin guardar?</h2>
             <p className="pf-hoja__sub">
-              Si sales ahora, perderás los cambios en tu {cambiados.map((d) => LISTA_TXT[d]).join(', ').replace(/, ([^,]*)$/, ' y $1')}
+              Si sales ahora, perderás los cambios en tu {[...cambiados.map((d) => LISTA_TXT[d]), ...(cuentaNueva ? ['cuenta de pago'] : [])].join(', ').replace(/, ([^,]*)$/, ' y $1')}
               {nVerif ? ' y tendrás que volver a verificarlos.' : '.'}
             </p>
           </div>
@@ -1003,7 +1045,7 @@ function EditarDatos({ ctx, activo, cargando, onVolver, onGuardado }: { ctx: Per
         </Hoja>
       )}
       {activo && hoja?.k === 'bioFallo' && (
-        <HojaBioFallo correo={cambio('correo')} cel={cambio('cel')} dir={cambio('dir')} onReintentar={guardar} onVolver={() => setHoja(null)} />
+        <HojaBioFallo correo={cambio('correo')} cel={false} dir={false} onReintentar={guardar} onVolver={() => setHoja(null)} />
       )}
     </div>
   );
