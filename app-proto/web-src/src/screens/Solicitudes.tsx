@@ -50,31 +50,31 @@ export const DEMO_SOLS: Sol[] = [
 ];
 
 /* Temas y subtemas (Explorar por tema) */
-type Tema = { id: string; t: string; i: string; grupos: { t: string; items: string[] }[]; abierto?: number };
+type Tema = { id: string; t: string; i: string; grupos: { t: string; items: string[] }[]; top: string[] };
 export const TEMAS: Tema[] = [
-  { id: 'creditos', t: 'Créditos', i: 'fa-solid fa-money-bill-wave', abierto: 1, grupos: [
+  { id: 'creditos', t: 'Créditos', i: 'fa-solid fa-money-bill-wave', top: ['Pagué y no se refleja', 'Estado de solicitud o de crédito vigente', 'Repactar o reprogramar mi crédito'], grupos: [
     { t: 'Mi crédito', items: ['Estado de solicitud o de crédito vigente', 'Simular o pedir un crédito nuevo', 'Saldo para prepagar mi crédito'] },
     { t: 'Pagos y cuotas', items: ['Pagué y no se refleja', 'Pagué de más o me corresponde una devolución', 'Revisar cuotas pagadas o en mora', 'Repactar o reprogramar mi crédito', 'Postergar cuotas por licencia o desempleo', 'Me descuentan de la pensión sin aviso'] },
     { t: 'Cobranza', items: ['Me llegó una cobranza que no reconozco', 'Quiero un acuerdo de pago'] },
     { t: 'Certificados', items: ['Certificado de deuda', 'Certificado de pago total'] },
     { t: 'Crédito de salud', items: ['Estado de mi crédito de salud', 'Cómo usar mi crédito de salud'] },
   ] },
-  { id: 'licencias', t: 'Licencias médicas', i: 'fa-solid fa-house-medical', grupos: [
+  { id: 'licencias', t: 'Licencias médicas', i: 'fa-solid fa-house-medical', top: ['Estado de pago de mi licencia', 'Mi licencia fue rechazada'], grupos: [
     { t: 'Pago de licencias', items: ['Estado de pago de mi licencia', 'Me pagaron un monto distinto'] },
     { t: 'Trámite', items: ['Mi licencia fue rechazada', 'Cómo presentar una licencia'] },
   ] },
-  { id: 'beneficios', t: 'Beneficios', i: 'fa-regular fa-gem', grupos: [
+  { id: 'beneficios', t: 'Beneficios', i: 'fa-regular fa-gem', top: ['No me aplicaron un descuento', 'Estado de mi bono'], grupos: [
     { t: 'Convenios y descuentos', items: ['No me aplicaron un descuento', 'Sugerir un convenio'] },
     { t: 'Bonos', items: ['Estado de mi bono', 'Requisitos de un bono'] },
   ] },
-  { id: 'asignacion', t: 'Asignación familiar', i: 'fa-solid fa-heart', grupos: [
+  { id: 'asignacion', t: 'Asignación familiar', i: 'fa-solid fa-heart', top: ['No me han pagado la asignación', 'Agregar o quitar una carga'], grupos: [
     { t: 'Cargas', items: ['Agregar o quitar una carga', 'Estado de mi asignación'] },
     { t: 'Pagos', items: ['No me han pagado la asignación', 'Monto incorrecto'] },
   ] },
-  { id: 'cotizaciones', t: 'Cotizaciones', i: 'fa-solid fa-file-lines', grupos: [
+  { id: 'cotizaciones', t: 'Cotizaciones', i: 'fa-solid fa-file-lines', top: ['Faltan cotizaciones en mi historial'], grupos: [
     { t: 'Mis cotizaciones', items: ['Faltan cotizaciones en mi historial', 'Certificado de cotizaciones'] },
   ] },
-  { id: 'datos', t: 'Mis datos y afiliación', i: 'fa-regular fa-address-card', grupos: [
+  { id: 'datos', t: 'Mis datos y afiliación', i: 'fa-regular fa-address-card', top: ['Actualizar mis datos', 'Estado de mi afiliación'], grupos: [
     { t: 'Afiliación', items: ['Estado de mi afiliación', 'Desafiliarme'] },
     { t: 'Atención', items: ['Horarios y atención', 'Actualizar mis datos'] },
   ] },
@@ -86,6 +86,11 @@ const docsPara = (grupo: string): { n: string; oblig: boolean }[] =>
   grupo === 'Pagos y cuotas' ? [{ n: 'Comprobante de pago', oblig: true }, { n: 'Otro documento', oblig: false }] : [{ n: 'Documento de respaldo', oblig: false }];
 
 const ICONO: Record<TipoSol, string> = { Reclamo: 'fa-regular fa-flag', Consulta: 'fa-regular fa-circle-question', Sugerencia: 'fa-regular fa-lightbulb' };
+const TIPOS: { t: TipoSol; d: string; q: string; ph: string }[] = [
+  { t: 'Reclamo', d: 'Algo no salió como esperabas', q: '¿Qué pasó?', ph: 'Ej: Pagué la cuota el 5/11 y sigue apareciendo en mora.' },
+  { t: 'Consulta', d: 'Tienes una duda sobre algo', q: '¿Cuál es tu duda?', ph: 'Ej: ¿Cuándo se refleja mi pago?' },
+  { t: 'Sugerencia', d: 'Una idea para mejorar', q: '¿Qué te gustaría que mejoremos?', ph: 'Ej: Que me avisen antes del vencimiento.' },
+];
 const ESTADO_TXT: Record<EstadoSol, string> = { recibida: 'Recibida', evaluacion: 'En evaluación', pausa: 'Requiere tu acción', respondida: 'Respondida', cerrada: 'Cerrada sin resolución' };
 const PASO: Record<EstadoSol, number> = { recibida: 1, evaluacion: 2, pausa: 2, respondida: 3, cerrada: 3 };
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
@@ -204,11 +209,20 @@ export function NuevaSolicitud({ nav }: { nav: Nav }) {
 /* ---------- Subtemas (acordeón) ---------- */
 export function TemaSolicitud({ nav, id }: { nav: Nav; id: string }) {
   const tema = temaDe(id);
-  const [abierto, setAbierto] = useState<number | null>(tema.abierto ?? 0);
+  const [abierto, setAbierto] = useState<number | null>(null);
   return (
     <div className="screen pf sl">
       <Cabecera titulo={tema.t} onVolver={nav.back} />
       <main className="sl__cont">
+        <h2 className="sl-l sl-l--sec">Lo más consultado</h2>
+        <ul className="sl-top">
+          {tema.top.map((it) => (
+            <li key={it}><button onClick={() => nav.push('solForm', `${tema.id}|${it}`)}>
+              <i className="fa-solid fa-arrow-trend-up" aria-hidden /><span>{it}</span><i className="fa-solid fa-chevron-right sl-top__chev" aria-hidden />
+            </button></li>
+          ))}
+        </ul>
+        <h2 className="sl-l sl-l--sec">Todos los temas de {tema.t.toLowerCase()}</h2>
         <div className="sl-acord">
           {tema.grupos.map((g, k) => {
             const on = abierto === k;
@@ -240,7 +254,7 @@ export function FormSolicitud({ nav, ctx, p, activo }: { nav: Nav; ctx: SolCtx; 
   const tema = temaDe(temaId);
   const grupo = grupoDe(tema, item) || tema.t;
   const docs = docsPara(grupo);
-  const [tipo, setTipo] = useState<TipoSol>(previa?.tipo ?? 'Reclamo');
+  const [tipo, setTipo] = useState<TipoSol | ''>(previa?.tipo ?? '');
   const [texto, setTexto] = useState(previa?.texto ?? '');
   const [archivos, setArchivos] = useState<Record<string, string>>({});
   const [tocado, setTocado] = useState(false);
@@ -249,7 +263,8 @@ export function FormSolicitud({ nav, ctx, p, activo }: { nav: Nav; ctx: SolCtx; 
   const fallas = useRef(0);
   const faltaTexto = texto.trim().length < 10;
   const faltaDoc = docs.filter((d) => d.oblig && !archivos[d.n]);
-  const ok = !faltaTexto && faltaDoc.length === 0;
+  const ok = !!tipo && !faltaTexto && faltaDoc.length === 0;
+  const tipoSel = TIPOS.find((t) => t.t === tipo);
 
   const enviar = () => {
     setTocado(true);
@@ -260,7 +275,7 @@ export function FormSolicitud({ nav, ctx, p, activo }: { nav: Nav; ctx: SolCtx; 
       if (/error/i.test(texto) && fallas.current === 0) { fallas.current++; setError(true); return; }
       const ahora = new Date();
       const s: Sol = {
-        id: 'n' + Date.now(), tipo, area: tema.t, titulo: item, tema: item, folio: String(Math.floor(200000 + Math.random() * 799999)).padStart(7, '0'),
+        id: 'n' + Date.now(), tipo: tipo as TipoSol, area: tema.t, titulo: item, tema: item, folio: String(Math.floor(200000 + Math.random() * 799999)).padStart(7, '0'),
         estado: 'recibida', ingresada: `${fechaCorta(ahora)} ${ahora.getFullYear()} · ${hora(ahora)}`, corta: `Hoy · ${hora(ahora)}`,
         plazo: `Antes del ${fechaCorta(masHabiles(ahora, 5))}`, texto: texto.trim(), adjuntos: Object.values(archivos), temaId: tema.id,
       };
@@ -273,25 +288,29 @@ export function FormSolicitud({ nav, ctx, p, activo }: { nav: Nav; ctx: SolCtx; 
     <div className="screen pf sl">
       <Cabecera titulo="Nueva solicitud" onVolver={nav.back} />
       <main className="sl__cont">
-        <div className="sl-pasos" role="img" aria-label="Paso 3 de 3"><span /><span /><span /></div>
-        <p className="sl-paso">Paso 3 de 3</p>
         <h2 className="sl-h sl-h--s">Cuéntanos más</h2>
         <div className="sl-elegido">
           <span><small>{tema.t} · {grupo}</small><b>{item}</b></span>
           <button className="sl-link" onClick={nav.back}>Cambiar</button>
         </div>
         <fieldset className="sl-campo">
-          <legend className="sl-l">Es un…</legend>
-          <div className="sl-chips">
-            {(['Reclamo', 'Consulta', 'Sugerencia'] as TipoSol[]).map((t) => (
-              <button key={t} className={'sl-chip' + (tipo === t ? ' on' : '')} aria-pressed={tipo === t} onClick={() => setTipo(t)}>{t}</button>
+          <legend className="sl-l">¿Qué quieres hacer?</legend>
+          <div className="sl-tipos">
+            {TIPOS.map((t) => (
+              <label key={t.t} className={'sl-tipo' + (tipo === t.t ? ' on' : '')}>
+                <input type="radio" name="sl-tipo" className="sr-only" checked={tipo === t.t} onChange={() => setTipo(t.t)} />
+                <span className="sl-tipo__ico" aria-hidden><i className={ICONO[t.t]} /></span>
+                <span className="sl-tipo__txt"><b>{t.t}</b><small>{t.d}</small></span>
+                <span className="sl-tipo__radio" aria-hidden />
+              </label>
             ))}
           </div>
+          {tocado && !tipo && <span className="sl-err" role="alert">Elige si es un reclamo, una consulta o una sugerencia.</span>}
         </fieldset>
         <label className="sl-campo">
-          <span className="sl-l">¿Qué pasó?</span>
+          <span className="sl-l">{tipoSel?.q ?? 'Cuéntanos qué pasó'}</span>
           <span className={'sl-area' + (tocado && faltaTexto ? ' is-error' : '')}>
-            <textarea value={texto} maxLength={500} rows={3} placeholder="Cuéntanos con tus palabras qué pasó" aria-invalid={tocado && faltaTexto}
+            <textarea value={texto} maxLength={500} rows={3} placeholder={tipoSel?.ph ?? 'Escribe con tus palabras'} aria-invalid={tocado && faltaTexto}
               onChange={(e) => setTexto(e.target.value)} onBlur={() => setTocado(true)} />
             <small>{texto.length}/500</small>
           </span>

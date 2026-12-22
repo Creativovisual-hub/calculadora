@@ -78,7 +78,6 @@ export function LoginRut({ nav, setRut: guardar, conectar }: { nav: Nav; setRut:
             ayuda={error || (validando ? 'Validando tu RUT de forma segura…' : undefined)} />
           <BotonPrimario label="Ingresar" disabled={!ok} loading={validando} />
         </form>
-        <Atajos nav={nav} />
         <p className="demo">Prueba: <b onClick={() => { setRut('12.345.678-5'); setTocado(true); }}>12.345.678-5</b> · no afiliado: <b onClick={() => { setRut('22.222.222-2'); setTocado(true); }}>22.222.222-2</b>{conectar && <> · sin clave: <b onClick={() => { setRut('33.333.333-3'); setTocado(true); }}>33.333.333-3</b></>}</p>
       </section>
     </div>
@@ -123,7 +122,6 @@ export function LoginClave({ nav, rut, onIngresar }: { nav: Nav; rut: string; on
           <button type="button" className="link-olvide" onClick={() => nav.push('recuperar')}>Olvidé mi clave</button>
           <BotonPrimario label="Ingresar" disabled={!clave} loading={cargando} />
         </form>
-        <Atajos nav={nav} />
       </section>
     </div>
   );
@@ -146,7 +144,6 @@ export function LoginRapido({ nav, onOk }: { nav: Nav; onOk: () => void }) {
         <p className="hoja__sub">Ingresa de forma rápida y segura</p>
         <BotonPrimario label="Ingresar" onClick={ingresar} />
         <p className="rap__otra">¿No eres María? <button onClick={() => nav.push('rut')}>Cambiar cuenta</button></p>
-        <Atajos nav={nav} />
       </section>
       {fase && (
         <div className={'faceid' + (fase === 'ok' ? ' is-ok' : '')} role="status" aria-live="polite">

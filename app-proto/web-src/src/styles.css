@@ -1592,3 +1592,23 @@ p { margin: 0; }
 .sl-gracias { display: flex; align-items: center; gap: 8px; font-size: 15px; color: #1a7f37; font-weight: 600; }
 .sl-nota-azul { padding: 12px 14px; border-radius: 12px; background: #e6edff; font-size: 14px; line-height: 20px; color: #131252; }
 @media (prefers-reduced-motion: reduce) { .sl-ok__check { animation: none; } .sl-acord__h i, .sl-plegar i { transition: none; } }
+/* Subtemas: lo más consultado + tipo de solicitud */
+.sl-l--sec { margin: 8px 0 -6px; font-size: 14px; color: #5b6078; font-weight: 700; }
+.sl-top { list-style: none; margin: 0; padding: 4px 16px; background: #fff; border-radius: 20px; border: 1px solid #e6eaf4; }
+.sl-top li + li { border-top: 1px solid #eceef4; }
+.sl-top button { width: 100%; min-height: 54px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15px; line-height: 20px; font-weight: 600; color: #131252; }
+.sl-top button > i:first-child { width: 32px; height: 32px; flex: none; border-radius: 10px; background: #e6edff; color: #094aff; display: grid; place-items: center; font-size: 13px; }
+.sl-top span { flex: 1; }
+.sl-top__chev { font-size: 13px; color: #5b6078; }
+.sl-tipos { display: flex; flex-direction: column; gap: 8px; }
+.sl-tipo { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; border-radius: 16px; background: #fff; border: 1.5px solid #e3e6f0; cursor: pointer; transition: border-color .15s, background .15s; }
+.sl-tipo:focus-within { box-shadow: 0 0 0 3px rgba(9,74,255,.25); }
+.sl-tipo.on { border-color: #094aff; background: #f3f6ff; }
+.sl-tipo__ico { width: 40px; height: 40px; flex: none; border-radius: 12px; background: #eef1f8; color: #5b6078; display: grid; place-items: center; font-size: 17px; transition: background .15s, color .15s; }
+.sl-tipo.on .sl-tipo__ico { background: #094aff; color: #fff; }
+.sl-tipo__txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.sl-tipo__txt b { font-size: 16px; color: #131252; }
+.sl-tipo__txt small { font-size: 13px; line-height: 18px; color: #5b6078; }
+.sl-tipo__radio { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid #a3a8ba; transition: border .15s; }
+.sl-tipo.on .sl-tipo__radio { border: 7px solid #094aff; }
+@media (prefers-reduced-motion: reduce) { .sl-tipo, .sl-tipo__ico, .sl-tipo__radio { transition: none; } }
