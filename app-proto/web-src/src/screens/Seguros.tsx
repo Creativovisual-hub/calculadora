@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Nav } from '../App';
-import { HeaderPublico } from './Home';
 import type { DatosPerfil } from './Perfil';
 import { Input } from '../ui/Input';
 import { EnApp } from '../ui/Comun';
@@ -59,6 +58,18 @@ const COT: Cot = { rut: '', patente: '', marca: '', modelo: '', anio: '', tel: '
 
 /* Póliza contratada: se guarda al firmar y se muestra en «Mis seguros» */
 export type Poliza = { id: SegId; plan: string; detalle: string; precio: number; numero: string };
+/* Prototipo: seguros que la persona ya tiene al entrar al privado */
+export const POLIZAS_DEMO: Poliza[] = [
+  { id: 'mascota', plan: 'Seguro Mascota', detalle: 'Rocco · Perro mestizo', precio: 9990, numero: '4718203' },
+  { id: 'dental', plan: 'Seguro Dental', detalle: 'Para ti, Tomás y Sofía', precio: 11985, numero: '4720551' },
+];
+/* Recomendaciones según lo que ya tienes (y por qué) */
+const RELACION: Record<SegId, { id: SegId; por: string }[]> = {
+  auto: [{ id: 'hogar', por: 'Protege también tu casa' }, { id: 'dental', por: 'Suma a tu familia' }],
+  mascota: [{ id: 'hogar', por: 'Rocco también vive ahí' }, { id: 'auto', por: 'Para sus paseos en auto' }],
+  dental: [{ id: 'auto', por: 'Tu familia también viaja' }, { id: 'mascota', por: 'Completa a la familia' }],
+  hogar: [{ id: 'auto', por: 'Protege también tu auto' }],
+};
 export type SegCtx = { privado: boolean; volver: () => void; perfil: DatosPerfil; polizas: Poliza[]; pedirLogin: (id: SegId) => void; alContratar: (p: Poliza) => void; irMisSeguros: () => void };
 
 /* Número que cambia con una transición suave (respeta «reducir movimiento») */
@@ -76,12 +87,12 @@ function useTransicion(valor: number, ms = 380) {
 
 /* ---------- Header de la vitrina: público (Ingresar) o privado (← Seguros) ---------- */
 function HeaderSeg({ nav, ctx, titulo = 'Seguros', volver }: { nav: Nav; ctx: SegCtx; titulo?: string; volver?: () => void }) {
-  if (!ctx.privado) return <HeaderPublico nav={nav} />;
+  // Sin barra inferior: siempre hay «volver»; en público, además, «Ingresar»
   return (
-    <header className="suc__hdr ben__hdr">
+    <header className={'suc__hdr ben__hdr' + (ctx.privado ? '' : ' ben__hdr--pub')}>
       <button className="suc__back" aria-label="Volver" onClick={volver ?? ctx.volver}><i className="fa-solid fa-arrow-left" /></button>
       <h1>{titulo}</h1>
-      <span className="suc__back" />
+      {ctx.privado ? <span className="suc__back" /> : <button className="hdr-ingresar" onClick={() => nav.push('rut')}>Ingresar</button>}
     </header>
   );
 }
@@ -210,7 +221,7 @@ export function DetalleSeguro({ nav, ctx, id }: { nav: Nav; ctx: SegCtx; id: Seg
   const [pronto, setPronto] = useState(false);
   const cargando = useCarga(600);
   const otros = SEGUROS.filter((x) => x.id !== id);
-  const contratado = ctx.polizas.some((x) => x.id === id);
+  const contratado = ctx.privado && ctx.polizas.some((x) => x.id === id);
   const cta = () => {
     if (!s.disponible) { setPronto(true); return; }
     // Auto se cotiza sin sesión; mascota y dental se contratan con tus datos (piden ingresar)
@@ -220,7 +231,6 @@ export function DetalleSeguro({ nav, ctx, id }: { nav: Nav; ctx: SegCtx; id: Seg
     <div className="screen vben">
       <HeaderSeg nav={nav} ctx={ctx} titulo={s.nombre} volver={nav.back} />
       {cargando ? <SkDetalle /> : <div className="dben">
-        {!ctx.privado && <button className="dben__volver" onClick={nav.back}><i className="fa-solid fa-arrow-left" aria-hidden />Volver</button>}
         <div className="dben__img"><img src={`${A}${s.img}`} alt="" /><span className="dben__logo sg-det__ico" aria-hidden><i className={s.ico} /></span></div>
         <p className="dben__kicker">{s.nombre}</p>
         <h1 className="dben__t">{s.disponible ? 'Contrata tu seguro' : 'Muy pronto'}</h1>
@@ -754,19 +764,45 @@ export function SeguroContratado({ ctx, id }: { ctx: SegCtx; id: SegId }) {
     return () => clearTimeout(t);
   }, []);
   const pol = [...ctx.polizas].reverse().find((x) => x.id === id);
+  const [copiado, setCopiado] = useState(false);
   return (
-    <div className="screen sl sg sgw">
+    <div className="screen sl sg sgw sgok">
       <main className="sl__cont sg-listo">
-        <span className="sg-listo__burst" aria-hidden><span ref={ico} className="sg-listo__ico"><img src={`${A}ico-${id === 'auto' ? 'auto' : id}.png`} alt="" /></span></span>
-        <h1 ref={tit} tabIndex={-1} className="sg-listo__t">¡Listo! Tu seguro está contratado</h1>
-        <p className="sg-listo__d">Te enviamos la póliza firmada a <b>{ctx.perfil.correo}</b></p>
-        <div className="sg-caja sg-listo__card">
-          <div><small>Seguro</small><b>{pol?.plan ?? s.nombre}</b></div>
-          <div><small>N° de póliza</small><b>{pol?.numero ?? '—'}</b></div>
-          <div><small>Vigencia</small><b>Desde hoy</b></div>
-          <div><small>Primer descuento</small><b>Enero 2027</b></div>
-        </div>
-        <p className="sg-nota"><i className="fa-solid fa-headset" aria-hidden />¿Dudas? Te llamaremos dentro de 24 horas para darte la bienvenida.</p>
+        <span className="sg-listo__burst" aria-hidden>
+          <span ref={ico} className="sg-listo__ico"><img src={`${A}ico-${id === 'auto' ? 'auto' : id}.png`} alt="" /></span>
+          <span className="sg-listo__check"><i className="fa-solid fa-check" /></span>
+        </span>
+        <h1 ref={tit} tabIndex={-1} className="sg-listo__t">¡Listo! Ya estás protegido</h1>
+        <p className="sg-listo__d">Tu {s.nombre} quedó contratado y vigente desde hoy.</p>
+
+        <section className="sgok-pol" aria-label="Resumen de tu póliza">
+          <div className="sgok-pol__foto">
+            <img src={`${A}${s.img}`} alt="" />
+            <span className="sgok-pol__estado"><i aria-hidden />Vigente</span>
+            <span className="sgok-pol__nom"><small>Seguro</small><b>{pol?.plan ?? s.nombre}</b>{pol?.detalle && <span>{pol.detalle}</span>}</span>
+          </div>
+          <div className="sgok-pol__datos">
+            <span><small>Cuota mensual</small><b>{pol ? clp(pol.precio) : s.precio}</b></span>
+            <span><small>Primer descuento</small><b>Enero 2027</b></span>
+          </div>
+          <div className="sgok-pol__corte" aria-hidden />
+          <div className="sgok-pol__num">
+            <span><small>N° de póliza</small><b>{pol?.numero ?? '—'}</b></span>
+            {pol && <button className="sgm-copiar" onClick={() => { navigator.clipboard?.writeText(pol.numero).catch(() => {}); setCopiado(true); }}
+              aria-label={copiado ? 'Número de póliza copiado' : `Copiar número de póliza ${pol.numero}`}>
+              <i className={copiado ? 'fa-solid fa-check' : 'fa-regular fa-copy'} aria-hidden />{copiado ? 'Copiado' : 'Copiar'}
+            </button>}
+          </div>
+        </section>
+
+        <section className="sgok-pasos" aria-labelledby="sgok-pasos-t">
+          <h2 id="sgok-pasos-t">Qué sigue</h2>
+          <ol>
+            <li className="is-ok"><span aria-hidden><i className="fa-solid fa-envelope-circle-check" /></span><div><b>Póliza enviada</b><small>A {ctx.perfil.correo}</small></div></li>
+            <li><span aria-hidden><i className="fa-solid fa-phone" /></span><div><b>Te damos la bienvenida</b><small>Te llamaremos dentro de 24 horas</small></div></li>
+            <li><span aria-hidden><i className="fa-solid fa-calendar-check" /></span><div><b>Primer descuento</b><small>En tu liquidación de enero 2027</small></div></li>
+          </ol>
+        </section>
       </main>
       <div className="sl-pie">
         <button className="btn-primario" onClick={ctx.irMisSeguros}>Ir a mis seguros</button>
@@ -778,45 +814,93 @@ export function SeguroContratado({ ctx, id }: { ctx: SegCtx; id: SegId }) {
 /* ---------- Mis seguros (privado) ---------- */
 const PROXIMO_DESCUENTO = 'Enero 2027';
 export function MisSeguros({ nav, ctx }: { nav: Nav; ctx: SegCtx }) {
-  const [abierta, setAbierta] = useState<string | null>(ctx.polizas.length === 1 ? ctx.polizas[0].numero : null);
+  const [abierta, setAbierta] = useState<string | null>(null);
   const [aviso, setAviso] = useState('');
-  const total = ctx.polizas.reduce((a, x) => a + x.precio, 0);
-  const faltan = SEGUROS.filter((x) => !ctx.polizas.some((p) => p.id === x.id));
+  const tAviso = useRef(0);
+  const avisar = (t: string) => { setAviso(t); clearTimeout(tAviso.current); tAviso.current = window.setTimeout(() => setAviso(''), 3200); };
+  useEffect(() => () => clearTimeout(tAviso.current), []);
+  const pol = ctx.polizas;
+  const total = pol.reduce((a, x) => a + x.precio, 0);
+  const visto = useTransicion(total, 700);
+  const tengo = (id: SegId) => pol.some((p) => p.id === id);
+  // Recomendados: primero los relacionados con lo que ya tienes (con el motivo); luego el resto
+  const recs: { s: Seguro; por: string }[] = [];
+  for (const p of pol) for (const r of RELACION[p.id]) if (!tengo(r.id) && !recs.some((x) => x.s.id === r.id)) recs.push({ s: seg(r.id), por: r.por });
+  for (const x of SEGUROS) if (!tengo(x.id) && !recs.some((r) => r.s.id === x.id)) recs.push({ s: x, por: 'Para afiliados' });
   const cargando = useCarga(500);
+  const n = pol.length;
   return (
-    <div className="screen vben">
+    <div className="screen vben sgm">
       <HeaderSeg nav={nav} ctx={ctx} titulo="Mis seguros" />
       {cargando ? <SkDetalle /> : <div className="vben__cont sg-mis">
-        {ctx.polizas.length ? <>
-          <div className="sg-mis__total">
-            <span><small>Pagas al mes</small><b>{clp(total)}</b></span>
-            <span><small>Activos</small><b>{ctx.polizas.length}</b></span>
-            <span><small>Próximo cobro</small><b>{PROXIMO_DESCUENTO}</b></span>
+        {n ? <>
+          <section className="sgm-hero" aria-labelledby="sgm-hero-t">
+            <span className="sgm-hero__escudo" aria-hidden><i className="fa-solid fa-shield" /><i className="fa-solid fa-check" /></span>
+            <div className="sgm-hero__txt">
+              <p className="sgm-hero__k">{n} seguro{n > 1 ? 's' : ''} vigente{n > 1 ? 's' : ''}</p>
+              <h2 id="sgm-hero-t">Estás protegido</h2>
+              <p className="sgm-hero__d">{pol.map((p) => seg(p.id).corto).join(' y ')} · se descuentan de tu sueldo</p>
+            </div>
+            <div className="sgm-hero__datos">
+              <span><small>Pagas al mes</small><b aria-hidden>{clp(visto)}</b><span className="sr-only">{clp(total)}</span></span>
+              <span><small>Próximo descuento</small><b>{PROXIMO_DESCUENTO}</b></span>
+            </div>
+          </section>
+
+          <div className="sgm-acc" role="group" aria-label="Acciones rápidas">
+            <button onClick={() => avisar('Te llamaremos en menos de 1 hora para ayudarte con tu siniestro.')}><span aria-hidden><i className="fa-solid fa-car-burst" /></span>Reportar siniestro</button>
+            <button onClick={() => avisar(`Te enviamos tus pólizas a ${ctx.perfil.correo}.`)}><span aria-hidden><i className="fa-solid fa-file-arrow-down" /></span>Descargar pólizas</button>
+            <button onClick={() => avisar('Asistencia 24/7: 600 510 0000.')}><span aria-hidden><i className="fa-solid fa-headset" /></span>Ayuda 24/7</button>
           </div>
-          <ul className="sg-polizas">
-            {ctx.polizas.map((p) => { const s = seg(p.id); const on = abierta === p.numero; return (
-              <li key={p.numero} className={'sg-poliza' + (on ? ' on' : '')}>
-                <button className="sg-poliza__cab" aria-expanded={on} onClick={() => setAbierta(on ? null : p.numero)}>
-                  <span className="sg-poliza__ico" aria-hidden><img src={`${A}ico-${p.id}.png`} alt="" /></span>
-                  <span className="sg-poliza__txt"><b>{p.plan}</b><small>{p.detalle}</small></span>
-                  <span className="sg-pill sg-pill--ok">Activo</span>
-                </button>
-                <div className="sg-poliza__fila"><span><small>Cuota mensual</small><b>{clp(p.precio)}</b></span><span><small>N° de póliza</small><b>{p.numero}</b></span><i className="fa-solid fa-chevron-down sg-poliza__chev" aria-hidden /></div>
-                <div className="sg-poliza__mas" aria-hidden={!on}><div>
-                  <dl>
-                    <div><dt>Vigencia</dt><dd>Desde hoy · renovación mensual</dd></div>
-                    <div><dt>Forma de pago</dt><dd>Descuento por planilla</dd></div>
-                    <div><dt>Incluye</dt><dd>{s.incluye[0]}</dd></div>
-                  </dl>
-                  <div className="sg-poliza__acc">
-                    <button className="btn-borde" tabIndex={on ? 0 : -1} onClick={() => setAviso(`Te enviamos la póliza ${p.numero} a ${ctx.perfil.correo}.`)}><i className="fa-solid fa-download" aria-hidden /> Descargar póliza</button>
-                    <button className="sl-link" tabIndex={on ? 0 : -1} onClick={() => nav.push('seguro', p.id)}>Ver coberturas</button>
+
+          <Titulo>Tus seguros</Titulo>
+          <ul className="sgm-pols">
+            {pol.map((p, k) => { const s = seg(p.id); const on = abierta === p.numero; return (
+              <li key={p.numero} className={'sgm-pol' + (on ? ' on' : '')} style={{ animationDelay: `${.08 * k}s` }}>
+                <div className="sgm-pol__foto">
+                  <img src={`${A}${s.img}`} alt="" />
+                  <span className="sgm-pol__ico" aria-hidden><img src={`${A}ico-${p.id}.png`} alt="" /></span>
+                  <span className="sgm-pol__estado"><i aria-hidden />Vigente</span>
+                </div>
+                <div className="sgm-pol__cuerpo">
+                  <p className="sgm-pol__t">{p.plan}</p>
+                  <p className="sgm-pol__d">{p.detalle}</p>
+                  <div className="sgm-pol__stats">
+                    <span className="sgm-stat sgm-stat--monto"><small>Cuota mensual</small><b>{clp(p.precio)}</b></span>
+                    <span className="sgm-stat"><small>Próximo descuento</small><b>{PROXIMO_DESCUENTO}</b></span>
                   </div>
-                </div></div>
+                  <div className="sgm-pol__num">
+                    <span className="sgm-pol__num-ico" aria-hidden><i className="fa-solid fa-file-shield" /></span>
+                    <span><small>N° de póliza</small><b>{p.numero}</b></span>
+                    <button className="sgm-copiar" aria-label={`Copiar número de póliza ${p.numero}`}
+                      onClick={() => { navigator.clipboard?.writeText(p.numero).catch(() => {}); avisar(`Copiamos el N° de póliza ${p.numero}.`); }}>
+                      <i className="fa-regular fa-copy" aria-hidden />Copiar
+                    </button>
+                  </div>
+                  <div className="sgm-pol__mas" aria-hidden={!on}><div>
+                    <div className="sgm-vig">
+                      <div className="sgm-vig__cab"><b>Vigencia del mes</b><span>Renueva sola · 1 de enero</span></div>
+                      <div className="sgm-vig__barra" aria-hidden><span style={{ width: on ? '26%' : '0%' }} /></div>
+                      <div className="sgm-vig__pie"><span>Hoy</span><span>Renovación</span></div>
+                    </div>
+                    <p className="sgm-pol__sub">Tu cobertura</p>
+                    <ul className="sgm-cob">
+                      {s.incluye.map((t) => <li key={t}><i className="fa-solid fa-check" aria-hidden />{t}</li>)}
+                    </ul>
+                    <div className="sgm-pago"><i className="fa-solid fa-building-columns" aria-hidden /><span>Pagas con <b>descuento por planilla</b>, sin trámites.</span></div>
+                    <div className="sgm-pol__acc">
+                      <button tabIndex={on ? 0 : -1} onClick={() => avisar(`Te enviamos la póliza ${p.numero} a ${ctx.perfil.correo}.`)}><span aria-hidden><i className="fa-solid fa-file-arrow-down" /></span>Descargar póliza</button>
+                      <button tabIndex={on ? 0 : -1} onClick={() => nav.push('seguro', p.id)}><span aria-hidden><i className="fa-solid fa-list-check" /></span>Ver coberturas</button>
+                      <button tabIndex={on ? 0 : -1} onClick={() => avisar('Te llamaremos en menos de 1 hora para ayudarte con tu siniestro.')}><span aria-hidden><i className="fa-solid fa-triangle-exclamation" /></span>Reportar siniestro</button>
+                    </div>
+                  </div></div>
+                  <button className="sgm-pol__ver" aria-expanded={on} onClick={() => setAbierta(on ? null : p.numero)}>
+                    {on ? 'Ver menos' : 'Ver detalle'}<i className="fa-solid fa-chevron-down" aria-hidden />
+                  </button>
+                </div>
               </li>
             ); })}
           </ul>
-          {aviso && <p className="sg-nota sg-nota--ok" role="status"><i className="fa-solid fa-circle-check" aria-hidden />{aviso}</p>}
         </> : (
           <div className="sl-vacio sg-mis__vacio">
             <span className="sl-vacio__picto"><i className="fa-solid fa-shield-heart" aria-hidden /></span>
@@ -824,14 +908,33 @@ export function MisSeguros({ nav, ctx }: { nav: Nav; ctx: SegCtx }) {
             <p className="sl-vacio__d">Cotiza y contrata en minutos, con descuento por planilla.</p>
           </div>
         )}
-        {faltan.length > 0 && <>
-          <div className="sg-mis__otros">
-            <Titulo>{ctx.polizas.length ? 'Protege también lo que más quieres' : 'Seguros para ti'}</Titulo>
-            <div className="bcar">{faltan.map((x) => <CardSeg key={x.id} s={x} onAbrir={() => nav.push('seguro', x.id)} />)}</div>
-          </div>
-        </>}
-        <button className="btn-borde sg-mis__vitrina" onClick={() => nav.push('seguros')}><i className="fa-solid fa-store" aria-hidden /> Ver todos los seguros</button>
+
+        {recs.length > 0 && <section className="sgm-recs" aria-labelledby="sgm-recs-t">
+          <div className="tsec"><span className="tsec__acento" /><h2 id="sgm-recs-t">{n ? 'Recomendados para ti' : 'Seguros para ti'}</h2></div>
+          <ul>
+            {recs.map(({ s, por }) => (
+              <li key={s.id}>
+                <button className="sgm-rec" onClick={() => nav.push('seguro', s.id)} aria-label={`${s.nombre}. ${por}. ${s.precio}. ${s.disponible ? 'Cotizar' : 'Conocer más'}`}>
+                  <span className="sgm-rec__img" aria-hidden><img src={`${A}${s.img}`} alt="" loading="lazy" />{!s.disponible && <em>Muy pronto</em>}</span>
+                  <span className="sgm-rec__txt" aria-hidden>
+                    <span className="sgm-rec__por"><i className="fa-solid fa-wand-magic-sparkles" />{por}</span>
+                    <b>{s.nombre}</b>
+                    <small>{s.precio}</small>
+                  </span>
+                  <span className="sgm-rec__cta" aria-hidden>{s.disponible ? 'Cotizar' : 'Ver'}<i className="fa-solid fa-arrow-right" /></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>}
+
+        <button className="sgm-todos" onClick={() => nav.push('seguros')}>
+          <span className="sgm-todos__ico" aria-hidden><i className="fa-solid fa-store" /></span>
+          <span><b>Ver todos los seguros</b><small>Automotriz, mascota, dental y hogar</small></span>
+          <i className="fa-solid fa-chevron-right" aria-hidden />
+        </button>
       </div>}
+      <p className={'hp-pronto sgm-aviso' + (aviso ? ' is-on' : '')} role="status" aria-live="polite"><i className="fa-solid fa-circle-check" />{aviso}</p>
     </div>
   );
 }

@@ -5,7 +5,6 @@ import { Carrusel as CarruselBanners } from '../ui/Carrusel';
 import { useTirar } from '../ui/useTirar';
 import { Raspa } from '../ui/Raspa';
 import { useCarga, SkVitrina, SkDetalle, SkGrilla, SkCarrusel, SkTitulo } from '../ui/Skeleton';
-import { HeaderPublico } from './Home';
 import { EnApp } from '../ui/Comun';
 import { confeti } from '../ui/confeti';
 import { BENEFICIOS, CATS, DESTACADOS, MAS_USADOS, REGIONES, SUBCATS, ben, catDe, norm, webDe, type Beneficio, type Cat } from '../lib/beneficios';
@@ -23,12 +22,12 @@ export type BenCtx = {
 
 /* Header de la vitrina: público (Ingresar) o privado (← Beneficios) */
 function HeaderVitrina({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
-  if (!ctx.privado) return <HeaderPublico nav={nav} />;
+  // Sin barra inferior: la vitrina siempre tiene «volver»; en público, además, «Ingresar»
   return (
-    <header className="suc__hdr ben__hdr">
+    <header className={'suc__hdr ben__hdr' + (ctx.privado ? '' : ' ben__hdr--pub')}>
       <button className="suc__back" aria-label="Volver" onClick={ctx.volver}><i className="fa-solid fa-arrow-left" /></button>
       <h1>Beneficios</h1>
-      <span className="suc__back" />
+      {ctx.privado ? <span className="suc__back" /> : <button className="hdr-ingresar" onClick={() => nav.push('rut')}>Ingresar</button>}
     </header>
   );
 }
@@ -506,7 +505,6 @@ export function DetalleBeneficio({ nav, id, sesion, ctx, onObtener, codigoAlEntr
     <div className="screen vben">
       <HeaderVitrina nav={nav} ctx={{ ...ctx, volver: nav.back }} />
       {cargando ? <SkDetalle /> : <div className="dben">
-        {!ctx.privado && <button className="dben__volver" onClick={nav.back}><i className="fa-solid fa-arrow-left" aria-hidden />Volver</button>}
         <div className="dben__img">
           {b.img ? <img src={`${A}${b.img}`} alt="" /> : <span className="cben__wordmark" style={{ color: b.mono!.fg, background: b.mono!.bg }}>{b.marca}</span>}
           <Logo b={b} cls="dben__logo" />

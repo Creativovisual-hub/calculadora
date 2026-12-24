@@ -32,6 +32,7 @@ export default function App() {
   const [volverBen, setVolverBen] = useState(false);
   // Seguro que se estaba cotizando cuando se pidió ingresar: tras el login el flujo sigue donde quedó
   const [volverSeg, setVolverSeg] = useState<SegId | null>(null);
+  // La card «Seguro» del home privado aparece recién cuando contratas tu primer seguro
   const [polizas, setPolizas] = useState<Poliza[]>([]);
   // Entrada del detalle que debe abrir la hoja del código al mostrarse (tras ingresar desde «Obtener beneficio»)
   const [codigoEn, setCodigoEn] = useState(0);
@@ -108,8 +109,10 @@ export default function App() {
   const enPrivado = sesion || stack[0].r === 'privado';
   const conSesion = enPrivado;
   const cerrarSesion = () => { setSesion(false); setVolverBen(false); setVolverSeg(null); setStack([nueva('home')]); animar('fade'); };
+  // Sin barra inferior en Beneficios y Seguros: «volver» vuelve atrás o, si se llegó directo, al inicio que corresponda
+  const alInicio = () => nav.tab(enPrivado ? 'privado' : 'home');
   const ctx: BenCtx = { abrir: (id) => nav.push('beneficio', id), historial, setHistorial, privado: enPrivado,
-    volver: () => (stack.length > 1 ? back() : nav.tab('privado')) };
+    volver: () => (stack.length > 1 ? back() : alInicio()) };
   // Tras ingresar desde un beneficio, vuelve al detalle con el beneficio desbloqueado y abre la hoja del código
   const alBeneficio = () => {
     setSesion(true); setVolverBen(false);
@@ -147,7 +150,7 @@ export default function App() {
   const segctx: SegCtx = { privado: enPrivado, perfil, polizas,
     // Mis seguros queda sobre el home privado: «volver» lleva al inicio, no al flujo ya terminado
     irMisSeguros: () => { setStack((s) => (s[s.length - 1].r === 'misSeguros' ? s : [nueva('privado'), nueva('misSeguros')])); animar('fade'); },
-    volver: () => (stack.length > 1 ? back() : nav.tab('privado')),
+    volver: () => (stack.length > 1 ? back() : alInicio()),
     pedirLogin: (id) => { setVolverSeg(id); setVolverBen(false); nav.push('rut'); },
     alContratar: (pol) => { setPolizas((l) => [...l.filter((x) => x.id !== pol.id), pol]); setStack((s) => [...s.slice(0, -1), nueva('segListo', pol.id)]); animar('fade'); },
   };
@@ -178,7 +181,7 @@ export default function App() {
       case 'crearClave': return <CrearClave nav={nav} />;
       case 'claveCreada': return <ClaveCreada nav={nav} />;
       case 'bienvenida': return <Bienvenida nav={nav} />;
-      case 'privado': return <HomePrivado nav={nav} perfil={perfil} conSeguros={polizas.length > 0} nSolicitudes={enCurso(sols).length} onCerrarSesion={cerrarSesion} alFaceId={e.p?.startsWith('faceid:') ? () => trasFaceId(e.p!.slice(7)) : undefined} />;
+      case 'privado': return <HomePrivado nav={nav} perfil={perfil} polizas={polizas} nSolicitudes={enCurso(sols).length} onCerrarSesion={cerrarSesion} alFaceId={e.p?.startsWith('faceid:') ? () => trasFaceId(e.p!.slice(7)) : undefined} />;
       case 'sucursales': return <Sucursales nav={nav} />;
       case 'beneficios': return <Beneficios nav={nav} ctx={ctx} />;
       case 'beneficio': return <DetalleBeneficio key={e.id} nav={nav} id={e.p ?? 'salcobrand'} sesion={conSesion} ctx={ctx} codigoAlEntrar={e.id === codigoEn} onObtener={() => { setVolverBen(true); nav.push('rut'); }} />;
@@ -208,7 +211,8 @@ export default function App() {
   };
   // Barra inferior global: pestaña según la pantalla de arriba (el detalle de un beneficio va sin barra)
   const top = stack[n - 1].r;
-  const TAB: Partial<Record<Route, Tab>> = { home: 'inicio', privado: 'inicio', seguros: 'inicio', beneficios: 'beneficios', sucursales: 'sucursales' };
+  // Beneficios y Seguros van sin barra (tienen su propio «volver»)
+  const TAB: Partial<Record<Route, Tab>> = { home: 'inicio', privado: 'inicio', sucursales: 'sucursales' };
   const tabActiva = TAB[top];
   const irTab = (t: Tab) => {
     if (t === tabActiva && n === 1) return;

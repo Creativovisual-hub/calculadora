@@ -7,12 +7,13 @@ import { EnApp } from '../ui/Comun';
 import { useTirar } from '../ui/useTirar';
 import { Avatar, type DatosPerfil } from './Perfil';
 import { BENEFICIOS } from '../lib/beneficios';
+import type { Poliza } from './Seguros';
 import { HeartPulse, CircleDollarSign, ShieldCheck, PiggyBank, Sun, FileText, UserRound, ExternalLink, type LucideIcon } from 'lucide-react';
 
 const A = '/a/priv/';
 
-/* Home privado (Figma · 1_Bienvenida HOME): aviso de datos, banner, accesos directos y beneficios para ti. */
-export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitudes = 0, conSeguros = false }: { nav: Nav; perfil: DatosPerfil; onCerrarSesion: () => void; alFaceId?: () => void; nSolicitudes?: number; conSeguros?: boolean }) {
+/* Home privado (Figma · 1_Bienvenida HOME): card de seguros (si tienes), banner, accesos directos y beneficios para ti. */
+export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitudes = 0, polizas = [] }: { nav: Nav; perfil: DatosPerfil; onCerrarSesion: () => void; alFaceId?: () => void; nSolicitudes?: number; polizas?: Poliza[] }) {
   const cargando = useCarga(700);
   // Tras crear la clave desde la vitrina: ofrece Face ID y luego vuelve al beneficio
   const [faceId, setFaceId] = useState<'oferta' | 'permiso' | null>(alFaceId ? 'oferta' : null);
@@ -76,7 +77,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitude
 
       <div className="priv__tirar">{indicador}</div>
       <div className="priv__cuerpo" style={desplaza}>
-        {cargando ? <SkPrivado /> : <CuerpoPrivado nav={nav} conSeguros={conSeguros} />}
+        {cargando ? <SkPrivado /> : <CuerpoPrivado nav={nav} polizas={polizas} />}
       </div>
       {velo}
 
@@ -122,7 +123,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitude
 /* Accesos directos: todos los íconos en outline (Lucide, mismo estilo de trazo que la barra inferior).
  */
 const ICO = { size: 24, strokeWidth: 1.75, 'aria-hidden': true } as const;
-const ACCESOS: { t: string; I: LucideIcon; web?: string; ir?: 'seguros' | 'misSeguros' }[] = [
+const ACCESOS: { t: string; I: LucideIcon; web?: string; ir?: 'seguros' }[] = [
   { t: 'Licencias\nmédicas', I: HeartPulse },
   { t: 'Créditos', I: CircleDollarSign },
   { t: 'Seguros', I: ShieldCheck, ir: 'seguros' },
@@ -133,8 +134,7 @@ const ACCESOS: { t: string; I: LucideIcon; web?: string; ir?: 'seguros' | 'misSe
 ];
 const PARA_TI = ['cruzverde', 'transvip', 'mindsight']; // títulos cortos, como en Figma
 
-function CuerpoPrivado({ nav, conSeguros }: { nav: Nav; conSeguros: boolean }) {
-  const [aviso, setAviso] = useState(true);
+function CuerpoPrivado({ nav, polizas }: { nav: Nav; polizas: Poliza[] }) {
   const [pronto, setPronto] = useState('');
   const [pag, setPag] = useState(0);
   const [web, setWeb] = useState<string | null>(null);
@@ -144,17 +144,24 @@ function CuerpoPrivado({ nav, conSeguros }: { nav: Nav; conSeguros: boolean }) {
   const bens = PARA_TI.map((id) => BENEFICIOS.find((b) => b.id === id)).filter(Boolean) as typeof BENEFICIOS;
   return (
     <main className="hp">
-      {aviso && (
-        <div className="hp-datos">
-          <button className="hp-datos__btn" onClick={() => nav.push('perfil')}>
-            <img src="/a/picto/identidad.svg" alt="" width={40} height={40} />
-            <span>
-              <b>¿Tus datos siguen al día?</b>
-              <span>Actualiza tu correo y teléfono para no perderte ningún beneficio.</span>
+      {polizas.length > 0 && (
+        <button className="hp-seg" onClick={() => nav.push('misSeguros')}
+          aria-label={`Seguro: ${polizas.length} vigente${polizas.length > 1 ? 's' : ''}. Conoce aquí tus seguros. Ver detalle`}>
+          <span className="hp-seg__top" aria-hidden>
+            <span className="hp-seg__ico">
+              <svg viewBox="0 0 40 44" width="38" height="42" fill="none">
+                <path d="M20 3 5 8.6v11.6c0 9.8 6.4 17.6 15 20.8 8.6-3.2 15-11 15-20.8V8.6L20 3Z" stroke="currentColor" strokeWidth="3.2" strokeLinejoin="round" />
+                <path d="M20 30.5s-8-4.9-8-10.6a4.4 4.4 0 0 1 8-2.6 4.4 4.4 0 0 1 8 2.6c0 5.7-8 10.6-8 10.6Z" fill="currentColor" />
+              </svg>
             </span>
-          </button>
-          <button className="hp-datos__x" aria-label="Cerrar aviso" onClick={() => setAviso(false)}><i className="fa-solid fa-xmark" /></button>
-        </div>
+            <span className="hp-seg__txt"><b>Seguro</b><span>{polizas.length} vigente{polizas.length > 1 ? 's' : ''}</span></span>
+            <span className="hp-seg__pill">Vigente{polizas.length > 1 ? 's' : ''}</span>
+          </span>
+          <span className="hp-seg__pie" aria-hidden>
+            <span className="hp-seg__info"><i className="fa-solid fa-circle-info" />Conoce aquí tus seguros</span>
+            <span className="hp-seg__ver">Ver detalle<i className="fa-solid fa-arrow-right" /></span>
+          </span>
+        </button>
       )}
 
       <button className="hp-banner" onClick={() => avisar('Créditos estará disponible muy pronto.')}>
@@ -165,7 +172,7 @@ function CuerpoPrivado({ nav, conSeguros }: { nav: Nav; conSeguros: boolean }) {
         <h2 className="hp-sec__t">ACCESOS DIRECTOS</h2>
         <div className="hp-accesos">
           {ACCESOS.map((a) => (
-            <button key={a.t} className="hp-acceso" onClick={() => (a.ir ? nav.push(a.ir === 'seguros' && conSeguros ? 'misSeguros' : a.ir) : a.web ? setWeb(a.web) : avisar(`${a.t.replace('\n', ' ')} estará disponible muy pronto.`))}>
+            <button key={a.t} className="hp-acceso" onClick={() => (a.ir ? nav.push(a.ir) : a.web ? setWeb(a.web) : avisar(`${a.t.replace('\n', ' ')} estará disponible muy pronto.`))}>
               <span className="hp-acceso__ico"><a.I {...ICO} /></span>
               <span className="hp-acceso__t">{a.t}</span>
             </button>
