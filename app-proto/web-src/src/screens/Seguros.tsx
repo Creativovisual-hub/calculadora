@@ -253,7 +253,35 @@ const ETIQUETA: Record<Paso, string> = { rut: 'RUT', auto: 'Tu auto', plan: 'Cot
 const pasosDe = (id: SegId, privado: boolean): Paso[] =>
   id === 'auto' ? (privado ? ['auto', 'plan', 'datos', 'firma'] : ['rut', 'auto', 'plan']) : id === 'mascota' ? ['mascota', 'datos', 'firma'] : ['asegurados', 'datos', 'firma'];
 
-const MARCAS = ['Chevrolet', 'Hyundai', 'Kia Motors', 'Mazda', 'Nissan', 'Peugeot', 'Suzuki', 'Toyota', 'Volkswagen'];
+/* Modelos que se venden en Chile por marca (para el prototipo) */
+const MODELOS: Record<string, string[]> = {
+  'Chevrolet': ['Spark', 'Sail', 'Onix', 'Groove', 'Tracker', 'Captiva', 'Equinox', 'Montana', 'Colorado'],
+  'Hyundai': ['Grand i10', 'Accent', 'Venue', 'Creta', 'Kona', 'Tucson', 'Santa Fe', 'Palisade'],
+  'Kia Motors': ['Morning', 'Soluto', 'Rio 4', 'Rio 5', 'Sonet', 'Seltos', 'Niro', 'Sportage', 'Sorento', 'Carnival'],
+  'Mazda': ['Mazda2', 'Mazda3', 'CX-3', 'CX-30', 'CX-5', 'CX-60', 'CX-90', 'BT-50'],
+  'Nissan': ['March', 'Versa', 'Sentra', 'Kicks', 'Qashqai', 'X-Trail', 'Navara'],
+  'Peugeot': ['208', '2008', '308', '3008', '5008', 'Partner', 'Landtrek'],
+  'Suzuki': ['Celerio', 'S-Presso', 'Swift', 'Dzire', 'Baleno', 'Ertiga', 'XL7', 'Vitara', 'Grand Vitara', 'Jimny'],
+  'Toyota': ['Yaris', 'Raize', 'Corolla', 'Corolla Cross', 'Rush', 'RAV4', 'Hilux', '4Runner', 'Land Cruiser Prado'],
+  'Volkswagen': ['Gol', 'Polo', 'Virtus', 'Nivus', 'T-Cross', 'Taos', 'Tiguan', 'Saveiro', 'Amarok'],
+};
+const MARCAS = Object.keys(MODELOS);
+const ANIOS = Array.from({ length: 2027 - 2011 + 1 }, (_, k) => String(2027 - k));
+/* Patente chilena: BBBB·12 (desde 2007) o AA·1234 (antigua). Solo deja escribir lo que cabe en cada posición. */
+function limpiaPatente(v: string) {
+  const x = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let o = '';
+  for (const ch of x) {
+    const i = o.length; if (i >= 6) break;
+    const letra = /[A-Z]/.test(ch);
+    if (i < 2 && !letra) continue;
+    if (i === 3 && /\d/.test(o[2]) && letra) continue;
+    if (i >= 4 && letra) continue;
+    o += ch;
+  }
+  return o;
+}
+const fmtPatente = (p: string) => [p.slice(0, 2), p.slice(2, 4), p.slice(4, 6)].filter(Boolean).join(' · ');
 const DEDUCIBLES = [0, 3, 5, 10, 20];
 const VALOR_UF = 39571.86;
 const PRIMA: Record<number, number> = { 0: 52310, 3: 44870, 5: 40158, 10: 34990, 20: 29540 };
@@ -314,8 +342,10 @@ export function FlujoSeguro({ nav, ctx, p, activo }: { nav: Nav; ctx: SegCtx; p:
   const ir = (n: number) => { setDir(n < i ? 'atras' : 'adelante'); setI(n); setTocado(false); };
   // Cada paso parte arriba: se corta la inercia del scroll (iOS) y se vuelve al inicio antes de animar el contenido nuevo
   const primera = useRef(true);
+  const [movido, setMovido] = useState(false);
   useEffect(() => {
     if (primera.current) { primera.current = false; return; }
+    setMovido(true);
     const el = scr.current; if (el) { el.style.overflowY = 'hidden'; el.scrollTop = 0; requestAnimationFrame(() => { el.style.overflowY = ''; }); }
     titulo.current?.focus({ preventScroll: true });
   }, [i]);
@@ -335,7 +365,7 @@ export function FlujoSeguro({ nav, ctx, p, activo }: { nav: Nav; ctx: SegCtx; p:
   const [editando, setEditando] = useState<null | 'tel' | 'correo' | 'dir'>(null);
   const ok: Record<Paso, boolean> = {
     rut: rutValido(c.rut),
-    auto: patenteOk && !!c.marca && c.modelo.trim().length > 1 && anioOk && telOk && acepta.contacto && acepta.datos,
+    auto: patenteOk && !!c.marca && !!c.modelo && anioOk && telOk && acepta.contacto && acepta.datos,
     plan: true,
     mascota: c.mascota.trim().length > 1 && !!c.edad && c.raza.trim().length > 1 && (c.especie !== 'Otra' || c.otra.trim().length > 1),
     asegurados: true,
@@ -370,7 +400,7 @@ export function FlujoSeguro({ nav, ctx, p, activo }: { nav: Nav; ctx: SegCtx; p:
         <span className="suc__back" />
       </header>
       <div className="sg-cab"><Pasos pasos={pasos} actual={i} /></div>
-      <main key={paso} className={`sl__cont sl__cont--form sg-paso sg-paso--${dir}`}>
+      <main key={paso} className={`sl__cont sl__cont--form${movido ? ` sg-paso sg-paso--${dir}` : ''}`}>
         {paso === 'rut' && <>
           <div className="sg-intro sg-intro--ico">
             <span className="sg-intro__ico" aria-hidden><i className="fa-solid fa-car-side" /></span>
@@ -394,9 +424,19 @@ export function FlujoSeguro({ nav, ctx, p, activo }: { nav: Nav; ctx: SegCtx; p:
             <p>Debe ser tuyo, de uso particular y con datos iguales al padrón.</p>
           </div>
           <div className="sg-caja sg-form">
-            <Input id="sg-pat" label="Patente" icono="fa-solid fa-hashtag" value={c.patente} max={6} placeholder="Ej: GYWG73" autoCapitalize="characters"
-              onChange={(v) => set({ patente: v.toUpperCase().replace(/[^A-Z0-9]/g, '') })}
-              estado={tocado && !patenteOk ? 'Error' : 'Default'} ayuda={tocado && !patenteOk ? 'Revisa la patente: 4 letras y 2 números, o 2 letras y 4 números.' : undefined} />
+            <div className={'sg-placa' + (tocado && !patenteOk ? ' is-error' : '') + (patenteOk ? ' is-ok' : '')}>
+              <label className="inp__label" htmlFor="sg-pat">Patente<span className="inp__req" aria-hidden>*</span></label>
+              <div className="sg-placa__marco">
+                <span className="sg-placa__top" aria-hidden><i />CHILE<i /></span>
+                <input id="sg-pat" value={fmtPatente(c.patente)} placeholder="GY · WG · 73" maxLength={12} autoCapitalize="characters" autoComplete="off" spellCheck={false}
+                  inputMode="text" aria-invalid={tocado && !patenteOk} aria-describedby="sg-pat-h"
+                  onChange={(e) => { let raw = limpiaPatente(e.target.value); if (raw === c.patente && e.target.value.length < fmtPatente(c.patente).length) raw = raw.slice(0, -1); set({ patente: raw }); }} />
+                <span className="sg-placa__cont" aria-hidden>{c.patente.length}/6</span>
+              </div>
+              <p id="sg-pat-h" className={'inp__help' + (tocado && !patenteOk ? '' : ' sg-placa__ayuda')}>
+                {tocado && !patenteOk ? 'Revisa la patente: 4 letras y 2 números (ej: GYWG73) o 2 letras y 4 números (ej: AB1234).' : '6 caracteres, tal como aparecen en tu padrón.'}
+              </p>
+            </div>
             <div className={'inp inp--sel' + (tocado && !c.marca ? ' is-error' : '')}>
               <span className="inp__label" id="sg-marca-l">Marca<span className="inp__req" aria-hidden>*</span></span>
               <button type="button" className="inp__slot inp__slot--btn" aria-labelledby="sg-marca-l sg-marca-v" aria-haspopup="dialog" onClick={() => setMarcas(true)}>
@@ -407,10 +447,29 @@ export function FlujoSeguro({ nav, ctx, p, activo }: { nav: Nav; ctx: SegCtx; p:
               {tocado && !c.marca && <p className="inp__help">Elige la marca de tu auto.</p>}
             </div>
             <div className="sg-fila">
-              <Input id="sg-mod" label="Modelo" value={c.modelo} max={30} placeholder="Ej: Morning" autoCapitalize="words" onChange={(v) => set({ modelo: v })}
-                estado={tocado && c.modelo.trim().length < 2 ? 'Error' : 'Default'} ayuda={tocado && c.modelo.trim().length < 2 ? 'Escribe el modelo.' : undefined} limpiar={false} />
-              <Input id="sg-anio" label="Año" value={c.anio} max={4} modo="numeric" placeholder="2026" onChange={(v) => set({ anio: v.replace(/\D/g, '') })} clase="sg-anio"
-                estado={tocado && !anioOk ? 'Error' : 'Default'} ayuda={tocado && !anioOk ? 'Desde 2011.' : undefined} limpiar={false} />
+              <div className={'inp inp--sel sg-edad' + (tocado && !c.modelo ? ' is-error' : '') + (!c.marca ? ' is-off' : '')}>
+                <label className="inp__label" htmlFor="sg-mod">Modelo<span className="inp__req" aria-hidden>*</span></label>
+                <div className="inp__slot">
+                  <select id="sg-mod" className={c.modelo ? '' : 'is-vacio'} disabled={!c.marca} aria-invalid={tocado && !c.modelo} aria-describedby={!c.marca ? 'sg-mod-h' : undefined}
+                    value={c.modelo} onChange={(e) => set({ modelo: e.target.value })}>
+                    <option value="">{c.marca ? 'Elige' : 'Elige la marca'}</option>
+                    {(MODELOS[c.marca] || []).map((m) => <option key={m} value={m}>{m}</option>)}
+                  </select>
+                  <i className="fa-solid fa-chevron-down" aria-hidden />
+                </div>
+                {!c.marca ? <p id="sg-mod-h" className="sr-only">Primero elige la marca.</p> : tocado && !c.modelo && <p className="inp__help">Elige el modelo.</p>}
+              </div>
+              <div className={'inp inp--sel sg-edad' + (tocado && !anioOk ? ' is-error' : '')}>
+                <label className="inp__label" htmlFor="sg-anio">Año<span className="inp__req" aria-hidden>*</span></label>
+                <div className="inp__slot">
+                  <select id="sg-anio" className={c.anio ? '' : 'is-vacio'} aria-invalid={tocado && !anioOk} value={c.anio} onChange={(e) => set({ anio: e.target.value })}>
+                    <option value="">Elige</option>
+                    {ANIOS.map((a) => <option key={a} value={a}>{a}</option>)}
+                  </select>
+                  <i className="fa-solid fa-chevron-down" aria-hidden />
+                </div>
+                {tocado && !anioOk && <p className="inp__help">Elige el año.</p>}
+              </div>
             </div>
             <Input id="sg-tel" label="Teléfono" icono="fa-solid fa-mobile-screen" prefijo="+56 9" tipo="tel" modo="tel" value={c.tel} max={9} placeholder="8765 4321"
               onChange={(v) => { const d = v.replace(/\D/g, '').slice(0, 8); set({ tel: d.length > 4 ? `${d.slice(0, 4)} ${d.slice(4)}` : d }); }}
@@ -548,7 +607,7 @@ export function FlujoSeguro({ nav, ctx, p, activo }: { nav: Nav; ctx: SegCtx; p:
           {enviando ? <span className="spinner-anillo spinner-anillo--btn" aria-label="Contratando" /> : etiquetaBtn}
         </button>
       </div>
-      {marcas && <HojaMarcas actual={c.marca} onElegir={(m) => { set({ marca: m }); setMarcas(false); }} onCerrar={() => setMarcas(false)} />}
+      {marcas && <HojaMarcas actual={c.marca} onElegir={(m) => { set(m === c.marca ? {} : { marca: m, modelo: '' }); setMarcas(false); }} onCerrar={() => setMarcas(false)} />}
     </div>
   );
 }
