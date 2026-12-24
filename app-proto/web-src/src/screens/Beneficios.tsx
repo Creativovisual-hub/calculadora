@@ -22,12 +22,12 @@ export type BenCtx = {
 
 /* Header de la vitrina: público (Ingresar) o privado (← Beneficios) */
 function HeaderVitrina({ nav, ctx }: { nav: Nav; ctx: BenCtx }) {
-  // Sin barra inferior: la vitrina siempre tiene «volver»; en público, además, «Ingresar»
+  // Sin barra inferior: la vitrina siempre tiene «volver»
   return (
-    <header className={'suc__hdr ben__hdr' + (ctx.privado ? '' : ' ben__hdr--pub')}>
+    <header className="suc__hdr ben__hdr">
       <button className="suc__back" aria-label="Volver" onClick={ctx.volver}><i className="fa-solid fa-arrow-left" /></button>
       <h1>Beneficios</h1>
-      {ctx.privado ? <span className="suc__back" /> : <button className="hdr-ingresar" onClick={() => nav.push('rut')}>Ingresar</button>}
+      <span className="suc__back" />
     </header>
   );
 }

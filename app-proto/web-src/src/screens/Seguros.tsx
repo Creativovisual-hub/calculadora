@@ -87,12 +87,12 @@ function useTransicion(valor: number, ms = 380) {
 
 /* ---------- Header de la vitrina: público (Ingresar) o privado (← Seguros) ---------- */
 function HeaderSeg({ nav, ctx, titulo = 'Seguros', volver }: { nav: Nav; ctx: SegCtx; titulo?: string; volver?: () => void }) {
-  // Sin barra inferior: siempre hay «volver»; en público, además, «Ingresar»
+  // Sin barra inferior: siempre hay «volver»
   return (
-    <header className={'suc__hdr ben__hdr' + (ctx.privado ? '' : ' ben__hdr--pub')}>
+    <header className="suc__hdr ben__hdr">
       <button className="suc__back" aria-label="Volver" onClick={volver ?? ctx.volver}><i className="fa-solid fa-arrow-left" /></button>
       <h1>{titulo}</h1>
-      {ctx.privado ? <span className="suc__back" /> : <button className="hdr-ingresar" onClick={() => nav.push('rut')}>Ingresar</button>}
+      <span className="suc__back" />
     </header>
   );
 }
@@ -194,14 +194,14 @@ export function Seguros({ nav, ctx }: { nav: Nav; ctx: SegCtx }) {
           ) : cat === 'destacados' ? (<>
             <Titulo>Seguros destacados</Titulo>
             <div className="bcar">{SEGUROS.map((s) => <CardSeg key={s.id} s={s} onAbrir={() => abrir(s.id)} />)}</div>
-            <div className="sg-porque">
-              <p className="sg-porque__t">¿Por qué contratar con Caja Los Andes?</p>
-              <ul>
-                <li><i className="fa-solid fa-wallet" aria-hidden /><span><b>Sin tarjeta</b>Se descuenta de tu sueldo o pensión.</span></li>
-                <li><i className="fa-solid fa-bolt" aria-hidden /><span><b>En minutos</b>Cotiza y firma desde tu celular.</span></li>
-                <li><i className="fa-solid fa-shield-heart" aria-hidden /><span><b>Precio de afiliado</b>Exclusivo para afiliados.</span></li>
+            <section className="sgp" aria-labelledby="sgp-t">
+              <h2 id="sgp-t" className="sgp__t">¿Por qué contratar con Caja Los Andes?</h2>
+              <ul className="sgp__l">
+                <li><span className="sgp__ico" aria-hidden><i className="fa-solid fa-wallet" /></span><span><b>Sin tarjeta</b><small>Se descuenta de tu sueldo o pensión.</small></span></li>
+                <li><span className="sgp__ico" aria-hidden><i className="fa-solid fa-bolt" /></span><span><b>En minutos</b><small>Cotiza y firma desde tu celular.</small></span></li>
+                <li><span className="sgp__ico" aria-hidden><i className="fa-solid fa-tag" /></span><span><b>Precio de afiliado</b><small>Exclusivo para afiliados Caja Los Andes.</small></span></li>
               </ul>
-            </div>
+            </section>
           </>) : (
             <section className="bsec">
               <Titulo>Seguro {CATS_SEG.find((c) => c.k === cat)!.t.toLowerCase()}</Titulo>
@@ -222,6 +222,7 @@ export function DetalleSeguro({ nav, ctx, id }: { nav: Nav; ctx: SegCtx; id: Seg
   const cargando = useCarga(600);
   const otros = SEGUROS.filter((x) => x.id !== id);
   const contratado = ctx.privado && ctx.polizas.some((x) => x.id === id);
+  const miPol = contratado ? [...ctx.polizas].reverse().find((x) => x.id === id) : undefined;
   const cta = () => {
     if (!s.disponible) { setPronto(true); return; }
     // Auto se cotiza sin sesión; mascota y dental se contratan con tus datos (piden ingresar)
@@ -233,14 +234,21 @@ export function DetalleSeguro({ nav, ctx, id }: { nav: Nav; ctx: SegCtx; id: Seg
       {cargando ? <SkDetalle /> : <div className="dben">
         <div className="dben__img"><img src={`${A}${s.img}`} alt="" /><span className="dben__logo sg-det__ico" aria-hidden><i className={s.ico} /></span></div>
         <p className="dben__kicker">{s.nombre}</p>
-        <h1 className="dben__t">{s.disponible ? 'Contrata tu seguro' : 'Muy pronto'}</h1>
-        <p className="dben__d">Proceso rápido y fácil. ¡Seguro exclusivo para afiliados Caja Los Andes!</p>
+        <h1 className="dben__t">{contratado ? 'Ya estás protegido' : s.disponible ? 'Contrata tu seguro' : 'Muy pronto'}</h1>
+        <p className="dben__d">{contratado ? 'Revisa aquí lo que cubre tu seguro y cómo usarlo.' : 'Proceso rápido y fácil. ¡Seguro exclusivo para afiliados Caja Los Andes!'}</p>
         <p className="sg-det__precio"><i className="fa-solid fa-tag" aria-hidden />{s.precio}</p>
         <div className="dben__cajas">
           {s.cajas.map(([i, k, v]) => <div key={k}><span><i className={i} aria-hidden />{k}</span><b>{v}</b></div>)}
         </div>
         {contratado
-          ? <div className="sg-det__ya" role="status"><i className="fa-solid fa-circle-check" aria-hidden /><span>Ya tienes este seguro activo.</span><button className="sl-link" onClick={ctx.irMisSeguros}>Ver en Mis seguros</button></div>
+          ? <div className="sgya" role="status">
+              <div className="sgya__top">
+                <span className="sgya__ico" aria-hidden><i className="fa-solid fa-shield-heart" /><span><i className="fa-solid fa-check" /></span></span>
+                <span className="sgya__txt"><b>Ya tienes este seguro</b><small>{miPol ? `N° ${miPol.numero} · ${clp(miPol.precio)}/mes` : 'Está activo en tu cuenta'}</small></span>
+                <span className="sgya__pill">Vigente</span>
+              </div>
+              <button className="sgya__btn" onClick={ctx.irMisSeguros}>Ver en Mis seguros<i className="fa-solid fa-arrow-right" aria-hidden /></button>
+            </div>
           : <button className={'btn-primario dben__cta' + (s.disponible ? '' : ' is-off')} aria-disabled={!s.disponible} onClick={cta}>{id === 'auto' ? 'Cotizar ahora' : s.disponible ? 'Contratar ahora' : 'Disponible muy pronto'}</button>}
         {pronto && <p className="sg-det__pronto" role="status">Estamos preparando este seguro. Te avisaremos cuando puedas contratarlo.</p>}
         <h2 className="dben__h2">Conoce el detalle</h2>
@@ -835,12 +843,16 @@ export function MisSeguros({ nav, ctx }: { nav: Nav; ctx: SegCtx }) {
       {cargando ? <SkDetalle /> : <div className="vben__cont sg-mis">
         {n ? <>
           <section className="sgm-hero" aria-labelledby="sgm-hero-t">
-            <span className="sgm-hero__escudo" aria-hidden><i className="fa-solid fa-shield" /><i className="fa-solid fa-check" /></span>
-            <div className="sgm-hero__txt">
-              <p className="sgm-hero__k">{n} seguro{n > 1 ? 's' : ''} vigente{n > 1 ? 's' : ''}</p>
-              <h2 id="sgm-hero-t">Estás protegido</h2>
-              <p className="sgm-hero__d">{pol.map((p) => seg(p.id).corto).join(' y ')} · se descuentan de tu sueldo</p>
+            <div className="sgm-hero__cab">
+              <span className="sgm-hero__escudo" aria-hidden><i className="fa-solid fa-shield-heart" /><span><i className="fa-solid fa-check" /></span></span>
+              <div className="sgm-hero__txt">
+                <p className="sgm-hero__k">{n} seguro{n > 1 ? 's' : ''} vigente{n > 1 ? 's' : ''}</p>
+                <h2 id="sgm-hero-t">Estás protegido</h2>
+              </div>
             </div>
+            <ul className="sgm-hero__mios" aria-label="Tus seguros">
+              {pol.map((p) => <li key={p.numero}><img src={`${A}ico-${p.id}.png`} alt="" />{seg(p.id).corto}</li>)}
+            </ul>
             <div className="sgm-hero__datos">
               <span><small>Pagas al mes</small><b aria-hidden>{clp(visto)}</b><span className="sr-only">{clp(total)}</span></span>
               <span><small>Próximo descuento</small><b>{PROXIMO_DESCUENTO}</b></span>
