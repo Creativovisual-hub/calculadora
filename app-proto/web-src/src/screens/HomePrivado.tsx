@@ -12,7 +12,7 @@ import { HeartPulse, CircleDollarSign, ShieldCheck, PiggyBank, Sun, FileText, Us
 const A = '/a/priv/';
 
 /* Home privado (Figma · 1_Bienvenida HOME): aviso de datos, banner, accesos directos y beneficios para ti. */
-export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitudes = 0 }: { nav: Nav; perfil: DatosPerfil; onCerrarSesion: () => void; alFaceId?: () => void; nSolicitudes?: number }) {
+export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitudes = 0, conSeguros = false }: { nav: Nav; perfil: DatosPerfil; onCerrarSesion: () => void; alFaceId?: () => void; nSolicitudes?: number; conSeguros?: boolean }) {
   const cargando = useCarga(700);
   // Tras crear la clave desde la vitrina: ofrece Face ID y luego vuelve al beneficio
   const [faceId, setFaceId] = useState<'oferta' | 'permiso' | null>(alFaceId ? 'oferta' : null);
@@ -76,7 +76,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitude
 
       <div className="priv__tirar">{indicador}</div>
       <div className="priv__cuerpo" style={desplaza}>
-        {cargando ? <SkPrivado /> : <CuerpoPrivado nav={nav} />}
+        {cargando ? <SkPrivado /> : <CuerpoPrivado nav={nav} conSeguros={conSeguros} />}
       </div>
       {velo}
 
@@ -122,7 +122,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitude
 /* Accesos directos: todos los íconos en outline (Lucide, mismo estilo de trazo que la barra inferior).
  */
 const ICO = { size: 24, strokeWidth: 1.75, 'aria-hidden': true } as const;
-const ACCESOS: { t: string; I: LucideIcon; web?: string; ir?: 'seguros' }[] = [
+const ACCESOS: { t: string; I: LucideIcon; web?: string; ir?: 'seguros' | 'misSeguros' }[] = [
   { t: 'Licencias\nmédicas', I: HeartPulse },
   { t: 'Créditos', I: CircleDollarSign },
   { t: 'Seguros', I: ShieldCheck, ir: 'seguros' },
@@ -133,7 +133,7 @@ const ACCESOS: { t: string; I: LucideIcon; web?: string; ir?: 'seguros' }[] = [
 ];
 const PARA_TI = ['cruzverde', 'transvip', 'mindsight']; // títulos cortos, como en Figma
 
-function CuerpoPrivado({ nav }: { nav: Nav }) {
+function CuerpoPrivado({ nav, conSeguros }: { nav: Nav; conSeguros: boolean }) {
   const [aviso, setAviso] = useState(true);
   const [pronto, setPronto] = useState('');
   const [pag, setPag] = useState(0);
@@ -165,7 +165,7 @@ function CuerpoPrivado({ nav }: { nav: Nav }) {
         <h2 className="hp-sec__t">ACCESOS DIRECTOS</h2>
         <div className="hp-accesos">
           {ACCESOS.map((a) => (
-            <button key={a.t} className="hp-acceso" onClick={() => (a.ir ? nav.push(a.ir) : a.web ? setWeb(a.web) : avisar(`${a.t.replace('\n', ' ')} estará disponible muy pronto.`))}>
+            <button key={a.t} className="hp-acceso" onClick={() => (a.ir ? nav.push(a.ir === 'seguros' && conSeguros ? 'misSeguros' : a.ir) : a.web ? setWeb(a.web) : avisar(`${a.t.replace('\n', ' ')} estará disponible muy pronto.`))}>
               <span className="hp-acceso__ico"><a.I {...ICO} /></span>
               <span className="hp-acceso__t">{a.t}</span>
             </button>

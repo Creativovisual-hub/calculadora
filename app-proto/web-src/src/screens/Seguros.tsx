@@ -23,7 +23,7 @@ export const SEGUROS: Seguro[] = [
     incluye: ['Coberturas Auto Full, Auto Light y Responsabilidad Civil.', 'Asistencia en ruta 24/7 y deducible a elección.', 'Seguro exclusivo para afiliados Caja Los Andes.'],
     como: ['Cotiza con tu RUT y los datos del auto.', 'Elige tu deducible y revisa tu cuota.', 'Ingresa, confirma tus datos y firma desde tu celular.'],
     condiciones: ['Auto particular, a tu nombre y con hasta 15 años de antigüedad.', 'La cuota se descuenta de tu remuneración o pensión.', 'Vigencia mensual renovable. Puedes darlo de baja cuando quieras.'], disponible: true },
-  { id: 'mascota', nombre: 'Seguro Mascota', corto: 'Mascotas', desc: 'Para tu perro o gato: consultas, urgencias y responsabilidad civil.', img: 'mascota.jpg', ico: 'fa-solid fa-paw', precio: '$9.990 al mes',
+  { id: 'mascota', nombre: 'Seguro Mascota', corto: 'Mascotas', desc: 'Para tu perro o gato: consultas, urgencias y responsabilidad civil.', img: 'mascota.jpg', ico: 'fa-solid fa-paw', precio: 'Desde $6.990 al mes',
     cajas: [['fa-solid fa-wallet', 'Pago', 'Descuento por planilla'], ['fa-solid fa-stethoscope', 'Atención', 'Urgencias 24/7'], ['fa-solid fa-mobile-screen', 'Modalidad', '100% online']],
     incluye: ['Consultas veterinarias y urgencias.', 'Vacunas y desparasitación anual.', 'Responsabilidad civil por daños a terceros.'],
     como: ['Cuéntanos de tu mascota.', 'Confirma tus datos.', 'Firma desde tu celular y listo.'],
@@ -57,7 +57,22 @@ const ESPECIES: { e: Especie; I: LucideIcon }[] = [
 type Cot = { rut: string; patente: string; marca: string; modelo: string; anio: string; tel: string; ded: number; especie: Especie; otra: string; mascota: string; edad: string; raza: string; cargas: string[] };
 const COT: Cot = { rut: '', patente: '', marca: '', modelo: '', anio: '', tel: '', ded: 5, especie: 'Perro', otra: '', mascota: '', edad: '', raza: '', cargas: ['tomas'] };
 
-export type SegCtx = { privado: boolean; volver: () => void; perfil: DatosPerfil; contratados: SegId[]; pedirLogin: (id: SegId) => void; alContratar: (id: SegId) => void };
+/* Póliza contratada: se guarda al firmar y se muestra en «Mis seguros» */
+export type Poliza = { id: SegId; plan: string; detalle: string; precio: number; numero: string };
+export type SegCtx = { privado: boolean; volver: () => void; perfil: DatosPerfil; polizas: Poliza[]; pedirLogin: (id: SegId) => void; alContratar: (p: Poliza) => void; irMisSeguros: () => void };
+
+/* Número que cambia con una transición suave (respeta «reducir movimiento») */
+function useTransicion(valor: number, ms = 380) {
+  const [v, setV] = useState(valor);
+  const desde = useRef(valor);
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(valor); desde.current = valor; return; }
+    const a = desde.current; const t0 = performance.now(); let raf = 0;
+    const paso = (t: number) => { const k = Math.min(1, (t - t0) / ms); const e = 1 - Math.pow(1 - k, 3); const x = Math.round(a + (valor - a) * e); setV(x); desde.current = x; if (k < 1) raf = requestAnimationFrame(paso); };
+    raf = requestAnimationFrame(paso); return () => cancelAnimationFrame(raf);
+  }, [valor, ms]);
+  return v;
+}
 
 /* ---------- Header de la vitrina: público (Ingresar) o privado (← Seguros) ---------- */
 function HeaderSeg({ nav, ctx, titulo = 'Seguros', volver }: { nav: Nav; ctx: SegCtx; titulo?: string; volver?: () => void }) {
@@ -121,17 +136,13 @@ export function Seguros({ nav, ctx }: { nav: Nav; ctx: SegCtx }) {
           </div>
         </div>
         {cargando ? <SkVitrina /> : <>
-          {ctx.contratados.length > 0 && !n && (
-            <section className="sg-mios" aria-label="Tus seguros">
-              <Titulo>Tus seguros</Titulo>
-              {ctx.contratados.map((id) => { const s = seg(id); return (
-                <button key={id} className="sg-mio" onClick={() => abrir(id)}>
-                  <span className="sg-mio__ico" aria-hidden><i className={s.ico} /></span>
-                  <span className="sg-mio__txt"><b>{s.nombre}</b><small>Vigente desde hoy · Póliza enviada a tu correo</small></span>
-                  <span className="sg-pill sg-pill--ok"><i className="fa-solid fa-circle-check" aria-hidden />Activo</span>
-                </button>
-              ); })}
-            </section>
+          {ctx.privado && !n && (
+            <button className="sg-mio sg-mio--acceso" onClick={ctx.irMisSeguros}>
+              <span className="sg-mio__ico" aria-hidden><i className="fa-solid fa-shield-heart" /></span>
+              <span className="sg-mio__txt"><b>Mis seguros</b><small>{ctx.polizas.length ? `${ctx.polizas.length} seguro${ctx.polizas.length > 1 ? 's' : ''} activo${ctx.polizas.length > 1 ? 's' : ''} · pólizas y coberturas` : 'Aún no tienes seguros contratados'}</small></span>
+              {ctx.polizas.length > 0 && <span className="sg-pill sg-pill--ok">{ctx.polizas.length} activo{ctx.polizas.length > 1 ? 's' : ''}</span>}
+              <i className="fa-solid fa-chevron-right sg-mio__chev" aria-hidden />
+            </button>
           )}
           {!n && (
             <CarruselBanners ancho={341} gap={14} className="vcarr">
@@ -199,7 +210,7 @@ export function DetalleSeguro({ nav, ctx, id }: { nav: Nav; ctx: SegCtx; id: Seg
   const [pronto, setPronto] = useState(false);
   const cargando = useCarga(600);
   const otros = SEGUROS.filter((x) => x.id !== id);
-  const contratado = ctx.contratados.includes(id);
+  const contratado = ctx.polizas.some((x) => x.id === id);
   const cta = () => {
     if (!s.disponible) { setPronto(true); return; }
     // Auto se cotiza sin sesión; mascota y dental se contratan con tus datos (piden ingresar)
@@ -219,7 +230,7 @@ export function DetalleSeguro({ nav, ctx, id }: { nav: Nav; ctx: SegCtx; id: Seg
           {s.cajas.map(([i, k, v]) => <div key={k}><span><i className={i} aria-hidden />{k}</span><b>{v}</b></div>)}
         </div>
         {contratado
-          ? <p className="sg-det__ya" role="status"><i className="fa-solid fa-circle-check" aria-hidden />Ya tienes este seguro activo.</p>
+          ? <div className="sg-det__ya" role="status"><i className="fa-solid fa-circle-check" aria-hidden /><span>Ya tienes este seguro activo.</span><button className="sl-link" onClick={ctx.irMisSeguros}>Ver en Mis seguros</button></div>
           : <button className={'btn-primario dben__cta' + (s.disponible ? '' : ' is-off')} aria-disabled={!s.disponible} onClick={cta}>{id === 'auto' ? 'Cotizar ahora' : s.disponible ? 'Contratar ahora' : 'Disponible muy pronto'}</button>}
         {pronto && <p className="sg-det__pronto" role="status">Estamos preparando este seguro. Te avisaremos cuando puedas contratarlo.</p>}
         <h2 className="dben__h2">Conoce el detalle</h2>
@@ -299,7 +310,15 @@ export function FlujoSeguro({ nav, ctx, p, activo }: { nav: Nav; ctx: SegCtx; p:
   const titulo = useRef<HTMLHeadingElement>(null);
   const scr = useRef<HTMLDivElement>(null);
   const paso = pasos[i];
-  const ir = (n: number) => { setI(n); setTocado(false); scr.current?.scrollTo({ top: 0 }); requestAnimationFrame(() => titulo.current?.focus({ preventScroll: true })); };
+  const [dir, setDir] = useState<'adelante' | 'atras'>('adelante');
+  const ir = (n: number) => { setDir(n < i ? 'atras' : 'adelante'); setI(n); setTocado(false); };
+  // Cada paso parte arriba: se corta la inercia del scroll (iOS) y se vuelve al inicio antes de animar el contenido nuevo
+  const primera = useRef(true);
+  useEffect(() => {
+    if (primera.current) { primera.current = false; return; }
+    const el = scr.current; if (el) { el.style.overflowY = 'hidden'; el.scrollTop = 0; requestAnimationFrame(() => { el.style.overflowY = ''; }); }
+    titulo.current?.focus({ preventScroll: true });
+  }, [i]);
   const volver = () => (i > 0 ? ir(i - 1) : nav.back());
   const s = seg(id);
   const CARGAS = cargasDe(ctx.perfil.nombre);
@@ -330,7 +349,12 @@ export function FlujoSeguro({ nav, ctx, p, activo }: { nav: Nav; ctx: SegCtx; p:
     if (paso === 'plan' && !ctx.privado) { ctx.pedirLogin(id); return; }
     if (paso === 'firma') {
       setEnviando(true);
-      window.setTimeout(() => { setEnviando(false); ctx.alContratar(id); }, 1300);
+      const auto = `${c.marca.replace(' Motors', '') || 'Kia'} ${c.modelo || 'Morning'} ${c.anio || '2026'}`;
+      const detalle = id === 'auto' ? `${auto} · ${c.patente || 'GYWG73'} · Deducible UF ${c.ded}`
+        : id === 'mascota' ? `${c.mascota || 'Rocco'} · ${c.especie === 'Otra' ? c.otra || 'Mascota' : c.especie} ${(c.raza || 'mestizo').toLowerCase()}`
+        : `Para ${CARGAS.filter((x) => x.fijo || c.cargas.includes(x.id)).map((x) => x.nom).join(', ').replace(/, ([^,]*)$/, ' y $1')}`;
+      const pol: Poliza = { id, plan: id === 'auto' ? 'Seguro Auto Full' : s.nombre, detalle, precio, numero: String(Math.floor(4000000 + Math.random() * 999999)) };
+      window.setTimeout(() => { setEnviando(false); ctx.alContratar(pol); }, 1300);
       return;
     }
     if (!ultimo) ir(i + 1);
@@ -346,7 +370,7 @@ export function FlujoSeguro({ nav, ctx, p, activo }: { nav: Nav; ctx: SegCtx; p:
         <span className="suc__back" />
       </header>
       <div className="sg-cab"><Pasos pasos={pasos} actual={i} /></div>
-      <main key={paso} className="sl__cont sl__cont--form sl-paso-anim">
+      <main key={paso} className={`sl__cont sl__cont--form sg-paso sg-paso--${dir}`}>
         {paso === 'rut' && <>
           <div className="sg-intro sg-intro--ico">
             <span className="sg-intro__ico" aria-hidden><i className="fa-solid fa-car-side" /></span>
@@ -534,6 +558,7 @@ function Plan({ c, set, titulo, onEditar }: { c: Cot; set: (x: Partial<Cot>) => 
   const [info, setInfo] = useState(false);
   const [mas, setMas] = useState(false);
   const precio = PRIMA[c.ded];
+  const visto = useTransicion(precio);
   const cob = [['Daños materiales', 'Incluido'], ['Responsabilidad civil', 'Incluido'], ['Robo y hurto', 'Incluido'], ['Asistencia en ruta 24/7', 'Incluida'], ['Auto de reemplazo', '10 días']];
   return <>
     <div className="sl-intro">
@@ -558,15 +583,17 @@ function Plan({ c, set, titulo, onEditar }: { c: Cot; set: (x: Partial<Cot>) => 
       </div>
     </fieldset>
     <div className="sg-plan">
-      <div className="sg-precio" aria-live="polite">
-        <span className="sg-precio__k"><b>Seguro Auto Full</b><span className="sg-precio__pill">Deducible UF {c.ded}</span></span>
-        <b className="sg-precio__v">{clp(precio)}</b>
+      <div className="sg-precio">
+        <span className="sg-precio__k"><b>Seguro Auto Full</b><span key={c.ded} className="sg-precio__pill">Deducible UF {c.ded}</span></span>
+        <b className="sg-precio__v" aria-hidden>{clp(visto)}</b>
+        <span className="sr-only" aria-live="polite">Cuota mensual {clp(precio)} con deducible UF {c.ded}</span>
         <span className="sg-precio__s"><b>{(precio / VALOR_UF).toLocaleString('es-CL', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} UF</b> cuota mensual</span>
       </div>
       <div className="sg-cob">
         <p className="sg-cob__t">Coberturas y límites</p>
-        <ul>{(mas ? cob : cob.slice(0, 2)).map(([k, v]) => <li key={k}><span className="sg-cob__ok" aria-hidden><i className="fa-solid fa-check" /></span><span>{k}</span><b>{v}</b></li>)}</ul>
-        <button className="sl-link sg-cob__mas" aria-expanded={mas} onClick={() => setMas(!mas)}>{mas ? 'Ver menos' : 'Más detalles'}<i className={`fa-solid fa-chevron-${mas ? 'up' : 'right'}`} aria-hidden /></button>
+        <ul>{cob.slice(0, 2).map(([k, v]) => <li key={k}><span className="sg-cob__ok" aria-hidden><i className="fa-solid fa-check" /></span><span>{k}</span><b>{v}</b></li>)}</ul>
+        <div className={'sg-cob__mas-lista' + (mas ? ' on' : '')} aria-hidden={!mas}><ul>{cob.slice(2).map(([k, v]) => <li key={k}><span className="sg-cob__ok" aria-hidden><i className="fa-solid fa-check" /></span><span>{k}</span><b>{v}</b></li>)}</ul></div>
+        <button className="sl-link sg-cob__mas" aria-expanded={mas} onClick={() => setMas(!mas)}>{mas ? 'Ver menos' : 'Más detalles'}<i className="fa-solid fa-chevron-down sg-cob__chev" aria-hidden /></button>
       </div>
     </div>
     <p className="sg-uf">Valor UF al 24/12/2026: UF 39.571,86</p>
@@ -657,7 +684,7 @@ function Firma({ firmado, setFirmado, nombre, activo }: { firmado: boolean; setF
 }
 
 /* ---------- ¡Listo! Tu seguro está contratado ---------- */
-export function SeguroContratado({ nav, ctx, id }: { nav: Nav; ctx: SegCtx; id: SegId }) {
+export function SeguroContratado({ ctx, id }: { ctx: SegCtx; id: SegId }) {
   const s = seg(id);
   const ico = useRef<HTMLSpanElement>(null);
   const tit = useRef<HTMLHeadingElement>(null);
@@ -667,7 +694,7 @@ export function SeguroContratado({ nav, ctx, id }: { nav: Nav; ctx: SegCtx; id: 
     const t = setTimeout(() => { const r = ico.current?.getBoundingClientRect(); if (r) confeti(r.left + r.width / 2, r.top + r.height / 2, 90); }, 350);
     return () => clearTimeout(t);
   }, []);
-  const poliza = useMemo(() => String(Math.floor(4000000 + Math.random() * 999999)), []);
+  const pol = [...ctx.polizas].reverse().find((x) => x.id === id);
   return (
     <div className="screen sl sg sgw">
       <main className="sl__cont sg-listo">
@@ -675,16 +702,77 @@ export function SeguroContratado({ nav, ctx, id }: { nav: Nav; ctx: SegCtx; id: 
         <h1 ref={tit} tabIndex={-1} className="sg-listo__t">¡Listo! Tu seguro está contratado</h1>
         <p className="sg-listo__d">Te enviamos la póliza firmada a <b>{ctx.perfil.correo}</b></p>
         <div className="sg-caja sg-listo__card">
-          <div><small>Seguro</small><b>{id === 'auto' ? 'Seguro Auto Full' : s.nombre}</b></div>
-          <div><small>N° de póliza</small><b>{poliza}</b></div>
+          <div><small>Seguro</small><b>{pol?.plan ?? s.nombre}</b></div>
+          <div><small>N° de póliza</small><b>{pol?.numero ?? '—'}</b></div>
           <div><small>Vigencia</small><b>Desde hoy</b></div>
           <div><small>Primer descuento</small><b>Enero 2027</b></div>
         </div>
         <p className="sg-nota"><i className="fa-solid fa-headset" aria-hidden />¿Dudas? Te llamaremos dentro de 24 horas para darte la bienvenida.</p>
       </main>
       <div className="sl-pie">
-        <button className="btn-primario" onClick={() => nav.reset('seguros')}>Ir a mis seguros</button>
+        <button className="btn-primario" onClick={ctx.irMisSeguros}>Ir a mis seguros</button>
       </div>
+    </div>
+  );
+}
+
+/* ---------- Mis seguros (privado) ---------- */
+const PROXIMO_DESCUENTO = 'Enero 2027';
+export function MisSeguros({ nav, ctx }: { nav: Nav; ctx: SegCtx }) {
+  const [abierta, setAbierta] = useState<string | null>(ctx.polizas.length === 1 ? ctx.polizas[0].numero : null);
+  const [aviso, setAviso] = useState('');
+  const total = ctx.polizas.reduce((a, x) => a + x.precio, 0);
+  const faltan = SEGUROS.filter((x) => !ctx.polizas.some((p) => p.id === x.id));
+  const cargando = useCarga(500);
+  return (
+    <div className="screen vben">
+      <HeaderSeg nav={nav} ctx={ctx} titulo="Mis seguros" />
+      {cargando ? <SkDetalle /> : <div className="vben__cont sg-mis">
+        {ctx.polizas.length ? <>
+          <div className="sg-mis__total">
+            <span><small>Pagas al mes</small><b>{clp(total)}</b></span>
+            <span><small>Activos</small><b>{ctx.polizas.length}</b></span>
+            <span><small>Próximo cobro</small><b>{PROXIMO_DESCUENTO}</b></span>
+          </div>
+          <ul className="sg-polizas">
+            {ctx.polizas.map((p) => { const s = seg(p.id); const on = abierta === p.numero; return (
+              <li key={p.numero} className={'sg-poliza' + (on ? ' on' : '')}>
+                <button className="sg-poliza__cab" aria-expanded={on} onClick={() => setAbierta(on ? null : p.numero)}>
+                  <span className="sg-poliza__ico" aria-hidden><img src={`${A}ico-${p.id}.png`} alt="" /></span>
+                  <span className="sg-poliza__txt"><b>{p.plan}</b><small>{p.detalle}</small></span>
+                  <span className="sg-pill sg-pill--ok">Activo</span>
+                </button>
+                <div className="sg-poliza__fila"><span><small>Cuota mensual</small><b>{clp(p.precio)}</b></span><span><small>N° de póliza</small><b>{p.numero}</b></span><i className="fa-solid fa-chevron-down sg-poliza__chev" aria-hidden /></div>
+                <div className="sg-poliza__mas" aria-hidden={!on}><div>
+                  <dl>
+                    <div><dt>Vigencia</dt><dd>Desde hoy · renovación mensual</dd></div>
+                    <div><dt>Forma de pago</dt><dd>Descuento por planilla</dd></div>
+                    <div><dt>Incluye</dt><dd>{s.incluye[0]}</dd></div>
+                  </dl>
+                  <div className="sg-poliza__acc">
+                    <button className="btn-borde" tabIndex={on ? 0 : -1} onClick={() => setAviso(`Te enviamos la póliza ${p.numero} a ${ctx.perfil.correo}.`)}><i className="fa-solid fa-download" aria-hidden /> Descargar póliza</button>
+                    <button className="sl-link" tabIndex={on ? 0 : -1} onClick={() => nav.push('seguro', p.id)}>Ver coberturas</button>
+                  </div>
+                </div></div>
+              </li>
+            ); })}
+          </ul>
+          {aviso && <p className="sg-nota sg-nota--ok" role="status"><i className="fa-solid fa-circle-check" aria-hidden />{aviso}</p>}
+        </> : (
+          <div className="sl-vacio sg-mis__vacio">
+            <span className="sl-vacio__picto"><i className="fa-solid fa-shield-heart" aria-hidden /></span>
+            <p className="sl-vacio__t">Aún no tienes seguros</p>
+            <p className="sl-vacio__d">Cotiza y contrata en minutos, con descuento por planilla.</p>
+          </div>
+        )}
+        {faltan.length > 0 && <>
+          <div className="sg-mis__otros">
+            <Titulo>{ctx.polizas.length ? 'Protege también lo que más quieres' : 'Seguros para ti'}</Titulo>
+            <div className="bcar">{faltan.map((x) => <CardSeg key={x.id} s={x} onAbrir={() => nav.push('seguro', x.id)} />)}</div>
+          </div>
+        </>}
+        <button className="btn-borde sg-mis__vitrina" onClick={() => nav.push('seguros')}><i className="fa-solid fa-store" aria-hidden /> Ver todos los seguros</button>
+      </div>}
     </div>
   );
 }

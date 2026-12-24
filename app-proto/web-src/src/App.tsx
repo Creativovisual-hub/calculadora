@@ -11,10 +11,10 @@ import { MisSolicitudes, NuevaSolicitud, TemaSolicitud, FormSolicitud, Solicitud
 import { Sucursales } from './screens/Sucursales';
 import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios';
 import { LoginRapido } from './screens/Login';
-import { Seguros, DetalleSeguro, FlujoSeguro, SeguroContratado, type SegCtx, type SegId } from './screens/Seguros';
+import { Seguros, DetalleSeguro, FlujoSeguro, SeguroContratado, MisSeguros, type SegCtx, type SegId, type Poliza } from './screens/Seguros';
 import { NavBar, type Tab } from './ui/NavBar';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio' | 'solicitudes' | 'solNueva' | 'solTema' | 'solForm' | 'solEnviada' | 'solDetalle' | 'seguros' | 'seguro' | 'segFlujo' | 'segListo';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio' | 'solicitudes' | 'solNueva' | 'solTema' | 'solForm' | 'solEnviada' | 'solDetalle' | 'seguros' | 'seguro' | 'segFlujo' | 'segListo' | 'misSeguros';
 export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
 type Entrada = { id: number; r: Route; p?: string };
 type Anim = 'push' | 'pop' | 'fade' | 'none';
@@ -32,7 +32,7 @@ export default function App() {
   const [volverBen, setVolverBen] = useState(false);
   // Seguro que se estaba cotizando cuando se pidió ingresar: tras el login el flujo sigue donde quedó
   const [volverSeg, setVolverSeg] = useState<SegId | null>(null);
-  const [misSeguros, setMisSeguros] = useState<SegId[]>([]);
+  const [polizas, setPolizas] = useState<Poliza[]>([]);
   // Entrada del detalle que debe abrir la hoja del código al mostrarse (tras ingresar desde «Obtener beneficio»)
   const [codigoEn, setCodigoEn] = useState(0);
   const [barra, setBarra] = useState(true);
@@ -80,7 +80,7 @@ export default function App() {
     return () => { ultima?.removeEventListener('animationend', salir); clearTimeout(resguardo); };
   }, []);
   // Color de la zona de la hora según la pantalla: azul si su parte superior es azul, blanco si es blanca
-  const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido', 'seguros', 'seguro', 'segFlujo'];
+  const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido', 'seguros', 'seguro', 'segFlujo', 'misSeguros'];
   const arribaAzul = AZUL.includes(stack[stack.length - 1].r);
   const arribaGris = ['perfil', 'medioPago', 'solicitudes', 'solNueva', 'solTema', 'solForm', 'solEnviada', 'solDetalle'].includes(stack[stack.length - 1].r);
   // Con el teclado abierto (un campo de texto con foco) el fondo que asoma al moverse la pantalla es blanco, como en las apps nativas
@@ -144,10 +144,12 @@ export default function App() {
     });
     animar('pop');
   };
-  const segctx: SegCtx = { privado: enPrivado, perfil, contratados: misSeguros,
+  const segctx: SegCtx = { privado: enPrivado, perfil, polizas,
+    // Mis seguros queda sobre el home privado: «volver» lleva al inicio, no al flujo ya terminado
+    irMisSeguros: () => { setStack((s) => (s[s.length - 1].r === 'misSeguros' ? s : [nueva('privado'), nueva('misSeguros')])); animar('fade'); },
     volver: () => (stack.length > 1 ? back() : nav.tab('privado')),
     pedirLogin: (id) => { setVolverSeg(id); setVolverBen(false); nav.push('rut'); },
-    alContratar: (id) => { setMisSeguros((l) => (l.includes(id) ? l : [...l, id])); setStack((s) => [...s.slice(0, -1), nueva('segListo', id)]); animar('fade'); },
+    alContratar: (pol) => { setPolizas((l) => [...l.filter((x) => x.id !== pol.id), pol]); setStack((s) => [...s.slice(0, -1), nueva('segListo', pol.id)]); animar('fade'); },
   };
   // Mi perfil: la biometría (solo rostro) confirma el cambio; al terminar vuelve a la pantalla que la pidió y aplica el cambio
   const pctx: PerfilCtx = { datos: perfil, setDatos: setPerfil, aviso: avisoPerfil, setAviso: setAvisoPerfil,
@@ -176,7 +178,7 @@ export default function App() {
       case 'crearClave': return <CrearClave nav={nav} />;
       case 'claveCreada': return <ClaveCreada nav={nav} />;
       case 'bienvenida': return <Bienvenida nav={nav} />;
-      case 'privado': return <HomePrivado nav={nav} perfil={perfil} nSolicitudes={enCurso(sols).length} onCerrarSesion={cerrarSesion} alFaceId={e.p?.startsWith('faceid:') ? () => trasFaceId(e.p!.slice(7)) : undefined} />;
+      case 'privado': return <HomePrivado nav={nav} perfil={perfil} conSeguros={polizas.length > 0} nSolicitudes={enCurso(sols).length} onCerrarSesion={cerrarSesion} alFaceId={e.p?.startsWith('faceid:') ? () => trasFaceId(e.p!.slice(7)) : undefined} />;
       case 'sucursales': return <Sucursales nav={nav} />;
       case 'beneficios': return <Beneficios nav={nav} ctx={ctx} />;
       case 'beneficio': return <DetalleBeneficio key={e.id} nav={nav} id={e.p ?? 'salcobrand'} sesion={conSesion} ctx={ctx} codigoAlEntrar={e.id === codigoEn} onObtener={() => { setVolverBen(true); nav.push('rut'); }} />;
@@ -193,7 +195,8 @@ export default function App() {
       case 'seguros': return <Seguros nav={nav} ctx={segctx} />;
       case 'seguro': return <DetalleSeguro key={e.id} nav={nav} ctx={segctx} id={(e.p ?? 'auto') as SegId} />;
       case 'segFlujo': return <FlujoSeguro key={e.id} nav={nav} ctx={segctx} p={e.p ?? 'auto'} activo={activo} />;
-      case 'segListo': return <SeguroContratado nav={nav} ctx={segctx} id={(e.p ?? 'auto') as SegId} />;
+      case 'misSeguros': return <MisSeguros nav={nav} ctx={segctx} />;
+      case 'segListo': return <SeguroContratado ctx={segctx} id={(e.p ?? 'auto') as SegId} />;
       default: return <Pendiente nombre={e.r} nav={nav} />;
     }
   };
