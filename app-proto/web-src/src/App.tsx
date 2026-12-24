@@ -11,9 +11,10 @@ import { MisSolicitudes, NuevaSolicitud, TemaSolicitud, FormSolicitud, Solicitud
 import { Sucursales } from './screens/Sucursales';
 import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios';
 import { LoginRapido } from './screens/Login';
+import { Seguros, DetalleSeguro, FlujoSeguro, SeguroContratado, type SegCtx, type SegId } from './screens/Seguros';
 import { NavBar, type Tab } from './ui/NavBar';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio' | 'solicitudes' | 'solNueva' | 'solTema' | 'solForm' | 'solEnviada' | 'solDetalle';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio' | 'solicitudes' | 'solNueva' | 'solTema' | 'solForm' | 'solEnviada' | 'solDetalle' | 'seguros' | 'seguro' | 'segFlujo' | 'segListo';
 export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
 type Entrada = { id: number; r: Route; p?: string };
 type Anim = 'push' | 'pop' | 'fade' | 'none';
@@ -29,6 +30,9 @@ export default function App() {
   const [sesion, setSesion] = useState(false);
   const [historial, setHistorial] = useState<string[]>([]);
   const [volverBen, setVolverBen] = useState(false);
+  // Seguro que se estaba cotizando cuando se pidió ingresar: tras el login el flujo sigue donde quedó
+  const [volverSeg, setVolverSeg] = useState<SegId | null>(null);
+  const [misSeguros, setMisSeguros] = useState<SegId[]>([]);
   // Entrada del detalle que debe abrir la hoja del código al mostrarse (tras ingresar desde «Obtener beneficio»)
   const [codigoEn, setCodigoEn] = useState(0);
   const [barra, setBarra] = useState(true);
@@ -76,7 +80,7 @@ export default function App() {
     return () => { ultima?.removeEventListener('animationend', salir); clearTimeout(resguardo); };
   }, []);
   // Color de la zona de la hora según la pantalla: azul si su parte superior es azul, blanco si es blanca
-  const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido'];
+  const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido', 'seguros', 'seguro', 'segFlujo'];
   const arribaAzul = AZUL.includes(stack[stack.length - 1].r);
   const arribaGris = ['perfil', 'medioPago', 'solicitudes', 'solNueva', 'solTema', 'solForm', 'solEnviada', 'solDetalle'].includes(stack[stack.length - 1].r);
   // Con el teclado abierto (un campo de texto con foco) el fondo que asoma al moverse la pantalla es blanco, como en las apps nativas
@@ -103,7 +107,7 @@ export default function App() {
   useEffect(() => { if (!sesion && stack.some((e) => e.r === 'privado')) setSesion(true); }, [stack, sesion]);
   const enPrivado = sesion || stack[0].r === 'privado';
   const conSesion = enPrivado;
-  const cerrarSesion = () => { setSesion(false); setVolverBen(false); setStack([nueva('home')]); animar('fade'); };
+  const cerrarSesion = () => { setSesion(false); setVolverBen(false); setVolverSeg(null); setStack([nueva('home')]); animar('fade'); };
   const ctx: BenCtx = { abrir: (id) => nav.push('beneficio', id), historial, setHistorial, privado: enPrivado,
     volver: () => (stack.length > 1 ? back() : nav.tab('privado')) };
   // Tras ingresar desde un beneficio, vuelve al detalle con el beneficio desbloqueado y abre la hoja del código
@@ -129,6 +133,22 @@ export default function App() {
     setStack((s) => [{ ...s[0], p: undefined }, e]);
     animar('push');
   };
+  // Seguros: al ingresar vuelve al flujo (auto sigue en «Datos»; mascota y dental parten con sesión)
+  const alSeguro = (id: SegId) => {
+    setSesion(true); setVolverSeg(null);
+    setStack((s) => {
+      const f = s.map((x) => x.r).lastIndexOf('segFlujo');
+      const d = s.map((x) => x.r).lastIndexOf('seguro');
+      const base = f >= 0 ? s.slice(0, f) : d >= 0 ? s.slice(0, d + 1) : [nueva('privado')];
+      return [...base, nueva('segFlujo', id === 'auto' ? 'auto:datos' : id)];
+    });
+    animar('pop');
+  };
+  const segctx: SegCtx = { privado: enPrivado, perfil, contratados: misSeguros,
+    volver: () => (stack.length > 1 ? back() : nav.tab('privado')),
+    pedirLogin: (id) => { setVolverSeg(id); setVolverBen(false); nav.push('rut'); },
+    alContratar: (id) => { setMisSeguros((l) => (l.includes(id) ? l : [...l, id])); setStack((s) => [...s.slice(0, -1), nueva('segListo', id)]); animar('fade'); },
+  };
   // Mi perfil: la biometría (solo rostro) confirma el cambio; al terminar vuelve a la pantalla que la pidió y aplica el cambio
   const pctx: PerfilCtx = { datos: perfil, setDatos: setPerfil, aviso: avisoPerfil, setAviso: setAvisoPerfil,
     pedirBio: (onOk) => { alBio.current = onOk; nav.push('perfilBio'); } };
@@ -148,7 +168,7 @@ export default function App() {
       case 'rut': return <LoginRut nav={nav} setRut={setRut} conectar={volverBen} />;
       case 'conectando': return <Conectando nav={nav} rut={rut} />;
       case 'activar': return <Recuperar nav={nav} activar />;
-      case 'clave': return <LoginClave nav={nav} rut={rut} onIngresar={() => (!volverBen ? nav.replace('bienvenida') : stack.some((x) => x.r === 'activar') ? alActivar() : alBeneficio())} />;
+      case 'clave': return <LoginClave nav={nav} rut={rut} onIngresar={() => (volverSeg ? alSeguro(volverSeg) : !volverBen ? nav.replace('bienvenida') : stack.some((x) => x.r === 'activar') ? alActivar() : alBeneficio())} />;
       case 'recuperar': return <Recuperar nav={nav} />;
       case 'noAfiliado': return <NoAfiliado nav={nav} rut={rut} />;
       case 'biometria': return <Biometria nav={nav} />;
@@ -170,6 +190,10 @@ export default function App() {
       case 'solForm': return <FormSolicitud key={e.id} nav={nav} ctx={sctx} p={e.p ?? 'creditos|Pagué y no se refleja'} activo={activo} />;
       case 'solEnviada': return <SolicitudEnviada nav={nav} ctx={sctx} id={e.p ?? ''} activo={activo} />;
       case 'solDetalle': return <DetalleSolicitud key={e.id} nav={nav} ctx={sctx} id={e.p ?? ''} activo={activo} />;
+      case 'seguros': return <Seguros nav={nav} ctx={segctx} />;
+      case 'seguro': return <DetalleSeguro key={e.id} nav={nav} ctx={segctx} id={(e.p ?? 'auto') as SegId} />;
+      case 'segFlujo': return <FlujoSeguro key={e.id} nav={nav} ctx={segctx} p={e.p ?? 'auto'} activo={activo} />;
+      case 'segListo': return <SeguroContratado nav={nav} ctx={segctx} id={(e.p ?? 'auto') as SegId} />;
       default: return <Pendiente nombre={e.r} nav={nav} />;
     }
   };
@@ -181,7 +205,7 @@ export default function App() {
   };
   // Barra inferior global: pestaña según la pantalla de arriba (el detalle de un beneficio va sin barra)
   const top = stack[n - 1].r;
-  const TAB: Partial<Record<Route, Tab>> = { home: 'inicio', privado: 'inicio', beneficios: 'beneficios', sucursales: 'sucursales' };
+  const TAB: Partial<Record<Route, Tab>> = { home: 'inicio', privado: 'inicio', seguros: 'inicio', beneficios: 'beneficios', sucursales: 'sucursales' };
   const tabActiva = TAB[top];
   const irTab = (t: Tab) => {
     if (t === tabActiva && n === 1) return;

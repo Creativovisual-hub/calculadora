@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { ShieldCheck } from 'lucide-react';
 import { useTirar } from '../ui/useTirar';
 import type { Nav } from '../App';
 import { Carrusel } from '../ui/Carrusel';
@@ -9,6 +10,7 @@ const A = '/a/home/';
 const ACCESOS = [
   { ico: 'fa-regular fa-heart', t: 'Mis licencias', d: 'Revisar estado y fechas de pago', cta: 'Ir al trámite' },
   { ico: 'fa-regular fa-credit-card', t: 'Simula tu Crédito', d: 'Calcula cuota y monto al instante', cta: 'Simular' },
+  { ico: 'fa-solid fa-shield-heart', t: 'Seguros', d: 'Auto, mascota y dental 100% online', cta: 'Cotizar' },
   { ico: 'fa-solid fa-gift', t: 'Beneficios', d: 'Farmacias y convenios', cta: 'Ver beneficios' },
   { ico: 'fa-regular fa-file-lines', t: 'Certificados', d: 'Descarga tus documentos aquí', cta: 'Consultar' },
 ];
@@ -90,8 +92,8 @@ export function Home({ nav }: { nav: Nav }) {
           </div>
           <div className="carrusel" ref={car}>
             {ACCESOS.map((a) => (
-              <button key={a.t} className="acceso" onClick={() => nav.push(a.t === 'Beneficios' ? 'beneficios' : 'rut')}>
-                <span className="acceso__ico"><i className={a.ico} /></span>
+              <button key={a.t} className="acceso" onClick={() => nav.push(a.t === 'Beneficios' ? 'beneficios' : a.t === 'Seguros' ? 'seguros' : 'rut')}>
+                <span className="acceso__ico">{a.t === 'Seguros' ? <ShieldCheck size={27} strokeWidth={2} aria-hidden /> : <i className={a.ico} />}</span>
                 <span className="acceso__t">{a.t}</span>
                 <span className="acceso__d">{a.d}</span>
                 <span className="acceso__cta"><span>{a.cta}</span><img src={`${A}chevron.svg`} alt="" /></span>

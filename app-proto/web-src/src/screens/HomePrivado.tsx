@@ -122,10 +122,10 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitude
 /* Accesos directos: todos los íconos en outline (Lucide, mismo estilo de trazo que la barra inferior).
  */
 const ICO = { size: 24, strokeWidth: 1.75, 'aria-hidden': true } as const;
-const ACCESOS: { t: string; I: LucideIcon; web?: string }[] = [
+const ACCESOS: { t: string; I: LucideIcon; web?: string; ir?: 'seguros' }[] = [
   { t: 'Licencias\nmédicas', I: HeartPulse },
   { t: 'Créditos', I: CircleDollarSign },
-  { t: 'Seguros', I: ShieldCheck },
+  { t: 'Seguros', I: ShieldCheck, ir: 'seguros' },
   { t: 'Ahorro', I: PiggyBank },
   { t: 'Turismo', I: Sun, web: 'https://www.cajalosandes.cl/turismo' },
   { t: 'Certificados', I: FileText },
@@ -165,7 +165,7 @@ function CuerpoPrivado({ nav }: { nav: Nav }) {
         <h2 className="hp-sec__t">ACCESOS DIRECTOS</h2>
         <div className="hp-accesos">
           {ACCESOS.map((a) => (
-            <button key={a.t} className="hp-acceso" onClick={() => (a.web ? setWeb(a.web) : avisar(`${a.t.replace('\n', ' ')} estará disponible muy pronto.`))}>
+            <button key={a.t} className="hp-acceso" onClick={() => (a.ir ? nav.push(a.ir) : a.web ? setWeb(a.web) : avisar(`${a.t.replace('\n', ' ')} estará disponible muy pronto.`))}>
               <span className="hp-acceso__ico"><a.I {...ICO} /></span>
               <span className="hp-acceso__t">{a.t}</span>
             </button>
