@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CardEstado } from '../ui/CardEstado';
 import type { Nav } from '../App';
 import type { DatosPerfil } from './Perfil';
 import { Input } from '../ui/Input';
@@ -241,14 +242,8 @@ export function DetalleSeguro({ nav, ctx, id }: { nav: Nav; ctx: SegCtx; id: Seg
           {s.cajas.map(([i, k, v]) => <div key={k}><span><i className={i} aria-hidden />{k}</span><b>{v}</b></div>)}
         </div>
         {contratado
-          ? <div className="sgya" role="status">
-              <div className="sgya__top">
-                <span className="sgya__ico" aria-hidden><i className="fa-solid fa-shield-heart" /><span><i className="fa-solid fa-check" /></span></span>
-                <span className="sgya__txt"><b>Ya tienes este seguro</b><small>{miPol ? `N° ${miPol.numero} · ${clp(miPol.precio)}/mes` : 'Está activo en tu cuenta'}</small></span>
-                <span className="sgya__pill">Vigente</span>
-              </div>
-              <button className="sgya__btn" onClick={ctx.irMisSeguros}>Ver en Mis seguros<i className="fa-solid fa-arrow-right" aria-hidden /></button>
-            </div>
+          ? <CardEstado className="sg-det__fc" titulo="Ya tienes este seguro" dato={miPol ? `N° ${miPol.numero} · ${clp(miPol.precio)}/mes` : 'Activo en tu cuenta'}
+              badge="Vigente" aviso="Revísalo en tus seguros" onVer={ctx.irMisSeguros} />
           : <button className={'btn-primario dben__cta' + (s.disponible ? '' : ' is-off')} aria-disabled={!s.disponible} onClick={cta}>{id === 'auto' ? 'Cotizar ahora' : s.disponible ? 'Contratar ahora' : 'Disponible muy pronto'}</button>}
         {pronto && <p className="sg-det__pronto" role="status">Estamos preparando este seguro. Te avisaremos cuando puedas contratarlo.</p>}
         <h2 className="dben__h2">Conoce el detalle</h2>
@@ -778,7 +773,6 @@ export function SeguroContratado({ ctx, id }: { ctx: SegCtx; id: SegId }) {
       <main className="sl__cont sg-listo">
         <span className="sg-listo__burst" aria-hidden>
           <span ref={ico} className="sg-listo__ico"><img src={`${A}ico-${id === 'auto' ? 'auto' : id}.png`} alt="" /></span>
-          <span className="sg-listo__check"><i className="fa-solid fa-check" /></span>
         </span>
         <h1 ref={tit} tabIndex={-1} className="sg-listo__t">¡Listo! Ya estás protegido</h1>
         <p className="sg-listo__d">Tu {s.nombre} quedó contratado y vigente desde hoy.</p>
@@ -786,7 +780,7 @@ export function SeguroContratado({ ctx, id }: { ctx: SegCtx; id: SegId }) {
         <section className="sgok-pol" aria-label="Resumen de tu póliza">
           <div className="sgok-pol__foto">
             <img src={`${A}${s.img}`} alt="" />
-            <span className="sgok-pol__estado"><i aria-hidden />Vigente</span>
+            <span className="sgok-pol__estado">Vigente</span>
             <span className="sgok-pol__nom"><small>Seguro</small><b>{pol?.plan ?? s.nombre}</b>{pol?.detalle && <span>{pol.detalle}</span>}</span>
           </div>
           <div className="sgok-pol__datos">
@@ -843,12 +837,9 @@ export function MisSeguros({ nav, ctx }: { nav: Nav; ctx: SegCtx }) {
       {cargando ? <SkDetalle /> : <div className="vben__cont sg-mis">
         {n ? <>
           <section className="sgm-hero" aria-labelledby="sgm-hero-t">
-            <div className="sgm-hero__cab">
-              <span className="sgm-hero__escudo" aria-hidden><i className="fa-solid fa-shield-heart" /><span><i className="fa-solid fa-check" /></span></span>
-              <div className="sgm-hero__txt">
-                <p className="sgm-hero__k">{n} seguro{n > 1 ? 's' : ''} vigente{n > 1 ? 's' : ''}</p>
-                <h2 id="sgm-hero-t">Estás protegido</h2>
-              </div>
+            <div className="sgm-hero__txt">
+              <p className="sgm-hero__k">{n} seguro{n > 1 ? 's' : ''} vigente{n > 1 ? 's' : ''}</p>
+              <h2 id="sgm-hero-t">Estás protegido</h2>
             </div>
             <ul className="sgm-hero__mios" aria-label="Tus seguros">
               {pol.map((p) => <li key={p.numero}><img src={`${A}ico-${p.id}.png`} alt="" />{seg(p.id).corto}</li>)}
@@ -872,38 +863,23 @@ export function MisSeguros({ nav, ctx }: { nav: Nav; ctx: SegCtx }) {
                 <div className="sgm-pol__foto">
                   <img src={`${A}${s.img}`} alt="" />
                   <span className="sgm-pol__ico" aria-hidden><img src={`${A}ico-${p.id}.png`} alt="" /></span>
-                  <span className="sgm-pol__estado"><i aria-hidden />Vigente</span>
+                  <span className="sgm-pol__estado">Vigente</span>
                 </div>
                 <div className="sgm-pol__cuerpo">
                   <p className="sgm-pol__t">{p.plan}</p>
                   <p className="sgm-pol__d">{p.detalle}</p>
-                  <div className="sgm-pol__stats">
-                    <span className="sgm-stat sgm-stat--monto"><small>Cuota mensual</small><b>{clp(p.precio)}</b></span>
-                    <span className="sgm-stat"><small>Próximo descuento</small><b>{PROXIMO_DESCUENTO}</b></span>
-                  </div>
-                  <div className="sgm-pol__num">
-                    <span className="sgm-pol__num-ico" aria-hidden><i className="fa-solid fa-file-shield" /></span>
+                  <div className="sgm-pol__fila">
+                    <span><small>Cuota mensual</small><b>{clp(p.precio)}</b></span>
                     <span><small>N° de póliza</small><b>{p.numero}</b></span>
-                    <button className="sgm-copiar" aria-label={`Copiar número de póliza ${p.numero}`}
-                      onClick={() => { navigator.clipboard?.writeText(p.numero).catch(() => {}); avisar(`Copiamos el N° de póliza ${p.numero}.`); }}>
-                      <i className="fa-regular fa-copy" aria-hidden />Copiar
-                    </button>
                   </div>
                   <div className="sgm-pol__mas" aria-hidden={!on}><div>
-                    <div className="sgm-vig">
-                      <div className="sgm-vig__cab"><b>Vigencia del mes</b><span>Renueva sola · 1 de enero</span></div>
-                      <div className="sgm-vig__barra" aria-hidden><span style={{ width: on ? '26%' : '0%' }} /></div>
-                      <div className="sgm-vig__pie"><span>Hoy</span><span>Renovación</span></div>
-                    </div>
-                    <p className="sgm-pol__sub">Tu cobertura</p>
+                    <p className="sgm-pol__sub">Qué incluye</p>
                     <ul className="sgm-cob">
-                      {s.incluye.map((t) => <li key={t}><i className="fa-solid fa-check" aria-hidden />{t}</li>)}
+                      {s.incluye.map((t) => <li key={t}>{t}</li>)}
                     </ul>
-                    <div className="sgm-pago"><i className="fa-solid fa-building-columns" aria-hidden /><span>Pagas con <b>descuento por planilla</b>, sin trámites.</span></div>
                     <div className="sgm-pol__acc">
-                      <button tabIndex={on ? 0 : -1} onClick={() => avisar(`Te enviamos la póliza ${p.numero} a ${ctx.perfil.correo}.`)}><span aria-hidden><i className="fa-solid fa-file-arrow-down" /></span>Descargar póliza</button>
-                      <button tabIndex={on ? 0 : -1} onClick={() => nav.push('seguro', p.id)}><span aria-hidden><i className="fa-solid fa-list-check" /></span>Ver coberturas</button>
-                      <button tabIndex={on ? 0 : -1} onClick={() => avisar('Te llamaremos en menos de 1 hora para ayudarte con tu siniestro.')}><span aria-hidden><i className="fa-solid fa-triangle-exclamation" /></span>Reportar siniestro</button>
+                      <button className="btn-borde" tabIndex={on ? 0 : -1} onClick={() => avisar(`Te enviamos la póliza ${p.numero} a ${ctx.perfil.correo}.`)}><i className="fa-regular fa-file-lines" aria-hidden /> Descargar póliza</button>
+                      <button className="sl-link" tabIndex={on ? 0 : -1} onClick={() => nav.push('seguro', p.id)}>Ver coberturas</button>
                     </div>
                   </div></div>
                   <button className="sgm-pol__ver" aria-expanded={on} onClick={() => setAbierta(on ? null : p.numero)}>
@@ -929,7 +905,7 @@ export function MisSeguros({ nav, ctx }: { nav: Nav; ctx: SegCtx }) {
                 <button className="sgm-rec" onClick={() => nav.push('seguro', s.id)} aria-label={`${s.nombre}. ${por}. ${s.precio}. ${s.disponible ? 'Cotizar' : 'Conocer más'}`}>
                   <span className="sgm-rec__img" aria-hidden><img src={`${A}${s.img}`} alt="" loading="lazy" />{!s.disponible && <em>Muy pronto</em>}</span>
                   <span className="sgm-rec__txt" aria-hidden>
-                    <span className="sgm-rec__por"><i className="fa-solid fa-wand-magic-sparkles" />{por}</span>
+                    <span className="sgm-rec__por">{por}</span>
                     <b>{s.nombre}</b>
                     <small>{s.precio}</small>
                   </span>

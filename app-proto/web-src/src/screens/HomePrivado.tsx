@@ -8,6 +8,7 @@ import { useTirar } from '../ui/useTirar';
 import { Avatar, type DatosPerfil } from './Perfil';
 import { BENEFICIOS } from '../lib/beneficios';
 import type { Poliza } from './Seguros';
+import { CardEstado } from '../ui/CardEstado';
 import { HeartPulse, CircleDollarSign, ShieldCheck, PiggyBank, Sun, FileText, UserRound, ExternalLink, type LucideIcon } from 'lucide-react';
 
 const A = '/a/priv/';
@@ -145,23 +146,8 @@ function CuerpoPrivado({ nav, polizas }: { nav: Nav; polizas: Poliza[] }) {
   return (
     <main className="hp">
       {polizas.length > 0 && (
-        <button className="hp-seg" onClick={() => nav.push('misSeguros')}
-          aria-label={`Seguro: ${polizas.length} vigente${polizas.length > 1 ? 's' : ''}. Conoce aquí tus seguros. Ver detalle`}>
-          <span className="hp-seg__top" aria-hidden>
-            <span className="hp-seg__ico">
-              <svg viewBox="0 0 40 44" width="38" height="42" fill="none">
-                <path d="M20 3 5 8.6v11.6c0 9.8 6.4 17.6 15 20.8 8.6-3.2 15-11 15-20.8V8.6L20 3Z" stroke="currentColor" strokeWidth="3.2" strokeLinejoin="round" />
-                <path d="M20 30.5s-8-4.9-8-10.6a4.4 4.4 0 0 1 8-2.6 4.4 4.4 0 0 1 8 2.6c0 5.7-8 10.6-8 10.6Z" fill="currentColor" />
-              </svg>
-            </span>
-            <span className="hp-seg__txt"><b>Seguro</b><span>{polizas.length} vigente{polizas.length > 1 ? 's' : ''}</span></span>
-            <span className="hp-seg__pill">Vigente{polizas.length > 1 ? 's' : ''}</span>
-          </span>
-          <span className="hp-seg__pie" aria-hidden>
-            <span className="hp-seg__info"><i className="fa-solid fa-circle-info" />Conoce aquí tus seguros</span>
-            <span className="hp-seg__ver">Ver detalle<i className="fa-solid fa-arrow-right" /></span>
-          </span>
-        </button>
+        <CardEstado titulo="Seguro" dato={`${polizas.length} vigente${polizas.length > 1 ? 's' : ''}`} badge={polizas.length > 1 ? 'Vigentes' : 'Vigente'}
+          aviso="Conoce aquí tus seguros" onVer={() => nav.push('misSeguros')} />
       )}
 
       <button className="hp-banner" onClick={() => avisar('Créditos estará disponible muy pronto.')}>

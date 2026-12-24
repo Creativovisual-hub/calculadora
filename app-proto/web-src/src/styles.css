@@ -2261,3 +2261,44 @@ p { margin: 0; }
 .sgm-hero__mios img { width: 26px; height: 26px; border-radius: 50%; background: #fff; padding: 3px; }
 .sgm-hero__datos { background: rgba(255,255,255,.08); }
 @media (prefers-reduced-motion: reduce) { .sgm .sgm-hero__escudo > span { animation: none; } }
+
+/* ===== Card de estado · fiel a Figma «Card» (335 × 122) ===== */
+.fc { width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 22px; background: #fff; border: 1px solid #e4e8f2; filter: drop-shadow(0 10px 12px rgba(18,18,82,.07)); text-align: left; transition: transform .15s; }
+.fc:active { transform: scale(.985); }
+.fc:focus-visible { outline: 3px solid #094aff; outline-offset: 2px; }
+.fc__cab { width: 100%; display: flex; align-items: flex-start; gap: 12px; }
+.fc__ico { width: 40px; height: 42px; flex: none; display: grid; place-items: center; color: #094aff; }
+.fc__id { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 20px; }
+.fc__id b { font-weight: 700; color: #131252; }
+.fc__id span { font-weight: 400; color: #6b6b6c; }
+.fc__badge { flex: none; padding: 4px 8px; border-radius: 8px; background: #e9f5ef; color: #156f3f; font-weight: 700; font-size: 14px; line-height: 20px; white-space: nowrap; }
+.fc__pie { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; row-gap: 10px; }
+.fc__aviso { display: flex; align-items: center; font-size: 11px; line-height: 18px; font-weight: 700; color: #000; white-space: nowrap; }
+.fc__aviso i { width: 24px; height: 24px; display: grid; place-items: center; font-size: 12px; color: #094aff; }
+.fc__ver { height: 32px; padding: 0 12px; margin-right: -12px; display: inline-flex; align-items: center; gap: 2px; font-size: 14px; line-height: 20px; font-weight: 700; color: #094aff; white-space: nowrap; }
+.fc__ver i { width: 24px; height: 24px; display: grid; place-items: center; font-size: 15px; transition: transform .2s; }
+.fc:hover .fc__ver i { transform: translateX(3px); }
+.sg-det__fc { margin-top: 20px; }
+
+/* ===== Limpieza: sin checks verdes ni puntos decorativos ===== */
+.sgm-hero { gap: 14px; background: linear-gradient(160deg, #1b2cb5 0%, #131252 100%); box-shadow: 0 12px 28px -16px rgba(19,18,82,.55); }
+.sgm-hero::after, .sgm-hero::before { display: none; }
+.sgm-hero__k { color: rgba(255,255,255,.72); font-weight: 700; letter-spacing: .4px; }
+.sgm-hero__k::before { display: none; }
+.sgm-hero h2 { margin-top: 2px; font-size: 22px; line-height: 28px; }
+.sgm-pol__estado { right: 12px; top: 12px; padding: 4px 8px; border-radius: 8px; background: #e9f5ef; color: #156f3f; font-size: 14px; line-height: 20px; }
+.sgm-pol__fila { margin-top: 12px; background: #f6f8ff; }
+.sgm-cob { gap: 6px; padding-left: 18px; list-style: disc; }
+.sgm-cob li { display: list-item; font-size: 14px; line-height: 20px; color: #3c4160; }
+.sgm-cob li::marker { color: #094aff; }
+.sgm-pol .sgm-pol__acc { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+.sgm-pol .sgm-pol__acc .btn-borde { height: 40px; padding: 0 16px; font-size: 14px; }
+.sgm-pol .sgm-pol__acc .btn-borde i { width: auto; height: auto; background: none; }
+.sgm-pol__ver { margin-top: 10px; }
+.sgok .sg-listo__burst::before { display: none; }
+.sgok-pasos li.is-ok > span { background: #eef3ff; color: #094aff; }
+.sgok-pasos li.is-ok:not(:last-child)::before { background: #e3e8f5; }
+.sgok-pol__estado { padding: 4px 8px; border-radius: 8px; background: #e9f5ef; color: #156f3f; font-size: 14px; line-height: 20px; }
+.sgok-pol__estado i { display: none; }
+.sgm-pol__sub { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 700; color: #131252; margin: 14px 0 6px; }
+.sgm-rec__por { padding: 0; background: none; color: #5b6078; font-weight: 600; font-size: 12px; }
