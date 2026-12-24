@@ -2302,3 +2302,19 @@ p { margin: 0; }
 .sgok-pol__estado i { display: none; }
 .sgm-pol__sub { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 700; color: #131252; margin: 14px 0 6px; }
 .sgm-rec__por { padding: 0; background: none; color: #5b6078; font-weight: 600; font-size: 12px; }
+
+/* Póliza abierta · CTAs */
+.sgm-pol .sgm-pol__acc { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 8px; margin-top: 16px; }
+.sgm-cta { min-height: 44px; padding: 0 12px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 700; white-space: nowrap; transition: transform .15s, background-color .2s; }
+.sgm-cta i { font-size: 14px; }
+.sgm-cta:active { transform: scale(.97); }
+.sgm-cta:focus-visible { outline: 3px solid #094aff; outline-offset: 2px; }
+.sgm-cta--borde { border: 1.5px solid #094aff; color: #094aff; background: #fff; }
+.sgm-cta--borde:active { background: #f3f6ff; }
+.sgm-cta--tono { background: #eef3ff; color: #094aff; }
+.sgm-cta--tono:active { background: #e1e9ff; }
+.sg-cat .bcat__circ svg { color: #084afe; transition: color .2s; }
+.sg-cat.on .bcat__circ svg { color: #fff; }
+.sgm-pol .sgm-pol__acc .sgm-cta { flex-direction: row; padding: 0 12px; gap: 8px; border-radius: 12px; font-size: 14px; line-height: 20px; }
+.sgm-pol .sgm-pol__acc .sgm-cta--borde { border: 1.5px solid #094aff; color: #094aff; background: #fff; }
+.sgm-pol .sgm-pol__acc .sgm-cta--tono { border: 0; background: #eef3ff; color: #094aff; }

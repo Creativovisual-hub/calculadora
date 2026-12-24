@@ -41,12 +41,13 @@ export const SEGUROS: Seguro[] = [
 export const seg = (id: string) => SEGUROS.find((s) => s.id === id) ?? SEGUROS[0];
 
 type CatSeg = 'destacados' | SegId;
-const CATS_SEG: { k: CatSeg; t: string; i: string }[] = [
-  { k: 'destacados', t: 'Destacados', i: 'fa-solid fa-star' },
-  { k: 'auto', t: 'Automotriz', i: 'fa-solid fa-car-side' },
-  { k: 'mascota', t: 'Mascota', i: 'fa-solid fa-paw' },
-  { k: 'dental', t: 'Dental', i: 'fa-solid fa-tooth' },
-  { k: 'hogar', t: 'Hogar', i: 'fa-solid fa-house-chimney' },
+/* Íconos de categoría: mismos SVG outline (trazo 1.97, #084AFE / blanco) que la vitrina de Beneficios */
+const CATS_SEG: { k: CatSeg; t: string; ico: string }[] = [
+  { k: 'destacados', t: 'Destacados', ico: '/a/ben/cat-destacados' },
+  { k: 'auto', t: 'Automotriz', ico: `${A}cat-auto` },
+  { k: 'mascota', t: 'Mascota', ico: `${A}cat-mascota` },
+  { k: 'dental', t: 'Dental', ico: `${A}cat-dental` },
+  { k: 'hogar', t: 'Hogar', ico: `${A}cat-hogar` },
 ];
 
 /* Lo que la persona va completando: se conserva al pasar por el login (el flujo sigue donde quedó) */
@@ -175,7 +176,7 @@ export function Seguros({ nav, ctx }: { nav: Nav; ctx: SegCtx }) {
             <div className="bcats" ref={catsRef} role="tablist" aria-label="Tipos de seguro">
               {CATS_SEG.map((c) => (
                 <button key={c.k} role="tab" aria-selected={cat === c.k} className={'bcat sg-cat' + (cat === c.k ? ' on' : '')} onClick={() => setCat(c.k)}>
-                  <span className="bcat__anillo"><span className="bcat__circ"><i className={c.i} aria-hidden /></span></span>
+                  <span className="bcat__anillo"><span className="bcat__circ"><img src={`${c.ico}${cat === c.k ? '-b' : ''}.svg`} alt="" /></span></span>
                   <span className="bcat__t"><span>{c.t}</span></span>
                 </button>
               ))}
@@ -878,8 +879,8 @@ export function MisSeguros({ nav, ctx }: { nav: Nav; ctx: SegCtx }) {
                       {s.incluye.map((t) => <li key={t}>{t}</li>)}
                     </ul>
                     <div className="sgm-pol__acc">
-                      <button className="btn-borde" tabIndex={on ? 0 : -1} onClick={() => avisar(`Te enviamos la póliza ${p.numero} a ${ctx.perfil.correo}.`)}><i className="fa-regular fa-file-lines" aria-hidden /> Descargar póliza</button>
-                      <button className="sl-link" tabIndex={on ? 0 : -1} onClick={() => nav.push('seguro', p.id)}>Ver coberturas</button>
+                      <button className="sgm-cta sgm-cta--borde" tabIndex={on ? 0 : -1} onClick={() => avisar(`Te enviamos la póliza ${p.numero} a ${ctx.perfil.correo}.`)}><i className="fa-solid fa-download" aria-hidden />Descargar póliza</button>
+                      <button className="sgm-cta sgm-cta--tono" tabIndex={on ? 0 : -1} onClick={() => nav.push('seguro', p.id)}><i className="fa-regular fa-file-lines" aria-hidden />Ver coberturas</button>
                     </div>
                   </div></div>
                   <button className="sgm-pol__ver" aria-expanded={on} onClick={() => setAbierta(on ? null : p.numero)}>
