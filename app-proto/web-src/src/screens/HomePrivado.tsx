@@ -363,7 +363,7 @@ export function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitud
           </div>
           <p className="dw__sec">Explora</p>
           <ul className="dw__lista">{SIN_SESION.map(fila)}</ul>
-          <p className="dw__sec">Para ti</p>
+          <p className="dw__sec">Conoce Caja Los Andes</p>
           <ul className="dw__lista">{CONOCE.map(fila)}</ul>
           <p className="dw__legal"><button onClick={() => avisar('Términos y privacidad')}>Términos y privacidad</button><span>Versión 1.0.0</span></p>
           </>) : perfil && (<>
