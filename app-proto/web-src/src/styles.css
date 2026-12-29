@@ -2521,3 +2521,14 @@ p { margin: 0; }
 .ce-certs { padding: 4px 24px; }
 .ce-hoja .hf__cab { align-items: center; }
 .ce-hoja .hf__s { margin-top: 2px; }
+/* Certificados · lista directa */
+.ce-grupo { margin-top: 24px; }
+.ce-grupo + .ce-grupo { margin-top: 20px; }
+.ce-grupo__t { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 700; font-size: 14px; line-height: 20px; color: #5b6078; }
+.ce-grupo__t svg { color: #094aff; flex: none; }
+.ce-grupo .ce-certs { padding: 0 16px; background: #fff; border: 1px solid #d5dbea; border-radius: 20px; box-shadow: 0 4px 16px rgba(26,20,102,.06); }
+.ce-grupo .ce-cert { min-height: 72px; padding: 12px 0; }
+@media (max-width: 359px) { .ce-grupo .ce-certs { padding: 0 12px; } .ce-grupo .ce-cert { gap: 10px; } }
+.ce-grupo .ce-certs { padding: 0 12px 0 16px; }
+.ce-grupo + .ce-grupo { margin-top: 20px; }
+.ce-grupo .ce-cert { min-height: 68px; }
