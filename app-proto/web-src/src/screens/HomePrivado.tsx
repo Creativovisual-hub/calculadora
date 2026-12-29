@@ -250,6 +250,11 @@ const ICO_DW: Record<string, ReactNode> = {
   Certificados: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M9 13h6M9 17h6M9 9h1" /></>,
   'Cargas familiares': <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6" /><path d="M18 14.2a6.5 6.5 0 0 1 3.5 5.8" /></>,
   'Configuración': <><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" /><circle cx="15" cy="6" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="18" r="2" /></>,
+  'Cotizar un seguro': <><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></>,
+  'Simular un crédito': <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8.5 7h7M8.5 11h1M12 11h1M15.5 11h.01M8.5 14.5h1M12 14.5h1M8.5 18h1M12 18h1M15.5 14.5v3.5" /></>,
+  'Turismo': <><circle cx="12" cy="12" r="4" /><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1" /></>,
+  '¿Cómo afiliarme?': <><circle cx="10" cy="8" r="3.5" /><path d="M3.5 20a6.5 6.5 0 0 1 11.2-4.5" /><path d="M18 14v6M15 17h6" /></>,
+  'Bloquear clave o reportar fraude': <><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /><path d="M12 14.5v2.5" /></>,
   'Centro de ayuda': <><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6" /><path d="M12 17.2h.01" strokeWidth="2.4" /></>,
 };
 const IcoDw = ({ t }: { t: string }) => (
@@ -264,7 +269,17 @@ const AJUSTES = [
   { t: 'Configuración', i: '' },
   { t: 'Centro de ayuda', i: '' },
 ];
-function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitudes, nSolicitudes = 0 }: { perfil: DatosPerfil; onCerrar: () => void; onPerfil: () => void; onCerrarSesion: () => void; onSolicitudes: () => void; nSolicitudes?: number }) {
+const SIN_SESION = [
+  { t: 'Cotizar un seguro', i: '' },
+  { t: 'Simular un crédito', i: '' },
+  { t: 'Turismo', i: '' },
+];
+const CONOCE = [
+  { t: '¿Cómo afiliarme?', i: '' },
+  { t: 'Bloquear clave o reportar fraude', i: '' },
+];
+export type DrawerPublico = { onIngresar: () => void; onActivar: () => void; onSeguros: () => void };
+export function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitudes, nSolicitudes = 0, publico }: { perfil?: DatosPerfil; onCerrar: () => void; onPerfil?: () => void; onCerrarSesion?: () => void; onSolicitudes?: () => void; nSolicitudes?: number; publico?: DrawerPublico }) {
   // Entra y sale con transición (misma curva en ambos sentidos) y se puede cerrar deslizando hacia la derecha
   const [abierto, setAbierto] = useState(false);
   const [arrastre, setArrastre] = useState(0);
@@ -317,10 +332,14 @@ function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitudes, nSo
   const avisar = (t: string) => { setPronto(t); clearTimeout(tPronto.current); tPronto.current = window.setTimeout(() => setPronto(''), 2200); };
   const fila = (o: { t: string; i: string }) => (
     <li key={o.t}>
-      <button className="dw__op" onClick={() => (o.t === 'Solicitudes' ? cerrar(onSolicitudes) : avisar(o.t))}>
+      <button className="dw__op" onClick={() => (o.t === 'Solicitudes' && onSolicitudes ? cerrar(onSolicitudes)
+        : o.t === 'Cotizar un seguro' && publico ? cerrar(publico.onSeguros)
+        : o.t === 'Turismo' ? window.open('https://www.cajalosandes.cl/turismo', '_blank', 'noopener')
+        : avisar(o.t))}>
         <IcoDw t={o.t} /><span>{o.t}</span>
         {o.t === 'Solicitudes' && nSolicitudes > 0 && <b className="dw__num" aria-label={`${nSolicitudes} en curso`}>{nSolicitudes}</b>}
-        <i className="fa-solid fa-chevron-right dw__chev" aria-hidden />
+        <i className={o.t === 'Turismo' ? 'fa-solid fa-arrow-up-right-from-square dw__chev' : 'fa-solid fa-chevron-right dw__chev'} aria-hidden />
+        {o.t === 'Turismo' && <span className="sr-only">, abre el sitio web</span>}
       </button>
     </li>
   );
@@ -333,7 +352,20 @@ function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitudes, nSo
             <img className="dw__logo" src="/a/comun/logo-azul.svg" alt="Caja Los Andes" />
             <button ref={x} className="dw__x" aria-label="Cerrar menú" onClick={() => cerrar()}><i className="fa-solid fa-xmark" /></button>
           </div>
-          <button className="dw__perfil" onClick={() => cerrar(onPerfil)}>
+{publico ? (<>
+          <div className="dw__acceso">
+            <p className="dw__acceso-t">Ingresa a tu cuenta</p>
+            <p className="dw__acceso-d">Revisa tus solicitudes, créditos y licencias médicas.</p>
+            <button className="btn-primario" onClick={() => cerrar(publico.onIngresar)}>Ingresar</button>
+            <button className="dw__acceso-link" onClick={() => cerrar(publico.onActivar)}>¿No tienes clave? <b>Créala aquí</b></button>
+          </div>
+          <p className="dw__sec">Sin iniciar sesión</p>
+          <ul className="dw__lista">{SIN_SESION.map(fila)}</ul>
+          <p className="dw__sec">Conoce y protege tu cuenta</p>
+          <ul className="dw__lista">{CONOCE.map(fila)}</ul>
+          <p className="dw__legal"><button onClick={() => avisar('Términos y privacidad')}>Términos y privacidad</button><span>Versión 1.0.0</span></p>
+          </>) : perfil && (<>
+          <button className="dw__perfil" onClick={() => cerrar(onPerfil ?? onCerrar)}>
             <Avatar datos={perfil} size={44} clase="av--anillo" />
             <span className="dw__nombre">{perfil.nombre.split(' ')[0]}<span className="sr-only">, ver mi perfil</span></span>
             <span className="dw__flecha" aria-hidden><i className="fa-solid fa-arrow-right" /></span>
@@ -341,7 +373,8 @@ function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitudes, nSo
           <ul className="dw__lista">{OPCIONES.map(fila)}</ul>
           <p className="dw__sec">Ajustes y ayuda</p>
           <ul className="dw__lista">{AJUSTES.map(fila)}</ul>
-          <button className="dw__salir" onClick={() => cerrar(onCerrarSesion)}>Cerrar sesión <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden /></button>
+          <button className="dw__salir" onClick={() => cerrar(onCerrarSesion ?? onCerrar)}>Cerrar sesión <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden /></button>
+          </>)}
           <p className={'dw__pronto' + (pronto ? ' is-on' : '')} role="status" aria-live="polite">
             {pronto && <><i className="fa-regular fa-clock" aria-hidden /><span><b>{pronto}</b> estará disponible muy pronto.</span></>}
           </p>

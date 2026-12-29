@@ -2435,3 +2435,13 @@ p { margin: 0; }
 .ay-llamar img { width: 18px; height: 18px; }
 .ay-llamar:active { transform: scale(.98); background: #0839c7; }
 .ay-canal--link:focus-visible, .ay-llamar:focus-visible { outline: 2px solid #094aff; outline-offset: 3px; }
+
+/* Drawer público: acceso en vez de perfil */
+.dw__acceso { display: flex; flex-direction: column; gap: 4px; padding: 18px 16px 8px; border-radius: 18px; background: #f3f6ff; border: 1px solid #e3e9fb; }
+.dw__acceso-t { font-weight: 700; font-size: 18px; line-height: 24px; color: #131252; }
+.dw__acceso-d { font-size: 14px; line-height: 20px; color: #5b6078; margin-bottom: 12px; }
+.dw__acceso-link { min-height: 44px; margin-top: 4px; border-radius: 22px; font-size: 14px; line-height: 20px; color: #5b6078; }
+.dw__acceso-link b { color: #094aff; font-weight: 700; }
+.dw__acceso-link:active { background: #e6edff; }
+.dw__legal { margin-top: auto; padding-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: #7a7e8c; }
+.dw__legal button { min-height: 44px; font-size: 13px; color: #5b6078; text-decoration: underline; text-underline-offset: 3px; }

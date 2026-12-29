@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { Drawer } from './HomePrivado';
 import { ShieldCheck } from 'lucide-react';
 import { useTirar } from '../ui/useTirar';
 import type { Nav } from '../App';
@@ -23,12 +24,16 @@ const SLIDES: { pill: string; g1: string; g2: string; h1: string; p: string; cta
 ];
 
 export function HeaderPublico({ nav }: { nav: Nav }) {
+  const [menu, setMenu] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const cerrar = () => { setMenu(false); btn.current?.focus(); };
   return (
     <header className="hdr">
+      {menu && <Drawer onCerrar={cerrar} publico={{ onIngresar: () => { setMenu(false); nav.push('rut'); }, onActivar: () => { setMenu(false); nav.push('activar'); }, onSeguros: () => { setMenu(false); nav.push('seguros'); } }} />}
       <img className="hdr__logo" src={`${A}logo-blanco.svg`} alt="Caja Los Andes" />
       <div className="hdr__actions">
         <button className="btn-ingresar" onClick={() => nav.push('rut')}>Ingresar</button>
-        <button className="btn-menu" aria-label="Menú"><i className="fa-solid fa-bars" /></button>
+        <button ref={btn} className="btn-menu" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}><i className="fa-solid fa-bars" /></button>
       </div>
     </header>
   );
