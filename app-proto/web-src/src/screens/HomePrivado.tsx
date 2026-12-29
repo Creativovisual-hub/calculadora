@@ -296,6 +296,9 @@ const CATEGORIAS: CatDw[] = [
 export type DrawerPublico = { onIngresar: () => void; onActivar: () => void; onSeguros: () => void };
 export function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitudes, nSolicitudes = 0, publico, onIr }: { perfil?: DatosPerfil; onCerrar: () => void; onPerfil?: () => void; onCerrarSesion?: () => void; onSolicitudes?: () => void; nSolicitudes?: number; publico?: DrawerPublico; onIr?: (r: string) => void }) {
   const [cat, setCat] = useState<CatDw | null>(null);
+  // Prototipo: switch para comparar las 2 propuestas de menú (A: lista actual · B: categorías)
+  const [prop, setProp] = useState<'A' | 'B'>(() => (localStorage.getItem('dwPropuesta') === 'A' ? 'A' : 'B'));
+  const cambiarProp = (v: 'A' | 'B') => { setProp(v); setCat(null); setVolvio(false); localStorage.setItem('dwPropuesta', v); };
   const [volvio, setVolvio] = useState(false);
   const btnCats = useRef<HTMLButtonElement>(null);
   // Al cambiar de nivel: el panel vuelve arriba y el foco va al botón «Categorías» (lector de pantalla y teclado)
@@ -392,7 +395,12 @@ export function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitud
             <span className="dw__nombre">{perfil.nombre.split(' ')[0]}<span className="sr-only">, ver mi perfil</span></span>
             <span className="dw__flecha" aria-hidden><i className="fa-solid fa-arrow-right" /></span>
           </button>
-          {cat ? (
+          {prop === 'A' ? (<div className="dw__n1" key="A">
+            <ul className="dw__lista">{OPCIONES.map(fila)}</ul>
+            <p className="dw__sec">Ajustes y ayuda</p>
+            <ul className="dw__lista">{AJUSTES.map(fila)}</ul>
+            <button className="dw__salir" onClick={() => cerrar(onCerrarSesion ?? onCerrar)}>Cerrar sesión <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden /></button>
+          </div>) : cat ? (
             <div className="dw__n2" key={cat.t}>
               <button ref={btnCats} className="dw__atras" onClick={() => { setCat(null); setVolvio(true); }}><ChevronLeft size={18} strokeWidth={2} aria-hidden />Categorías</button>
               <div className="dw__cat-hdr"><span className="dw__cat-ico"><cat.I size={22} strokeWidth={1.7} aria-hidden /></span><span><b>{cat.t}</b><small>{cat.d}</small></span></div>
@@ -429,6 +437,14 @@ export function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitud
             </ul>
           <button className="dw__salir" onClick={() => cerrar(onCerrarSesion ?? onCerrar)}>Cerrar sesión <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden /></button>
           </div>)}
+          <div className="dw__switch" role="radiogroup" aria-label="Propuesta de menú (prototipo)">
+            <span>Propuesta de menú</span>
+            <div className="dw__switch-seg">
+              {(['A', 'B'] as const).map((v) => (
+                <button key={v} role="radio" aria-checked={prop === v} className={prop === v ? 'is-on' : ''} onClick={() => cambiarProp(v)}>{v === 'A' ? 'A · Lista' : 'B · Categorías'}</button>
+              ))}
+            </div>
+          </div>
           </>)}
           <p className={'dw__pronto' + (pronto ? ' is-on' : '')} role="status" aria-live="polite">
             {pronto && <><i className="fa-regular fa-clock" aria-hidden /><span><b>{pronto}</b> estará disponible muy pronto.</span></>}
