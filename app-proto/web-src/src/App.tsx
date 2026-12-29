@@ -13,8 +13,9 @@ import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios'
 import { LoginRapido } from './screens/Login';
 import { Seguros, DetalleSeguro, FlujoSeguro, SeguroContratado, MisSeguros, type SegCtx, type SegId, type Poliza } from './screens/Seguros';
 import { NavBar, type Tab } from './ui/NavBar';
+import { Notificaciones, DetalleNotificacion, NOTIS_INICIALES, type Noti, type NotiCtx } from './screens/Notificaciones';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio' | 'solicitudes' | 'solNueva' | 'solTema' | 'solForm' | 'solEnviada' | 'solDetalle' | 'seguros' | 'seguro' | 'segFlujo' | 'segListo' | 'misSeguros';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio' | 'solicitudes' | 'solNueva' | 'solTema' | 'solForm' | 'solEnviada' | 'solDetalle' | 'seguros' | 'seguro' | 'segFlujo' | 'segListo' | 'misSeguros' | 'notificaciones' | 'notifDetalle';
 export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
 type Entrada = { id: number; r: Route; p?: string };
 type Anim = 'push' | 'pop' | 'fade' | 'none';
@@ -42,6 +43,10 @@ export default function App() {
   // Mis solicitudes: parte vacía («primera vez»); en el prototipo se alterna con un ejemplo manteniendo presionado el título
   const [sols, setSols] = useState<Sol[]>([]);
   const [avisoSol, setAvisoSol] = useState<Aviso>(null);
+  // Notificaciones: la campanita cuenta las no leídas y vuelve a cero al entrar a la sección (las no leídas siguen ahí hasta abrirlas)
+  const [notis, setNotis] = useState<Noti[]>(NOTIS_INICIALES);
+  const [campanaVista, setCampanaVista] = useState(false);
+  const [permisoNoti, setPermisoNoti] = useState(false);
   const alBio = useRef<(() => void) | null>(null);
   const timer = useRef<number>(0);
   const animar = useCallback((a: Anim) => {
@@ -81,7 +86,7 @@ export default function App() {
     return () => { ultima?.removeEventListener('animationend', salir); clearTimeout(resguardo); };
   }, []);
   // Color de la zona de la hora según la pantalla: azul si su parte superior es azul, blanco si es blanca
-  const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido', 'seguros', 'seguro', 'segFlujo', 'misSeguros'];
+  const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido', 'seguros', 'seguro', 'segFlujo', 'misSeguros', 'notificaciones', 'notifDetalle'];
   const arribaAzul = AZUL.includes(stack[stack.length - 1].r);
   const arribaGris = ['perfil', 'medioPago', 'solicitudes', 'solNueva', 'solTema', 'solForm', 'solEnviada', 'solDetalle'].includes(stack[stack.length - 1].r);
   // Con el teclado abierto (un campo de texto con foco) el fondo que asoma al moverse la pantalla es blanco, como en las apps nativas
@@ -162,6 +167,8 @@ export default function App() {
     alEnviar: (id) => { setStack((s) => { const i = s.map((x) => x.r).lastIndexOf('solicitudes'); return [...(i >= 0 ? s.slice(0, i + 1) : s), nueva('solEnviada', id)]; }); animar('push'); },
     verSolicitud: (id) => { setStack((s) => [...s.slice(0, -1), nueva('solDetalle', id)]); animar('fade'); },
   };
+  const nctx: NotiCtx = { notis, setNotis, permiso: permisoNoti, setPermiso: setPermisoNoti,
+    abrir: (x) => nav.push(x.cat === 'Beneficios' ? 'beneficio' : 'notifDetalle', x.cat === 'Beneficios' ? 'salcobrand' : x.id) };
   const finBioPerfil = () => {
     const cb = alBio.current; alBio.current = null;
     back();
@@ -181,7 +188,7 @@ export default function App() {
       case 'crearClave': return <CrearClave nav={nav} />;
       case 'claveCreada': return <ClaveCreada nav={nav} />;
       case 'bienvenida': return <Bienvenida nav={nav} />;
-      case 'privado': return <HomePrivado nav={nav} perfil={perfil} polizas={polizas} nSolicitudes={enCurso(sols).length} onCerrarSesion={cerrarSesion} alFaceId={e.p?.startsWith('faceid:') ? () => trasFaceId(e.p!.slice(7)) : undefined} />;
+      case 'privado': return <HomePrivado nav={nav} perfil={perfil} polizas={polizas} nSolicitudes={enCurso(sols).length} nNotis={campanaVista ? 0 : notis.filter((x) => !x.leida).length} onNotis={() => { setCampanaVista(true); nav.push('notificaciones'); }} onCerrarSesion={cerrarSesion} alFaceId={e.p?.startsWith('faceid:') ? () => trasFaceId(e.p!.slice(7)) : undefined} />;
       case 'sucursales': return <Sucursales nav={nav} />;
       case 'beneficios': return <Beneficios nav={nav} ctx={ctx} />;
       case 'beneficio': return <DetalleBeneficio key={e.id} nav={nav} id={e.p ?? 'salcobrand'} sesion={conSesion} ctx={ctx} codigoAlEntrar={e.id === codigoEn} onObtener={() => { setVolverBen(true); nav.push('rut'); }} />;
@@ -200,6 +207,8 @@ export default function App() {
       case 'segFlujo': return <FlujoSeguro key={e.id} nav={nav} ctx={segctx} p={e.p ?? 'auto'} activo={activo} />;
       case 'misSeguros': return <MisSeguros nav={nav} ctx={segctx} />;
       case 'segListo': return <SeguroContratado ctx={segctx} id={(e.p ?? 'auto') as SegId} />;
+      case 'notificaciones': return <Notificaciones nav={nav} ctx={nctx} />;
+      case 'notifDetalle': return <DetalleNotificacion nav={nav} />;
       default: return <Pendiente nombre={e.r} nav={nav} />;
     }
   };

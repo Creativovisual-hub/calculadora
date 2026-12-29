@@ -14,7 +14,7 @@ import { HeartPulse, CircleDollarSign, ShieldCheck, PiggyBank, Sun, FileText, Us
 const A = '/a/priv/';
 
 /* Home privado (Figma · 1_Bienvenida HOME): card de seguros (si tienes), banner, accesos directos y beneficios para ti. */
-export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitudes = 0, polizas = [] }: { nav: Nav; perfil: DatosPerfil; onCerrarSesion: () => void; alFaceId?: () => void; nSolicitudes?: number; polizas?: Poliza[] }) {
+export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitudes = 0, polizas = [], nNotis = 0, onNotis }: { nav: Nav; perfil: DatosPerfil; onCerrarSesion: () => void; alFaceId?: () => void; nSolicitudes?: number; polizas?: Poliza[]; nNotis?: number; onNotis?: () => void }) {
   const cargando = useCarga(700);
   // Tras crear la clave desde la vitrina: ofrece Face ID y luego vuelve al beneficio
   const [faceId, setFaceId] = useState<'oferta' | 'permiso' | null>(alFaceId ? 'oferta' : null);
@@ -59,8 +59,8 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitude
       <div ref={filaTop} className="priv__top priv__barra">
         <img className="priv__logo" src={`${A}logo.svg`} alt="Caja Los Andes" />
         <div className="priv__acc">
-          <button className="priv__noti" aria-label="Notificaciones, 3 nuevas">
-            <img src={`${A}campana.svg`} alt="" /><b>3</b>
+          <button className="priv__noti" aria-label={nNotis ? `Notificaciones, ${nNotis} ${nNotis === 1 ? 'nueva' : 'nuevas'}` : 'Notificaciones'} onClick={onNotis}>
+            <img src={`${A}campana.svg`} alt="" />{nNotis > 0 && <b>{nNotis > 9 ? '9+' : nNotis}</b>}
           </button>
           <button ref={btnMenu} className="btn-menu" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}>
             <i className="fa-solid fa-bars" />
