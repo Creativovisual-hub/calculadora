@@ -254,7 +254,7 @@ const ICO_DW: Record<string, ReactNode> = {
   'Simular un crédito': <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8.5 7h7M8.5 11h1M12 11h1M15.5 11h.01M8.5 14.5h1M12 14.5h1M8.5 18h1M12 18h1M15.5 14.5v3.5" /></>,
   'Turismo': <><circle cx="12" cy="12" r="4" /><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1" /></>,
   '¿Cómo afiliarme?': <><circle cx="10" cy="8" r="3.5" /><path d="M3.5 20a6.5 6.5 0 0 1 11.2-4.5" /><path d="M18 14v6M15 17h6" /></>,
-  'Estado de mi licencia': <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M12 11v6M9 14h6" /></>,
+  'Pensionados': <><circle cx="12" cy="7.5" r="3.5" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></>,
   'Centro de ayuda': <><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6" /><path d="M12 17.2h.01" strokeWidth="2.4" /></>,
 };
 const IcoDw = ({ t }: { t: string }) => (
@@ -275,7 +275,7 @@ const SIN_SESION = [
   { t: 'Turismo', i: '' },
 ];
 const CONOCE = [
-  { t: 'Estado de mi licencia', i: '' },
+  { t: 'Pensionados', i: '' },
   { t: '¿Cómo afiliarme?', i: '' },
 ];
 export type DrawerPublico = { onIngresar: () => void; onActivar: () => void; onSeguros: () => void };
