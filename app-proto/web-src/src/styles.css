@@ -2412,3 +2412,26 @@ p { margin: 0; }
 .nt-proceso h2 { margin-top: 16px; font-weight: 700; font-size: 22px; line-height: 28px; color: #3e4466; }
 .nt-proceso p { font-size: 15px; line-height: 22px; }
 @media (prefers-reduced-motion: reduce) { .nt-card, .nt-desliza { transition: none; } .nt-gira { animation-duration: 3s; } }
+
+/* ===== Centro de ayuda (Figma · Page 19) ===== */
+.ay { background: #fff; }
+.ay__cont { padding: 28px 24px calc(120px + var(--safe-bottom)); display: flex; flex-direction: column; }
+.ay__t { font-weight: 800; font-size: 24px; line-height: 30px; color: #191467; }
+.ay__d { margin-top: 8px; font-size: 16px; line-height: 24px; color: #5b6478; }
+.ay-canal { display: flex; background: #fff; border: 1px solid #d5dbea; border-radius: 20px; box-shadow: 0 4px 16px rgba(26,20,102,.08); }
+.ay-canal--link { margin-top: 28px; align-items: center; gap: 16px; min-height: 96px; padding: 16px 16px 16px 15px; text-decoration: none; transition: transform .1s, background .2s; }
+.ay-canal--link:active { transform: scale(.98); background: #fafbff; }
+.ay-canal--call { margin-top: 16px; flex-direction: column; gap: 22px; padding: 28px 16px 16px 15px; }
+.ay-canal__fila { display: flex; align-items: center; gap: 16px; }
+.ay-canal__ico { flex: none; width: 48px; height: 48px; border-radius: 24px; background: #f3f6ff; display: grid; place-items: center; }
+.ay-canal__ico img { width: 24px; height: 24px; }
+.ay-canal__tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ay-canal__tx b { font-weight: 700; font-size: 18px; line-height: 22px; color: #191467; }
+.ay-canal__tx > span { font-size: 14px; line-height: 20px; color: #5b6478; }
+.ay-canal__hora { display: flex; align-items: flex-start; gap: 8px; }
+.ay-canal__hora img { width: 14px; height: 14px; flex: none; margin-top: 3px; }
+.ay-canal__ext { flex: none; width: 14px; height: 14px; align-self: flex-start; margin: 4px 6px 0 0; }
+.ay-llamar { height: 48px; border-radius: 24px; background: #094aff; color: #fff; display: flex; align-items: center; gap: 11px; padding: 0 19px; font-weight: 700; font-size: 16px; text-decoration: none; transition: transform .1s, background .2s; }
+.ay-llamar img { width: 18px; height: 18px; }
+.ay-llamar:active { transform: scale(.98); background: #0839c7; }
+.ay-canal--link:focus-visible, .ay-llamar:focus-visible { outline: 2px solid #094aff; outline-offset: 3px; }

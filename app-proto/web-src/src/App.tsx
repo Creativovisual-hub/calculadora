@@ -13,9 +13,10 @@ import { Beneficios, DetalleBeneficio, type BenCtx } from './screens/Beneficios'
 import { LoginRapido } from './screens/Login';
 import { Seguros, DetalleSeguro, FlujoSeguro, SeguroContratado, MisSeguros, type SegCtx, type SegId, type Poliza } from './screens/Seguros';
 import { NavBar, type Tab } from './ui/NavBar';
+import { CentroAyuda } from './screens/Ayuda';
 import { Notificaciones, DetalleNotificacion, NOTIS_INICIALES, type Noti, type NotiCtx } from './screens/Notificaciones';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio' | 'solicitudes' | 'solNueva' | 'solTema' | 'solForm' | 'solEnviada' | 'solDetalle' | 'seguros' | 'seguro' | 'segFlujo' | 'segListo' | 'misSeguros' | 'notificaciones' | 'notifDetalle';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio' | 'solicitudes' | 'solNueva' | 'solTema' | 'solForm' | 'solEnviada' | 'solDetalle' | 'seguros' | 'seguro' | 'segFlujo' | 'segListo' | 'misSeguros' | 'notificaciones' | 'notifDetalle' | 'ayuda';
 export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
 type Entrada = { id: number; r: Route; p?: string };
 type Anim = 'push' | 'pop' | 'fade' | 'none';
@@ -86,7 +87,7 @@ export default function App() {
     return () => { ultima?.removeEventListener('animationend', salir); clearTimeout(resguardo); };
   }, []);
   // Color de la zona de la hora según la pantalla: azul si su parte superior es azul, blanco si es blanca
-  const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido', 'seguros', 'seguro', 'segFlujo', 'misSeguros', 'notificaciones', 'notifDetalle'];
+  const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido', 'seguros', 'seguro', 'segFlujo', 'misSeguros', 'notificaciones', 'notifDetalle', 'ayuda'];
   const arribaAzul = AZUL.includes(stack[stack.length - 1].r);
   const arribaGris = ['perfil', 'medioPago', 'solicitudes', 'solNueva', 'solTema', 'solForm', 'solEnviada', 'solDetalle'].includes(stack[stack.length - 1].r);
   // Con el teclado abierto (un campo de texto con foco) el fondo que asoma al moverse la pantalla es blanco, como en las apps nativas
@@ -207,6 +208,7 @@ export default function App() {
       case 'segFlujo': return <FlujoSeguro key={e.id} nav={nav} ctx={segctx} p={e.p ?? 'auto'} activo={activo} />;
       case 'misSeguros': return <MisSeguros nav={nav} ctx={segctx} />;
       case 'segListo': return <SeguroContratado ctx={segctx} id={(e.p ?? 'auto') as SegId} />;
+      case 'ayuda': return <CentroAyuda onVolver={alInicio} />;
       case 'notificaciones': return <Notificaciones nav={nav} ctx={nctx} />;
       case 'notifDetalle': return <DetalleNotificacion nav={nav} />;
       default: return <Pendiente nombre={e.r} nav={nav} />;
@@ -221,13 +223,14 @@ export default function App() {
   // Barra inferior global: pestaña según la pantalla de arriba (el detalle de un beneficio va sin barra)
   const top = stack[n - 1].r;
   // Beneficios y Seguros van sin barra (tienen su propio «volver»)
-  const TAB: Partial<Record<Route, Tab>> = { home: 'inicio', privado: 'inicio', sucursales: 'sucursales' };
+  const TAB: Partial<Record<Route, Tab>> = { home: 'inicio', privado: 'inicio', sucursales: 'sucursales', ayuda: 'ayuda' };
   const tabActiva = TAB[top];
   const irTab = (t: Tab) => {
     if (t === tabActiva && n === 1) return;
     if (t === 'inicio') nav.tab(enPrivado ? 'privado' : 'home');
     if (t === 'beneficios') nav.tab('beneficios');
     if (t === 'sucursales') nav.tab('sucursales');
+    if (t === 'ayuda') nav.tab('ayuda');
   };
   return (
     // .app no se desplaza nunca (cada pantalla y cada hoja tienen su propio scroll); el foco de un campo o el teclado podían moverla
