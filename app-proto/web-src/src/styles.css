@@ -2484,3 +2484,40 @@ p { margin: 0; }
   .ay-canal__tx b { font-size: 17px; }
   .ay-canal__ext { margin-right: 0; }
 }
+
+/* ===== Certificados (privado) ===== */
+.ce-lista { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.ce-tipo { width: 100%; display: flex; align-items: center; gap: 16px; min-height: 80px; padding: 14px 16px 14px 15px; text-align: left; background: #fff; border: 1px solid #d5dbea; border-radius: 20px; box-shadow: 0 4px 16px rgba(26,20,102,.08); transition: transform .1s, background .2s; }
+.ce-tipo:active { transform: scale(.98); background: #fafbff; }
+.ce-tipo:focus-visible { outline: 2px solid #094aff; outline-offset: 3px; }
+.ce-tipo .ay-canal__ico { color: #094aff; }
+.ce-tipo .ay-canal__tx b { font-size: 17px; }
+.ce-chev { flex: none; font-size: 14px; color: #131252; }
+.ce-hoja { padding-bottom: calc(16px + var(--safe-bottom)); }
+.ce-certs { list-style: none; display: flex; flex-direction: column; padding-top: 4px; padding-bottom: 4px; }
+.ce-cert { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #eef1f8; }
+.ce-cert:last-child { border-bottom: 0; }
+.ce-cert__ico { flex: none; width: 40px; height: 40px; border-radius: 12px; background: #f3f6ff; color: #094aff; display: grid; place-items: center; }
+.ce-cert__tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ce-cert__tx b { font-weight: 700; font-size: 15px; line-height: 20px; color: #131252; text-wrap: pretty; }
+.ce-cert__tx span { font-size: 13px; line-height: 18px; color: #5b6078; }
+.ce-desc { flex: none; width: 44px; height: 44px; border-radius: 22px; border: 1px solid #094aff; color: #094aff; display: grid; place-items: center; transition: transform .1s, background .2s, opacity .2s; }
+.ce-desc:active { transform: scale(.94); background: #eef3ff; }
+.ce-desc:disabled { opacity: .35; }
+.ce-desc:focus-visible { outline: 2px solid #094aff; outline-offset: 2px; }
+.ce-gira { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #c9d5ff; border-top-color: #094aff; animation: ceGira .8s linear infinite; }
+@keyframes ceGira { to { transform: rotate(360deg); } }
+.ce-nota { padding: 4px 24px 0; font-size: 13px; line-height: 18px; color: #5b6078; }
+.ce-toast__ico { color: #094aff; display: grid; place-items: center; }
+.nt-toast__tx span { display: block; }
+@media (max-width: 359px) {
+  .ce-tipo { gap: 12px; padding-right: 14px; }
+  .ce-tipo .ay-canal__tx b { font-size: 16px; }
+  .ce-cert { gap: 12px; }
+  .ce-tipo .ay-canal__ico { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .ce-gira { animation-duration: 2s; } }
+.ce-lista, .ce-certs { list-style: none; margin-left: 0; padding-left: 0; }
+.ce-certs { padding: 4px 24px; }
+.ce-hoja .hf__cab { align-items: center; }
+.ce-hoja .hf__s { margin-top: 2px; }

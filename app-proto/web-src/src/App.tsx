@@ -14,9 +14,10 @@ import { LoginRapido } from './screens/Login';
 import { Seguros, DetalleSeguro, FlujoSeguro, SeguroContratado, MisSeguros, type SegCtx, type SegId, type Poliza } from './screens/Seguros';
 import { NavBar, type Tab } from './ui/NavBar';
 import { CentroAyuda } from './screens/Ayuda';
+import { Certificados } from './screens/Certificados';
 import { Notificaciones, DetalleNotificacion, NOTIS_INICIALES, type Noti, type NotiCtx } from './screens/Notificaciones';
 
-export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio' | 'solicitudes' | 'solNueva' | 'solTema' | 'solForm' | 'solEnviada' | 'solDetalle' | 'seguros' | 'seguro' | 'segFlujo' | 'segListo' | 'misSeguros' | 'notificaciones' | 'notifDetalle' | 'ayuda';
+export type Route = 'home' | 'rut' | 'clave' | 'noAfiliado' | 'recuperar' | 'biometria' | 'identidadOk' | 'crearClave' | 'claveCreada' | 'bienvenida' | 'privado' | 'sucursales' | 'beneficios' | 'beneficio' | 'loginRapido' | 'conectando' | 'activar' | 'perfil' | 'medioPago' | 'perfilBio' | 'solicitudes' | 'solNueva' | 'solTema' | 'solForm' | 'solEnviada' | 'solDetalle' | 'seguros' | 'seguro' | 'segFlujo' | 'segListo' | 'misSeguros' | 'notificaciones' | 'notifDetalle' | 'ayuda' | 'certificados';
 export type Nav = { push: (r: Route, p?: string) => void; back: () => void; home: () => void; replace: (r: Route) => void; reset: (r: Route) => void; tab: (r: Route) => void; barra: (visible: boolean) => void };
 type Entrada = { id: number; r: Route; p?: string };
 type Anim = 'push' | 'pop' | 'fade' | 'none';
@@ -87,7 +88,7 @@ export default function App() {
     return () => { ultima?.removeEventListener('animationend', salir); clearTimeout(resguardo); };
   }, []);
   // Color de la zona de la hora según la pantalla: azul si su parte superior es azul, blanco si es blanca
-  const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido', 'seguros', 'seguro', 'segFlujo', 'misSeguros', 'notificaciones', 'notifDetalle', 'ayuda'];
+  const AZUL: Route[] = ['home', 'beneficios', 'beneficio', 'sucursales', 'privado', 'rut', 'clave', 'loginRapido', 'seguros', 'seguro', 'segFlujo', 'misSeguros', 'notificaciones', 'notifDetalle', 'ayuda', 'certificados'];
   const arribaAzul = AZUL.includes(stack[stack.length - 1].r);
   const arribaGris = ['perfil', 'medioPago', 'solicitudes', 'solNueva', 'solTema', 'solForm', 'solEnviada', 'solDetalle'].includes(stack[stack.length - 1].r);
   // Con el teclado abierto (un campo de texto con foco) el fondo que asoma al moverse la pantalla es blanco, como en las apps nativas
@@ -209,6 +210,7 @@ export default function App() {
       case 'misSeguros': return <MisSeguros nav={nav} ctx={segctx} />;
       case 'segListo': return <SeguroContratado ctx={segctx} id={(e.p ?? 'auto') as SegId} />;
       case 'ayuda': return <CentroAyuda onVolver={alInicio} />;
+      case 'certificados': return <Certificados onVolver={nav.back} />;
       case 'notificaciones': return <Notificaciones nav={nav} ctx={nctx} />;
       case 'notifDetalle': return <DetalleNotificacion nav={nav} />;
       default: return <Pendiente nombre={e.r} nav={nav} />;

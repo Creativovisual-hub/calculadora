@@ -125,13 +125,13 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitude
 /* Accesos directos: todos los íconos en outline (Lucide, mismo estilo de trazo que la barra inferior).
  */
 const ICO = { size: 24, strokeWidth: 1.75, 'aria-hidden': true } as const;
-const ACCESOS: { t: string; I: LucideIcon; web?: string; ir?: 'seguros' }[] = [
+const ACCESOS: { t: string; I: LucideIcon; web?: string; ir?: 'seguros' | 'certificados' }[] = [
   { t: 'Licencias\nmédicas', I: HeartPulse },
   { t: 'Créditos', I: CircleDollarSign },
   { t: 'Seguros', I: ShieldCheck, ir: 'seguros' },
   { t: 'Ahorro', I: PiggyBank },
   { t: 'Turismo', I: Sun, web: 'https://www.cajalosandes.cl/turismo' },
-  { t: 'Certificados', I: FileText },
+  { t: 'Certificados', I: FileText, ir: 'certificados' },
   { t: 'Pensionados', I: UserRound },
 ];
 const PARA_TI = ['cruzverde', 'transvip', 'mindsight']; // títulos cortos, como en Figma
@@ -357,6 +357,7 @@ export function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitud
     <li key={o.t}>
       <button className="dw__op" onClick={() => (o.t === 'Solicitudes' && onSolicitudes ? cerrar(onSolicitudes)
         : o.t === 'Cotizar un seguro' && publico ? cerrar(publico.onSeguros)
+        : o.t === 'Certificados' && onIr ? cerrar(() => onIr('certificados'))
         : o.t === 'Turismo' ? window.open('https://www.cajalosandes.cl/turismo', '_blank', 'noopener')
         : avisar(o.t))}>
         <IcoDw t={o.t} /><span>{o.t}</span>
