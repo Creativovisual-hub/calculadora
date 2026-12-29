@@ -359,9 +359,9 @@ export function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitud
             <button className="btn-primario" onClick={() => cerrar(publico.onIngresar)}>Ingresar</button>
             <button className="dw__acceso-link" onClick={() => cerrar(publico.onActivar)}>¿No tienes clave? <b>Créala aquí</b></button>
           </div>
-          <p className="dw__sec">Sin iniciar sesión</p>
+          <p className="dw__sec">Explora</p>
           <ul className="dw__lista">{SIN_SESION.map(fila)}</ul>
-          <p className="dw__sec">Conoce y protege tu cuenta</p>
+          <p className="dw__sec">Afiliación y seguridad</p>
           <ul className="dw__lista">{CONOCE.map(fila)}</ul>
           <p className="dw__legal"><button onClick={() => avisar('Términos y privacidad')}>Términos y privacidad</button><span>Versión 1.0.0</span></p>
           </>) : perfil && (<>
