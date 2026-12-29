@@ -2446,3 +2446,29 @@ p { margin: 0; }
 .dw__legal button { min-height: 44px; font-size: 13px; color: #5b6078; text-decoration: underline; text-underline-offset: 3px; }
 .dw__nombre--acceso { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .dw__nombre--acceso small { font-weight: 400; font-size: 13px; line-height: 18px; color: rgba(255,255,255,.82); }
+
+/* Drawer privado por categorías (2 niveles) */
+.dw__n1, .dw__n2 { display: flex; flex-direction: column; gap: 12px; }
+.dw__n2 { animation: dwEntra .32s cubic-bezier(.32,.72,0,1); }
+.dw__n1.is-vuelve { animation: dwVuelve .32s cubic-bezier(.32,.72,0,1); }
+@keyframes dwEntra { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes dwVuelve { from { transform: translateX(-32px); opacity: 0; } to { transform: none; opacity: 1; } }
+.dw__sec--top { margin-top: 4px; }
+.dw__lista--cats { gap: 8px; }
+.dw__op--cat { min-height: 64px; gap: 14px; padding: 10px 16px 10px 12px; }
+.dw__cat-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; background: #eef3ff; color: #094aff; display: grid; place-items: center; }
+.dw__op-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dw__op-tx b { font-weight: 700; font-size: 16px; line-height: 20px; color: #131252; }
+.dw__op-tx small, .dw__cat-hdr small { font-weight: 400; font-size: 13px; line-height: 18px; color: #5b6078; }
+.dw__atras { align-self: flex-start; min-height: 40px; padding: 0 14px 0 8px; border-radius: 20px; background: #eef0f6; display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 14px; color: #131252; }
+.dw__atras:active { background: #e1e5f0; }
+.dw__cat-hdr { display: flex; align-items: center; gap: 14px; padding: 14px 16px 14px 12px; border-radius: 16px; background: #f3f6ff; }
+.dw__cat-hdr > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.dw__cat-hdr b { font-weight: 700; font-size: 17px; line-height: 22px; color: #131252; }
+.dw__cat-hdr .dw__cat-ico { background: #fff; }
+.dw__lista--n2 { gap: 8px; }
+.dw__op--n2 { min-height: 56px; font-weight: 600; font-size: 15px; line-height: 20px; }
+@media (prefers-reduced-motion: reduce) { .dw__n2, .dw__n1.is-vuelve { animation: none; } }
+.dw__op > .dw__cat-ico { flex: none; }
+.dw__op-tx small { flex: none; }
+@media (max-width: 359px) { .dw__op--cat .dw__op-tx small { display: none; } .dw__op--cat { min-height: 56px; } }

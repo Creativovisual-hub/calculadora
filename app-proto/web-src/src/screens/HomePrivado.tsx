@@ -9,7 +9,7 @@ import { Avatar, type DatosPerfil } from './Perfil';
 import { BENEFICIOS } from '../lib/beneficios';
 import type { Poliza } from './Seguros';
 import { CardEstado } from '../ui/CardEstado';
-import { HeartPulse, CircleDollarSign, ShieldCheck, PiggyBank, Sun, FileText, UserRound, ExternalLink, type LucideIcon } from 'lucide-react';
+import { HeartPulse, CircleDollarSign, ShieldCheck, PiggyBank, Sun, FileText, UserRound, ExternalLink, Users, HandHeart, Gift, CalendarDays, ChevronLeft, type LucideIcon } from 'lucide-react';
 
 const A = '/a/priv/';
 
@@ -114,7 +114,8 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitude
 
       {menu && <Drawer perfil={perfil} onCerrar={() => { setMenu(false); btnMenu.current?.focus(); }}
         nSolicitudes={nSolicitudes} onSolicitudes={() => { setMenu(false); nav.push('solicitudes'); }}
-        onPerfil={() => { setMenu(false); nav.push('perfil'); }} onCerrarSesion={() => { setMenu(false); setSalir(true); }} />}
+        onPerfil={() => { setMenu(false); nav.push('perfil'); }} onCerrarSesion={() => { setMenu(false); setSalir(true); }}
+        onIr={(r) => { setMenu(false); nav.push(r as Parameters<Nav['push']>[0]); }} />}
 
       {salir && <ConfirmarSalida onCancelar={() => { setSalir(false); btnMenu.current?.focus(); }} onSalir={() => { setSalir(false); onCerrarSesion(); }} />}
     </div>
@@ -278,8 +279,27 @@ const CONOCE = [
   { t: 'Pensionados', i: '' },
   { t: '¿Cómo afiliarme?', i: '' },
 ];
+/* Privado: categorías con segundo nivel (cada servicio vive en un solo lugar; lo transversal va abajo) */
+type Sub = { t: string; ir?: string; web?: string };
+type CatDw = { t: string; d: string; I: LucideIcon; subs: Sub[] };
+const CATEGORIAS: CatDw[] = [
+  { t: 'Licencias médicas', d: 'Estado, ingreso y pagos', I: HeartPulse, subs: [{ t: 'Mis licencias' }, { t: 'Ingresar una licencia' }, { t: 'Pagos de mi licencia' }] },
+  { t: 'Créditos', d: 'Tus créditos, cuotas y simulación', I: CircleDollarSign, subs: [{ t: 'Mis créditos' }, { t: 'Simula tu crédito' }, { t: 'Crédito de salud' }, { t: 'Paga tu cuota' }, { t: 'Reembolso de saldo a favor' }, { t: 'Portabilidad financiera' }] },
+  { t: 'Seguros', d: 'Tus pólizas y contratación', I: ShieldCheck, subs: [{ t: 'Mis seguros', ir: 'misSeguros' }, { t: 'Contrata un seguro', ir: 'seguros' }, { t: 'Paga tu seguro' }] },
+  { t: 'Ahorro', d: 'Vivienda, fondos mutuos y APV', I: PiggyBank, subs: [{ t: 'Cuenta de Ahorro Vivienda' }, { t: 'Fondos mutuos' }, { t: 'APV' }] },
+  { t: 'Familia', d: 'Cargas, asignación y bonos', I: Users, subs: [{ t: 'Mis cargas familiares' }, { t: 'Consulta de tramos' }, { t: 'Aporte familiar permanente' }, { t: 'Bonos familiares' }, { t: 'Programa cuidadores' }] },
+  { t: 'Salud y bienestar', d: 'Planes y programas de salud', I: HandHeart, subs: [{ t: 'Plan Listas de Espera' }, { t: 'Plan Salud 50+' }, { t: 'Bienestar integral' }, { t: 'Plan general' }, { t: 'Bienestar salud' }] },
+  { t: '50+ y pensionados', d: 'Reembolsos, actividades y aportes', I: UserRound, subs: [{ t: 'Reembolsos' }, { t: 'Actividades' }, { t: 'Aporte pensionados' }] },
+  { t: 'Beneficios', d: 'Descuentos y fondos concursables', I: Gift, subs: [{ t: 'Beneficios para ti', ir: 'beneficios' }, { t: 'Fondos concursables' }] },
+  { t: 'Turismo', d: 'Reservas y viajes', I: Sun, subs: [{ t: 'Realiza tu reserva', web: 'https://www.cajalosandes.cl/turismo' }, { t: 'Paga tu reserva' }, { t: 'Vuelos y paquetes (Despegar)', web: 'https://www.despegar.cl' }] },
+];
 export type DrawerPublico = { onIngresar: () => void; onActivar: () => void; onSeguros: () => void };
-export function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitudes, nSolicitudes = 0, publico }: { perfil?: DatosPerfil; onCerrar: () => void; onPerfil?: () => void; onCerrarSesion?: () => void; onSolicitudes?: () => void; nSolicitudes?: number; publico?: DrawerPublico }) {
+export function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitudes, nSolicitudes = 0, publico, onIr }: { perfil?: DatosPerfil; onCerrar: () => void; onPerfil?: () => void; onCerrarSesion?: () => void; onSolicitudes?: () => void; nSolicitudes?: number; publico?: DrawerPublico; onIr?: (r: string) => void }) {
+  const [cat, setCat] = useState<CatDw | null>(null);
+  const [volvio, setVolvio] = useState(false);
+  const btnCats = useRef<HTMLButtonElement>(null);
+  // Al cambiar de nivel: el panel vuelve arriba y el foco va al botón «Categorías» (lector de pantalla y teclado)
+  useEffect(() => { panel.current?.scrollTo({ top: 0 }); if (cat) btnCats.current?.focus({ preventScroll: true }); }, [cat]);
   // Entra y sale con transición (misma curva en ambos sentidos) y se puede cerrar deslizando hacia la derecha
   const [abierto, setAbierto] = useState(false);
   const [arrastre, setArrastre] = useState(0);
@@ -372,10 +392,43 @@ export function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitud
             <span className="dw__nombre">{perfil.nombre.split(' ')[0]}<span className="sr-only">, ver mi perfil</span></span>
             <span className="dw__flecha" aria-hidden><i className="fa-solid fa-arrow-right" /></span>
           </button>
-          <ul className="dw__lista">{OPCIONES.map(fila)}</ul>
-          <p className="dw__sec">Ajustes y ayuda</p>
-          <ul className="dw__lista">{AJUSTES.map(fila)}</ul>
+          {cat ? (
+            <div className="dw__n2" key={cat.t}>
+              <button ref={btnCats} className="dw__atras" onClick={() => { setCat(null); setVolvio(true); }}><ChevronLeft size={18} strokeWidth={2} aria-hidden />Categorías</button>
+              <div className="dw__cat-hdr"><span className="dw__cat-ico"><cat.I size={22} strokeWidth={1.7} aria-hidden /></span><span><b>{cat.t}</b><small>{cat.d}</small></span></div>
+              <ul className="dw__lista dw__lista--n2">
+                {cat.subs.map((x) => (
+                  <li key={x.t}>
+                    <button className="dw__op dw__op--n2" onClick={() => (x.ir && onIr ? cerrar(() => onIr(x.ir!)) : x.web ? window.open(x.web, '_blank', 'noopener') : avisar(x.t))}>
+                      <span>{x.t}{x.web && <span className="sr-only">, abre un sitio externo</span>}</span>
+                      <i className={x.web ? 'fa-solid fa-arrow-up-right-from-square dw__chev' : 'fa-solid fa-chevron-right dw__chev'} aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (<div className={'dw__n1' + (volvio ? ' is-vuelve' : '')}>
+            <p className="dw__sec dw__sec--top">Categorías</p>
+            <ul className="dw__lista dw__lista--cats">
+              {CATEGORIAS.map((c) => (
+                <li key={c.t}>
+                  <button className="dw__op dw__op--cat" onClick={() => setCat(c)} aria-haspopup="true">
+                    <span className="dw__cat-ico"><c.I size={22} strokeWidth={1.7} aria-hidden /></span>
+                    <span className="dw__op-tx"><b>{c.t}</b><small>{c.d}</small></span>
+                    <i className="fa-solid fa-chevron-right dw__chev" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="dw__sec">Trámites y ayuda</p>
+            <ul className="dw__lista">
+              {fila({ t: 'Solicitudes', i: '' })}
+              {fila({ t: 'Certificados', i: '' })}
+              <li><button className="dw__op" onClick={() => avisar('Agenda una atención')}><CalendarDays className="dw__ico dw__ico--svg" size={24} strokeWidth={1.7} aria-hidden /><span>Agenda una atención</span><i className="fa-solid fa-chevron-right dw__chev" aria-hidden /></button></li>
+              <li><button className="dw__op" onClick={() => (onIr ? cerrar(() => onIr('ayuda')) : avisar('Centro de ayuda'))}><IcoDw t="Centro de ayuda" /><span>Centro de ayuda</span><i className="fa-solid fa-chevron-right dw__chev" aria-hidden /></button></li>
+            </ul>
           <button className="dw__salir" onClick={() => cerrar(onCerrarSesion ?? onCerrar)}>Cerrar sesión <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden /></button>
+          </div>)}
           </>)}
           <p className={'dw__pronto' + (pronto ? ' is-on' : '')} role="status" aria-live="polite">
             {pronto && <><i className="fa-regular fa-clock" aria-hidden /><span><b>{pronto}</b> estará disponible muy pronto.</span></>}
