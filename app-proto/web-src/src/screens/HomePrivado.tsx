@@ -356,7 +356,7 @@ export function Drawer({ perfil, onCerrar, onPerfil, onCerrarSesion, onSolicitud
           <div className="dw__acceso">
             <button className="dw__perfil" onClick={() => cerrar(publico.onIngresar)}>
               <span className="dw__acceso-ico" aria-hidden><i className="fa-regular fa-user" /></span>
-              <span className="dw__nombre">Ingresa a tu cuenta</span>
+              <span className="dw__nombre dw__nombre--acceso">Ingresar<small>Revisa tu cuenta</small></span>
               <span className="dw__flecha" aria-hidden><i className="fa-solid fa-arrow-right" /></span>
             </button>
             <button className="dw__acceso-link" onClick={() => cerrar(publico.onActivar)}>¿No tienes clave? <b>Créala aquí</b></button>
