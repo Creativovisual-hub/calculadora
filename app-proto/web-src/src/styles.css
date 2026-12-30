@@ -2752,3 +2752,13 @@ p { margin: 0; }
 .rs-poster__dato span { white-space: nowrap; }
 @media (max-width: 359px) { .rs-poster__l .rs-poster__dato b { font-size: 20px; } .rs-poster__l li { padding: 10px 8px; } }
 .rs-poster__l .rs-poster__dato b { white-space: nowrap; }
+/* Resumen · beneficios usados */
+.rs-cats { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.rs-cats li { display: grid; grid-template-columns: 96px 1fr 24px; align-items: center; gap: 12px; }
+.rs-cats__t { font-weight: 700; font-size: 15px; line-height: 20px; white-space: nowrap; }
+.rs-cats__b { height: 12px; border-radius: 6px; background: rgba(255,255,255,.2); overflow: hidden; }
+.rs-cats__b i { display: block; height: 100%; border-radius: 6px; background: #fff; transform-origin: left; animation: rsCat .7s cubic-bezier(.2,.8,.2,1) both; }
+.rs-cats li:first-child .rs-cats__b i { background: #08c2fa; }
+.rs-cats b { font-weight: 800; font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; }
+@keyframes rsCat { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .rs-cats__b i { animation: none; } }

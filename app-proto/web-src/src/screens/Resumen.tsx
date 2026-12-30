@@ -14,7 +14,7 @@ const M = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 const ISO_A = 'M250 168.947L165.193 12.4064C156.228 -4.13546 132.491 -4.13546 123.526 12.4064L84.4778 84.4777C131.13 84.4777 168.947 122.304 168.947 168.955H249.991L250 168.947Z';
 const ISO_B = 'M84.4777 84.4688C37.826 84.4688 0 122.286 0 168.947H38.7103L84.4777 84.4688Z';
 const PIC = '/a/picto/';
-const FONDOS = ['rs--a', 'rs--b', 'rs--c', 'rs--d', 'rs--e', 'rs--f'];
+const FONDOS = ['rs--a', 'rs--b', 'rs--c', 'rs--e', 'rs--f'];
 const TOTAL = FONDOS.length;
 
 function useCuenta(meta: number, reducido: boolean, retardo = 250) {
@@ -84,7 +84,7 @@ export function ResumenAnio({ nombre, onCerrar }: { nombre: string; onCerrar: ()
   };
 
   const compartir = async () => {
-    const texto = `Mi ${ANIO} con Caja Los Andes: ahorré ${clp(148600)} en 23 compras con beneficios y me di 3 noches de descanso.`;
+    const texto = `Mi ${ANIO} con Caja Los Andes: ahorré ${clp(148600)} con 23 beneficios y me escapé a 2 hoteles de la Caja.`;
     try {
       if (navigator.share) { await navigator.share({ title: `Mi ${ANIO} con Caja Los Andes`, text: texto }); return; }
       await navigator.clipboard?.writeText(texto); setAviso('Copiamos tu resumen para que lo compartas');
@@ -93,7 +93,7 @@ export function ResumenAnio({ nombre, onCerrar }: { nombre: string; onCerrar: ()
   useEffect(() => { if (!aviso) return; const t = setTimeout(() => setAviso(''), 2600); return () => clearTimeout(t); }, [aviso]);
 
   const fin = i === TOTAL - 1;
-  const claro = i === 1 || i === 3; // historias de fondo claro: controles en azul oscuro
+  const claro = i === 1; // historias de fondo claro: controles en azul oscuro
   return (
     <EnApp>
       <div className={'rs ' + FONDOS[i] + (claro ? ' rs--claro' : '') + (pausa ? ' is-pausa' : '')} role="dialog" aria-modal="true" aria-label={`Resumen ${ANIO}, historia ${i + 1} de ${TOTAL}`}
@@ -110,9 +110,8 @@ export function ResumenAnio({ nombre, onCerrar }: { nombre: string; onCerrar: ()
         <div className="rs__cont" key={i} aria-live="polite">
           {i === 0 && <Intro nombre={nombre} reducido={reducido} />}
           {i === 1 && <Beneficios reducido={reducido} />}
-          {i === 2 && <Licencias reducido={reducido} />}
-          {i === 3 && <Credito reducido={reducido} />}
-          {i === 4 && <Turismo reducido={reducido} />}
+          {i === 2 && <Usados reducido={reducido} />}
+          {i === 3 && <Hoteles reducido={reducido} />}
           {fin && <Cierre nombre={nombre} onCompartir={compartir} onCerrar={onCerrar} />}
         </div>
 
@@ -151,7 +150,7 @@ function Beneficios({ reducido }: { reducido: boolean }) {
       <span className="rs-pic rs-in" aria-hidden><img src={`${PIC}alcancia.svg`} alt="" /></span>
       <p className="rs-s__eye rs-in">Con tus beneficios ahorraste</p>
       <p className="rs-big rs-big--monto rs-in">{clp(v)}</p>
-      <p className="rs-s__t rs-in">en 23 compras.</p>
+      <p className="rs-s__d rs-in">Diciembre fue tu mejor mes.</p>
       <div className="rs-barras rs-in" aria-label="Ahorro por mes: diciembre fue tu mejor mes">
         {MESES.map((m, k) => (
           <span key={k} className={'rs-barra' + (m === max ? ' is-top' : '')}>
@@ -165,56 +164,35 @@ function Beneficios({ reducido }: { reducido: boolean }) {
   );
 }
 
-/* 3 · Licencias: el número enorme y los días que se llenan */
-function Licencias({ reducido }: { reducido: boolean }) {
-  const v = useCuenta(6, reducido);
+/* 3 · Beneficios usados: el número y en qué los usaste */
+const CATS = [{ t: 'Farmacias', n: 9 }, { t: 'Transporte', n: 6 }, { t: 'Educación', n: 5 }, { t: 'Entretención', n: 3 }];
+function Usados({ reducido }: { reducido: boolean }) {
+  const v = useCuenta(23, reducido);
   return (
-    <div className="rs-s rs-s--lic">
+    <div className="rs-s rs-s--uso">
       <span className="rs-pic rs-in" aria-hidden><img src={`${PIC}feliz.svg`} alt="" /></span>
-      <p className="rs-s__eye rs-in">Tus licencias se pagaron en</p>
+      <p className="rs-s__eye rs-in">Este año usaste</p>
       <p className="rs-big rs-big--xxl rs-in">{Math.round(v)}</p>
-      <p className="rs-s__t rs-in">días hábiles en promedio.</p>
-      <div className="rs-dias rs-in" aria-hidden>
-        {Array.from({ length: 6 }, (_, k) => <span key={k} style={{ animationDelay: `${0.5 + k * 0.12}s` }}>{['L', 'M', 'M', 'J', 'V', 'L'][k]}</span>)}
-      </div>
-      <p className="rs-s__d rs-in">2 licencias pagadas, sin ir a una sucursal.</p>
+      <p className="rs-s__t rs-in">beneficios.</p>
+      <ul className="rs-cats rs-in">
+        {CATS.map((c, k) => (
+          <li key={c.t}><span className="rs-cats__t">{c.t}</span><span className="rs-cats__b"><i style={{ width: `${(c.n / CATS[0].n) * 100}%`, animationDelay: `${0.5 + k * 0.1}s` }} /></span><b>{c.n}</b></li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-/* 4 · Crédito: anillo de 12 cuotas */
-function Credito({ reducido }: { reducido: boolean }) {
-  const v = useCuenta(12, reducido, 350);
-  const R = 92; const C = 2 * Math.PI * R; const seg = C / 12;
-  return (
-    <div className="rs-s rs-s--cred">
-      <span className="rs-pic rs-in" aria-hidden><img src={`${PIC}cumbre.svg`} alt="" /></span>
-      <p className="rs-s__eye rs-in">Pagaste a tiempo</p>
-      <div className="rs-anillo rs-in">
-        <svg viewBox="0 0 220 220" aria-hidden>
-          {Array.from({ length: 12 }, (_, k) => (
-            <circle key={k} cx="110" cy="110" r={R} fill="none" strokeWidth="18" strokeLinecap="butt"
-              className={k < Math.round(v) ? 'is-on' : ''} strokeDasharray={`${seg - 5} ${C - seg + 5}`} strokeDashoffset={-k * seg} transform="rotate(-90 110 110)" />
-          ))}
-        </svg>
-        <p className="rs-anillo__n"><b>{Math.round(v)}</b><span>de 12</span></p>
-      </div>
-      <p className="rs-s__t rs-in">cuotas de tu crédito.</p>
-      <p className="rs-s__d rs-in">Ya vas en la mitad. ¡Así se hace!</p>
-    </div>
-  );
-}
-
-/* 5 · Turismo: noche con lunas y montañas del isotipo */
-function Turismo({ reducido }: { reducido: boolean }) {
-  const v = useCuenta(3, reducido);
+/* 4 · Hoteles de la Caja */
+function Hoteles({ reducido }: { reducido: boolean }) {
+  const v = useCuenta(2, reducido);
   return (
     <div className="rs-s rs-s--tur">
       <div className="rs-tur-top"><span className="rs-pic rs-in" aria-hidden><img src={`${PIC}playa.svg`} alt="" /></span><div className="rs-lunas" aria-hidden>{[0, 1, 2].map((k) => <span key={k} style={{ animationDelay: `${0.5 + k * 0.18}s` }} />)}</div></div>
-      <p className="rs-s__eye rs-in">Te regalaste</p>
+      <p className="rs-s__eye rs-in">Te escapaste a</p>
       <p className="rs-big rs-big--xxl rs-in">{Math.round(v)}</p>
-      <p className="rs-s__t rs-in">noches de descanso.</p>
-      <p className="rs-s__d rs-in">En un centro vacacional de la Caja.</p>
+      <p className="rs-s__t rs-in">hoteles de la Caja.</p>
+      <p className="rs-s__d rs-in">3 noches de descanso en total.</p>
       <svg className="rs-montes" viewBox="0 0 390 150" aria-hidden>
         <g transform="translate(24 40) scale(.65)"><path d={ISO_A} fill="#fff" fillOpacity=".12" /><path d={ISO_B} fill="#fff" fillOpacity=".18" /></g>
         <g transform="translate(150 4) scale(.85)"><path d={ISO_A} fill="#08C2FA" fillOpacity=".6" /><path d={ISO_B} fill="#08C2FA" fillOpacity=".85" /></g>
@@ -223,7 +201,7 @@ function Turismo({ reducido }: { reducido: boolean }) {
   );
 }
 
-/* 6 · Cierre: póster para compartir */
+/* 5 · Cierre: póster para compartir */
 function Cierre({ nombre, onCompartir, onCerrar }: { nombre: string; onCompartir: () => void; onCerrar: () => void }) {
   return (
     <div className="rs-s rs-s--fin">
@@ -232,13 +210,12 @@ function Cierre({ nombre, onCompartir, onCerrar }: { nombre: string; onCompartir
         <p className="rs-poster__big">{clp(148600)}</p>
         <p className="rs-poster__sub">ahorrados con beneficios</p>
         <ul className="rs-poster__l">
-          <li><span className="rs-poster__pic"><img src={`${PIC}alcancia.svg`} alt="" /></span><span className="rs-poster__dato"><b>23</b><span>compras</span></span></li>
-          <li><span className="rs-poster__pic"><img src={`${PIC}trofeo.svg`} alt="" /></span><span className="rs-poster__dato"><b>Top 10</b><span>en ahorro</span></span></li>
+          <li><span className="rs-poster__pic"><img src={`${PIC}alcancia.svg`} alt="" /></span><span className="rs-poster__dato"><b>23</b><span>beneficios</span></span></li>
+          <li><span className="rs-poster__pic"><img src={`${PIC}avion.svg`} alt="" /></span><span className="rs-poster__dato"><b>2</b><span>hoteles</span></span></li>
           <li><span className="rs-poster__pic"><img src={`${PIC}playa.svg`} alt="" /></span><span className="rs-poster__dato"><b>3</b><span>noches</span></span></li>
         </ul>
       </article>
       <button className="rs__cta rs-in" onClick={onCompartir}><Share2 size={18} strokeWidth={2.2} aria-hidden />Compartir mi año</button>
-      <p className="rs__nota rs-in">Tus licencias y tu crédito no se comparten.</p>
       <button className="rs__sec rs-in" onClick={onCerrar}>Volver al inicio</button>
     </div>
   );
