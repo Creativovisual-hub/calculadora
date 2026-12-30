@@ -98,6 +98,7 @@ export function ResumenAnio({ nombre, onCerrar }: { nombre: string; onCerrar: ()
     <EnApp>
       <div className={'rs ' + FONDOS[i] + (claro ? ' rs--claro' : '') + (pausa ? ' is-pausa' : '')} role="dialog" aria-modal="true" aria-label={`Resumen ${ANIO}, historia ${i + 1} de ${TOTAL}`}
         onPointerDown={abajo} onPointerUp={arriba} onPointerCancel={() => clearTimeout(hold.current)}>
+        {i === 3 && <div className="rs__foto" key="foto" aria-hidden><img src="/a/resumen/hotel-moderno.jpg" alt="" /></div>}
         <div className="rs__barras" aria-hidden>
           {FONDOS.map((_, k) => <span key={k}><i style={{ transform: `scaleX(${k < i ? 1 : k === i ? (fin ? 1 : prog) : 0})` }} /></span>)}
         </div>
@@ -166,14 +167,16 @@ function Beneficios({ reducido }: { reducido: boolean }) {
 
 /* 3 · Beneficios usados: el número y en qué los usaste */
 const CATS = [{ t: 'Farmacias', n: 9 }, { t: 'Transporte', n: 6 }, { t: 'Educación', n: 5 }, { t: 'Entretención', n: 3 }];
+const FOTOS_BEN = ['cruzverde', 'transvip', 'cinemark', 'smartfit'];
 function Usados({ reducido }: { reducido: boolean }) {
   const v = useCuenta(23, reducido);
   return (
     <div className="rs-s rs-s--uso">
-      <span className="rs-pic rs-in" aria-hidden><img src={`${PIC}feliz.svg`} alt="" /></span>
+      <div className="rs-fotos" aria-hidden>
+        {FOTOS_BEN.map((f, k) => <span key={f} className="rs-fotos__f" style={{ animationDelay: `${0.1 + k * 0.1}s` }}><img src={`/a/ben/img-${f}.jpg`} alt="" /></span>)}
+      </div>
       <p className="rs-s__eye rs-in">Este año usaste</p>
-      <p className="rs-big rs-big--xxl rs-in">{Math.round(v)}</p>
-      <p className="rs-s__t rs-in">beneficios.</p>
+      <p className="rs-uso__n rs-in"><b>{Math.round(v)}</b><span>beneficios</span></p>
       <ul className="rs-cats rs-in">
         {CATS.map((c, k) => (
           <li key={c.t}><span className="rs-cats__t">{c.t}</span><span className="rs-cats__b"><i style={{ width: `${(c.n / CATS[0].n) * 100}%`, animationDelay: `${0.5 + k * 0.1}s` }} /></span><b>{c.n}</b></li>
@@ -187,16 +190,12 @@ function Usados({ reducido }: { reducido: boolean }) {
 function Hoteles({ reducido }: { reducido: boolean }) {
   const v = useCuenta(2, reducido);
   return (
-    <div className="rs-s rs-s--tur">
-      <div className="rs-tur-top"><span className="rs-pic rs-in" aria-hidden><img src={`${PIC}playa.svg`} alt="" /></span><div className="rs-lunas" aria-hidden>{[0, 1, 2].map((k) => <span key={k} style={{ animationDelay: `${0.5 + k * 0.18}s` }} />)}</div></div>
+    <div className="rs-s rs-s--hot">
+      <span className="rs-hot__mini rs-in" aria-hidden><img src="/a/resumen/hotel-jardin.jpg" alt="" /></span>
       <p className="rs-s__eye rs-in">Te escapaste a</p>
-      <p className="rs-big rs-big--xxl rs-in">{Math.round(v)}</p>
-      <p className="rs-s__t rs-in">hoteles de la Caja.</p>
+      <p className="rs-hot__n rs-in"><b>{Math.round(v)}</b><span>hoteles</span></p>
+      <p className="rs-s__t rs-in">de la Caja.</p>
       <p className="rs-s__d rs-in">3 noches de descanso en total.</p>
-      <svg className="rs-montes" viewBox="0 0 390 150" aria-hidden>
-        <g transform="translate(24 40) scale(.65)"><path d={ISO_A} fill="#fff" fillOpacity=".12" /><path d={ISO_B} fill="#fff" fillOpacity=".18" /></g>
-        <g transform="translate(150 4) scale(.85)"><path d={ISO_A} fill="#08C2FA" fillOpacity=".6" /><path d={ISO_B} fill="#08C2FA" fillOpacity=".85" /></g>
-      </svg>
     </div>
   );
 }
@@ -206,7 +205,7 @@ function Cierre({ nombre, onCompartir, onCerrar }: { nombre: string; onCompartir
   return (
     <div className="rs-s rs-s--fin">
       <article className="rs-poster rs-in" aria-label={`Resumen ${ANIO} de ${nombre}`}>
-        <p className="rs-poster__eye">Mi {ANIO}</p>
+        <div className="rs-poster__foto" aria-hidden><img src="/a/resumen/hotel-jardin.jpg" alt="" /><span>Mi {ANIO}</span></div>
         <p className="rs-poster__big">{clp(148600)}</p>
         <p className="rs-poster__sub">ahorrados con beneficios</p>
         <ul className="rs-poster__l">
