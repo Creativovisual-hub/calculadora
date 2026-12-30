@@ -2798,3 +2798,58 @@ p { margin: 0; }
 .rs-base { position: absolute; inset: 0; z-index: 59; background: #07062b; animation: rsBase .32s ease both; }
 @keyframes rsBase { from { opacity: 0; } to { opacity: 1; } }
 .rs { transition: none; }
+/* Certificados · buscador */
+.ce-bus { margin-top: 20px; height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; border: 1px solid #d5dbea; border-radius: 24px; background: #fff; color: #5b6078; transition: border-color .2s, box-shadow .2s; }
+.ce-bus:focus-within { border-color: #094aff; box-shadow: 0 0 0 3px rgba(9,74,255,.12); }
+.ce-bus input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: #131252; }
+.ce-bus input::placeholder { color: #8a8fa3; }
+.ce-bus input::-webkit-search-cancel-button { display: none; }
+.ce-bus__x { flex: none; width: 32px; height: 32px; border-radius: 16px; background: #eef1f8; color: #131252; display: grid; place-items: center; }
+.ce-bus__x:focus-visible { outline: 2px solid #094aff; outline-offset: 2px; }
+.ce-vacio { margin-top: 28px; display: flex; flex-direction: column; gap: 4px; text-align: center; }
+.ce-vacio b { font-weight: 700; font-size: 16px; line-height: 22px; color: #131252; overflow-wrap: anywhere; }
+.ce-vacio span { font-size: 14px; line-height: 20px; color: #5b6078; }
+
+/* Certificados · hoja de opciones */
+.ce-desc--opc { border-color: #d5dbea; color: #131252; }
+.ce-hoja .hf__cab { border-bottom: 0; padding-bottom: 4px; }
+.ce-hoja .hf__cuerpo { padding-top: 4px; }
+.ce-campo { display: block; border: 0; padding: 0; margin: 18px 0 0; min-width: 0; }
+.ce-l { display: block; padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 15px; line-height: 20px; color: #131252; }
+.ce-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.ce-chip { height: 40px; padding: 0 18px; border-radius: 20px; border: 1px solid #d1d6e5; display: inline-flex; align-items: center; font-size: 15px; color: #131252; cursor: pointer; transition: background .2s, border-color .2s; }
+.ce-chip.is-on { background: #131252; border-color: #131252; color: #fff; font-weight: 700; }
+.ce-chip:has(input:focus-visible), .ce-uso:has(input:focus-visible) { outline: 2px solid #094aff; outline-offset: 2px; }
+.ce-usos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ce-uso { display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 16px; border: 1px solid #d1d6e5; color: #131252; cursor: pointer; transition: border-color .2s, background .2s; }
+.ce-uso svg { color: #094aff; margin-bottom: 8px; }
+.ce-uso b { font-weight: 700; font-size: 15px; line-height: 20px; }
+.ce-uso span { font-size: 13px; line-height: 18px; color: #5b6078; }
+.ce-uso.is-on { border: 2px solid #094aff; padding: 13px; background: #f5f8ff; }
+.ce-hoja .hf__sel select { font-size: 15px; }
+.ce-hoja__btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ce-hoja__btn:disabled { background: #c9d5ff; }
+.ce-gira--b { border-color: rgba(255,255,255,.4); border-top-color: #fff; }
+@media (max-width: 359px) { .ce-usos { gap: 8px; } .ce-uso { padding: 12px; } .ce-uso.is-on { padding: 11px; } .ce-chip { padding: 0 14px; } }
+.ce-usos { grid-template-columns: 1fr; gap: 8px; }
+.ce-uso { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; }
+.ce-uso.is-on { padding: 11px 13px; }
+.ce-uso svg { margin: 0; flex: none; }
+.ce-uso__tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+@media (max-width: 359px) { .ce-uso { padding: 12px; } .ce-uso.is-on { padding: 11px; } }
+/* Certificados · espaciado y buscador igual a Beneficios/Seguros */
+.ce .ay__d { margin-top: 4px; }
+.ce-bbus { margin-top: 20px; }
+.ce-bbus input::-webkit-search-cancel-button { display: none; }
+.ce-grupo { margin-top: 28px; }
+.ce-grupo + .ce-grupo { margin-top: 24px; }
+.ce-grupo__t { margin-bottom: 10px; padding-left: 2px; font-size: 14px; color: #131252; }
+.ce-grupo .ce-certs { padding: 0 16px; border: 1px solid #e5e8f0; border-radius: 16px; box-shadow: none; }
+.ce-cert { gap: 16px; padding: 16px 0; min-height: 72px; }
+.ce-cert__tx { gap: 4px; }
+.ce-desc { width: 40px; height: 40px; border-radius: 20px; }
+.ce-vacio { margin-top: 32px; }
+.ce-grupo__t { margin-top: 0; }
+.ce-grupo .ce-certs { margin: 0; }
+.ce-grupo { margin-top: 24px; }
+.ce-grupo + .ce-grupo { margin-top: 28px; }
