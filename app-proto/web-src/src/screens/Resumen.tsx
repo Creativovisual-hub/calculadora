@@ -13,6 +13,7 @@ const MESES = [6, 9, 5, 12, 8, 10, 7, 14, 9, 11, 13, 22]; // miles ahorrados por
 const M = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 const ISO_A = 'M250 168.947L165.193 12.4064C156.228 -4.13546 132.491 -4.13546 123.526 12.4064L84.4778 84.4777C131.13 84.4777 168.947 122.304 168.947 168.955H249.991L250 168.947Z';
 const ISO_B = 'M84.4777 84.4688C37.826 84.4688 0 122.286 0 168.947H38.7103L84.4777 84.4688Z';
+const PIC = '/a/picto/';
 const FONDOS = ['rs--a', 'rs--b', 'rs--c', 'rs--d', 'rs--e', 'rs--f'];
 const TOTAL = FONDOS.length;
 
@@ -107,7 +108,7 @@ export function ResumenAnio({ nombre, onCerrar }: { nombre: string; onCerrar: ()
         </div>
 
         <div className="rs__cont" key={i} aria-live="polite">
-          {i === 0 && <Intro nombre={nombre} />}
+          {i === 0 && <Intro nombre={nombre} reducido={reducido} />}
           {i === 1 && <Beneficios reducido={reducido} />}
           {i === 2 && <Licencias reducido={reducido} />}
           {i === 3 && <Credito reducido={reducido} />}
@@ -123,13 +124,16 @@ export function ResumenAnio({ nombre, onCerrar }: { nombre: string; onCerrar: ()
   );
 }
 
-/* 1 · Portada: el año gigante y el isotipo que sube */
-function Intro({ nombre }: { nombre: string }) {
+/* 1 · Portada: el switch de Bienestar se enciende y aparece el año */
+function Intro({ nombre, reducido }: { nombre: string; reducido: boolean }) {
+  const [on, setOn] = useState(reducido);
+  useEffect(() => { if (reducido) return; const t = setTimeout(() => { setOn(true); navigator.vibrate?.(20); }, 650); return () => clearTimeout(t); }, [reducido]);
   return (
     <div className="rs-s rs-s--intro">
-      <svg className="rs-iso" viewBox="0 0 250 169" fill="none" aria-hidden>
-        <path className="rs-iso__a" d={ISO_A} fill="#094AFF" /><path className="rs-iso__b" d={ISO_B} fill="#08C2FA" />
-      </svg>
+      <div className="rs-sw-wrap rs-in">
+        <span className={'rs-sw' + (on ? ' is-on' : '')} aria-hidden><i className="rs-sw__luz" /><i className="rs-sw__perilla" /></span>
+        <span className="rs-sw__t" aria-live="polite">{on ? 'Bienestar activo' : 'Activando Bienestar…'}</span>
+      </div>
       <p className="rs-s__eye rs-in">Hola, {nombre}</p>
       <p className="rs-anio" aria-label={String(ANIO)}><span className="rs-in">{String(ANIO).slice(0, 2)}</span><span className="rs-in rs-anio__o">{String(ANIO).slice(2)}</span></p>
       <h2 className="rs-s__t rs-in">Este fue tu año con Caja Los Andes.</h2>
@@ -144,6 +148,7 @@ function Beneficios({ reducido }: { reducido: boolean }) {
   const max = Math.max(...MESES);
   return (
     <div className="rs-s rs-s--ben">
+      <span className="rs-pic rs-in" aria-hidden><img src={`${PIC}alcancia.svg`} alt="" /></span>
       <p className="rs-s__eye rs-in">Con tus beneficios ahorraste</p>
       <p className="rs-big rs-big--monto rs-in">{clp(v)}</p>
       <p className="rs-s__t rs-in">en 23 compras.</p>
@@ -155,7 +160,7 @@ function Beneficios({ reducido }: { reducido: boolean }) {
           </span>
         ))}
       </div>
-      <p className="rs-chip rs-in">Estás en el 10% que más ahorró</p>
+      <p className="rs-chip rs-in"><img src={`${PIC}trofeo.svg`} alt="" />Estás en el 10% que más ahorró</p>
     </div>
   );
 }
@@ -165,6 +170,7 @@ function Licencias({ reducido }: { reducido: boolean }) {
   const v = useCuenta(6, reducido);
   return (
     <div className="rs-s rs-s--lic">
+      <span className="rs-pic rs-in" aria-hidden><img src={`${PIC}feliz.svg`} alt="" /></span>
       <p className="rs-s__eye rs-in">Tus licencias se pagaron en</p>
       <p className="rs-big rs-big--xxl rs-in">{Math.round(v)}</p>
       <p className="rs-s__t rs-in">días hábiles en promedio.</p>
@@ -182,6 +188,7 @@ function Credito({ reducido }: { reducido: boolean }) {
   const R = 92; const C = 2 * Math.PI * R; const seg = C / 12;
   return (
     <div className="rs-s rs-s--cred">
+      <span className="rs-pic rs-in" aria-hidden><img src={`${PIC}cumbre.svg`} alt="" /></span>
       <p className="rs-s__eye rs-in">Pagaste a tiempo</p>
       <div className="rs-anillo rs-in">
         <svg viewBox="0 0 220 220" aria-hidden>
@@ -203,14 +210,14 @@ function Turismo({ reducido }: { reducido: boolean }) {
   const v = useCuenta(3, reducido);
   return (
     <div className="rs-s rs-s--tur">
-      <div className="rs-lunas" aria-hidden>{[0, 1, 2].map((k) => <span key={k} style={{ animationDelay: `${0.5 + k * 0.18}s` }} />)}</div>
+      <div className="rs-tur-top"><span className="rs-pic rs-in" aria-hidden><img src={`${PIC}playa.svg`} alt="" /></span><div className="rs-lunas" aria-hidden>{[0, 1, 2].map((k) => <span key={k} style={{ animationDelay: `${0.5 + k * 0.18}s` }} />)}</div></div>
       <p className="rs-s__eye rs-in">Te regalaste</p>
       <p className="rs-big rs-big--xxl rs-in">{Math.round(v)}</p>
       <p className="rs-s__t rs-in">noches de descanso.</p>
-      <p className="rs-s__d rs-in">En un centro vacacional de Caja Los Andes.</p>
-      <svg className="rs-montes" viewBox="0 0 390 170" preserveAspectRatio="xMidYMax slice" aria-hidden>
-        <g transform="translate(-40 20) scale(.9)"><path d={ISO_A} fill="#fff" fillOpacity=".1" /><path d={ISO_B} fill="#fff" fillOpacity=".16" /></g>
-        <g transform="translate(150 0) scale(1)"><path d={ISO_A} fill="#08C2FA" fillOpacity=".55" /><path d={ISO_B} fill="#08C2FA" fillOpacity=".8" /></g>
+      <p className="rs-s__d rs-in">En un centro vacacional de la Caja.</p>
+      <svg className="rs-montes" viewBox="0 0 390 150" aria-hidden>
+        <g transform="translate(24 40) scale(.65)"><path d={ISO_A} fill="#fff" fillOpacity=".12" /><path d={ISO_B} fill="#fff" fillOpacity=".18" /></g>
+        <g transform="translate(150 4) scale(.85)"><path d={ISO_A} fill="#08C2FA" fillOpacity=".6" /><path d={ISO_B} fill="#08C2FA" fillOpacity=".85" /></g>
       </svg>
     </div>
   );
@@ -221,7 +228,6 @@ function Cierre({ nombre, onCompartir, onCerrar }: { nombre: string; onCompartir
   return (
     <div className="rs-s rs-s--fin">
       <article className="rs-poster rs-in" aria-label={`Resumen ${ANIO} de ${nombre}`}>
-        <svg className="rs-poster__iso" viewBox="0 0 250 169" fill="none" aria-hidden><path d={ISO_A} fill="#094AFF" /><path d={ISO_B} fill="#08C2FA" /></svg>
         <p className="rs-poster__eye">El {ANIO} de {nombre}</p>
         <p className="rs-poster__big">{clp(148600)}</p>
         <p className="rs-poster__sub">ahorrados con beneficios</p>
@@ -230,7 +236,7 @@ function Cierre({ nombre, onCompartir, onCerrar }: { nombre: string; onCompartir
           <li><b>12/12</b><span>cuotas a tiempo</span></li>
           <li><b>3</b><span>noches de descanso</span></li>
         </ul>
-        <p className="rs-poster__marca">Caja Los Andes</p>
+        <p className="rs-poster__marca"><svg viewBox="0 0 250 169" fill="none" aria-hidden><path d={ISO_A} fill="#094AFF" /><path d={ISO_B} fill="#08C2FA" /></svg>Caja Los Andes</p>
       </article>
       <button className="rs__cta rs-in" onClick={onCompartir}><Share2 size={18} strokeWidth={2.2} aria-hidden />Compartir mi año</button>
       <p className="rs__nota rs-in">Solo compartes tu ahorro y tu descanso.</p>
