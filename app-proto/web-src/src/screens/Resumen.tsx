@@ -84,7 +84,7 @@ export function ResumenAnio({ nombre, onCerrar }: { nombre: string; onCerrar: ()
   };
 
   const compartir = async () => {
-    const texto = `Mi ${ANIO} con Caja Los Andes: ahorré ${clp(148600)} con beneficios y me di 3 noches de descanso.`;
+    const texto = `Mi ${ANIO} con Caja Los Andes: ahorré ${clp(148600)} en 23 compras con beneficios y me di 3 noches de descanso.`;
     try {
       if (navigator.share) { await navigator.share({ title: `Mi ${ANIO} con Caja Los Andes`, text: texto }); return; }
       await navigator.clipboard?.writeText(texto); setAviso('Copiamos tu resumen para que lo compartas');
@@ -228,18 +228,17 @@ function Cierre({ nombre, onCompartir, onCerrar }: { nombre: string; onCompartir
   return (
     <div className="rs-s rs-s--fin">
       <article className="rs-poster rs-in" aria-label={`Resumen ${ANIO} de ${nombre}`}>
-        <p className="rs-poster__eye">El {ANIO} de {nombre}</p>
+        <p className="rs-poster__eye">Mi {ANIO}</p>
         <p className="rs-poster__big">{clp(148600)}</p>
         <p className="rs-poster__sub">ahorrados con beneficios</p>
         <ul className="rs-poster__l">
-          <li><b>6</b><span>días por licencia</span></li>
-          <li><b>12/12</b><span>cuotas a tiempo</span></li>
-          <li><b>3</b><span>noches de descanso</span></li>
+          <li><span className="rs-poster__pic"><img src={`${PIC}alcancia.svg`} alt="" /></span><span className="rs-poster__dato"><b>23</b><span>compras</span></span></li>
+          <li><span className="rs-poster__pic"><img src={`${PIC}trofeo.svg`} alt="" /></span><span className="rs-poster__dato"><b>Top 10</b><span>en ahorro</span></span></li>
+          <li><span className="rs-poster__pic"><img src={`${PIC}playa.svg`} alt="" /></span><span className="rs-poster__dato"><b>3</b><span>noches</span></span></li>
         </ul>
-        <p className="rs-poster__marca"><svg viewBox="0 0 250 169" fill="none" aria-hidden><path d={ISO_A} fill="#094AFF" /><path d={ISO_B} fill="#08C2FA" /></svg>Caja Los Andes</p>
       </article>
       <button className="rs__cta rs-in" onClick={onCompartir}><Share2 size={18} strokeWidth={2.2} aria-hidden />Compartir mi año</button>
-      <p className="rs__nota rs-in">Solo compartes tu ahorro y tu descanso.</p>
+      <p className="rs__nota rs-in">Tus licencias y tu crédito no se comparten.</p>
       <button className="rs__sec rs-in" onClick={onCerrar}>Volver al inicio</button>
     </div>
   );

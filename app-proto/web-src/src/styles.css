@@ -2708,3 +2708,47 @@ p { margin: 0; }
 .rs-montes { bottom: calc(-28px - var(--safe-bottom) + 28px); }
 .rs { --rs-pb: calc(28px + var(--safe-bottom)); }
 .rs-s--tur .rs-montes { bottom: calc(0px - var(--rs-pb)); transform-origin: bottom; }
+/* Póster para compartir · v2 */
+.rs-poster { background: linear-gradient(160deg, #3b7bff 0%, #094aff 45%, #0634c4 100%); color: #fff; padding: 20px 20px 22px; border-radius: 28px; box-shadow: 0 28px 56px rgba(5,8,48,.45), inset 0 0 0 1px rgba(255,255,255,.18); }
+.rs-poster__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 18px; }
+.rs-poster__tag { padding: 5px 12px; border-radius: 14px; background: #fff; color: #094aff; font-weight: 800; font-size: 14px; line-height: 18px; }
+.rs-poster__logo { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; line-height: 18px; }
+.rs-poster__logo svg { width: 24px; height: auto; }
+.rs-poster__eye { font-weight: 700; font-size: 16px; line-height: 22px; color: rgba(255,255,255,.88); }
+.rs-poster__big { margin: 2px 0 0 -0.03em; font-weight: 800; font-size: min(19cqi, 76px); line-height: .95; letter-spacing: -.05em; color: #fff; font-variant-numeric: tabular-nums; }
+.rs-poster__sub { font-weight: 700; font-size: 16px; line-height: 22px; color: #9fe6ff; }
+.rs-poster__l { position: relative; z-index: 1; list-style: none; margin: 18px 0 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
+.rs-poster__l li { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border-radius: 16px; background: rgba(255,255,255,.12); backdrop-filter: blur(6px); }
+.rs-poster__pic { flex: none; width: 40px; height: 40px; border-radius: 20px; background: #fff; display: grid; place-items: center; }
+.rs-poster__pic img { width: 26px; height: 26px; }
+.rs-poster__l b { flex: none; min-width: 44px; font-weight: 800; font-size: 26px; line-height: 30px; letter-spacing: -.02em; color: #fff; }
+.rs-poster__l li > span:last-child { font-size: 14px; line-height: 18px; color: rgba(255,255,255,.88); }
+.rs-poster__arte { position: absolute; right: 16px; top: 64px; width: 96px; height: auto; pointer-events: none; }
+.rs--f { background: linear-gradient(170deg, #0b0a36 0%, #131252 60%, #1d2bb8 100%); }
+@media (max-width: 359px) { .rs-poster { padding: 16px 16px 18px; } .rs-poster__l b { font-size: 22px; min-width: 38px; } .rs-poster__arte { width: 76px; } }
+.rs-poster__l { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rs-poster__l li { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px; }
+.rs-poster__dato { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rs-poster__l .rs-poster__dato b { min-width: 0; font-size: 26px; line-height: 28px; }
+.rs-poster__dato span { font-size: 12px; line-height: 16px; color: rgba(255,255,255,.88); text-wrap: balance; }
+@media (max-width: 359px) { .rs-poster__l { gap: 6px; } .rs-poster__l li { padding: 10px; } .rs-poster__l .rs-poster__dato b { font-size: 22px; } .rs-poster__pic { width: 36px; height: 36px; } .rs-poster__pic img { width: 22px; height: 22px; } }
+/* Póster en blanco */
+.rs-poster { background: #fff; color: #131252; box-shadow: 0 28px 56px rgba(5,8,48,.45); }
+.rs-poster__tag { background: #094aff; color: #fff; }
+.rs-poster__logo { color: #131252; }
+.rs-poster__eye { color: #5b6078; }
+.rs-poster__big { color: #094aff; }
+.rs-poster__sub { color: #131252; }
+.rs-poster__l li { background: #f3f6ff; backdrop-filter: none; }
+.rs-poster__pic { background: #fff; box-shadow: 0 2px 8px rgba(19,18,82,.08); }
+.rs-poster__l .rs-poster__dato b { color: #131252; }
+.rs-poster__dato span { color: #5b6078; }
+/* Póster plano, sin adornos */
+.rs-poster { box-shadow: none; padding: 22px 20px; }
+.rs-poster__l li { background: #f4f6fb; border-radius: 14px; }
+.rs-poster__pic { box-shadow: none; background: transparent; width: auto; height: auto; border-radius: 0; place-items: start; }
+.rs-poster__pic img { width: 32px; height: 32px; }
+@media (max-width: 359px) { .rs-poster__pic img { width: 28px; height: 28px; } }
+.rs-poster__dato span { white-space: nowrap; }
+@media (max-width: 359px) { .rs-poster__l .rs-poster__dato b { font-size: 20px; } .rs-poster__l li { padding: 10px 8px; } }
+.rs-poster__l .rs-poster__dato b { white-space: nowrap; }
