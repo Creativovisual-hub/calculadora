@@ -139,6 +139,11 @@ const PARA_TI = ['cruzverde', 'transvip', 'mindsight']; // títulos cortos, como
 
 function CuerpoPrivado({ nav, polizas, nombre }: { nav: Nav; polizas: Poliza[]; nombre: string }) {
   const [resumen, setResumen] = useState(false);
+  useEffect(() => {
+    if (sessionStorage.getItem('resumenVisto')) return;
+    const t = setTimeout(() => { sessionStorage.setItem('resumenVisto', '1'); setResumen(true); }, 900);
+    return () => clearTimeout(t);
+  }, []);
   const [pronto, setPronto] = useState('');
   const [pag, setPag] = useState(0);
   const [web, setWeb] = useState<string | null>(null);
