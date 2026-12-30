@@ -96,6 +96,7 @@ export function ResumenAnio({ nombre, onCerrar }: { nombre: string; onCerrar: ()
   const claro = i === 1; // historias de fondo claro: controles en azul oscuro
   return (
     <EnApp>
+      <div className="rs-base" aria-hidden />
       <div className={'rs ' + FONDOS[i] + (claro ? ' rs--claro' : '') + (pausa ? ' is-pausa' : '')} role="dialog" aria-modal="true" aria-label={`Resumen ${ANIO}, historia ${i + 1} de ${TOTAL}`}
         onPointerDown={abajo} onPointerUp={arriba} onPointerCancel={() => clearTimeout(hold.current)}>
         {i === 3 && <div className="rs__foto" key="foto" aria-hidden><img src="/a/resumen/hotel-moderno.jpg" alt="" /></div>}

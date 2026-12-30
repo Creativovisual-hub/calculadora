@@ -2794,3 +2794,7 @@ p { margin: 0; }
 @media (max-width: 359px) { .rs-fotos { gap: 8px; margin-bottom: 18px; } .rs-hot__n span, .rs-uso__n span { font-size: 20px; line-height: 24px; } .rs-poster__foto { height: 108px; } .rs-poster > :not(.rs-poster__foto) { margin-left: 16px; margin-right: 16px; } }
 @media (prefers-reduced-motion: reduce) { .rs__foto img, .rs-fotos__f { animation: none; } }
 .rs__foto img { object-position: 30% 50%; }
+/* Base sólida: la app nunca se ve detrás al pasar de historia */
+.rs-base { position: absolute; inset: 0; z-index: 59; background: #07062b; animation: rsBase .32s ease both; }
+@keyframes rsBase { from { opacity: 0; } to { opacity: 1; } }
+.rs { transition: none; }
