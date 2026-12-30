@@ -9,6 +9,7 @@ import { Avatar, type DatosPerfil } from './Perfil';
 import { BENEFICIOS } from '../lib/beneficios';
 import type { Poliza } from './Seguros';
 import { CardEstado } from '../ui/CardEstado';
+import { TarjetaResumen, ResumenAnio } from './Resumen';
 import { HeartPulse, CircleDollarSign, ShieldCheck, PiggyBank, Sun, FileText, UserRound, ExternalLink, Users, HandHeart, Gift, CalendarDays, ChevronLeft, type LucideIcon } from 'lucide-react';
 
 const A = '/a/priv/';
@@ -78,7 +79,7 @@ export function HomePrivado({ nav, perfil, onCerrarSesion, alFaceId, nSolicitude
 
       <div className="priv__tirar">{indicador}</div>
       <div className="priv__cuerpo" style={desplaza}>
-        {cargando ? <SkPrivado /> : <CuerpoPrivado nav={nav} polizas={polizas} />}
+        {cargando ? <SkPrivado /> : <CuerpoPrivado nav={nav} polizas={polizas} nombre={perfil.nombre.split(' ')[0]} />}
       </div>
       {velo}
 
@@ -136,7 +137,8 @@ const ACCESOS: { t: string; I: LucideIcon; web?: string; ir?: 'seguros' | 'certi
 ];
 const PARA_TI = ['cruzverde', 'transvip', 'mindsight']; // títulos cortos, como en Figma
 
-function CuerpoPrivado({ nav, polizas }: { nav: Nav; polizas: Poliza[] }) {
+function CuerpoPrivado({ nav, polizas, nombre }: { nav: Nav; polizas: Poliza[]; nombre: string }) {
+  const [resumen, setResumen] = useState(false);
   const [pronto, setPronto] = useState('');
   const [pag, setPag] = useState(0);
   const [web, setWeb] = useState<string | null>(null);
@@ -150,6 +152,9 @@ function CuerpoPrivado({ nav, polizas }: { nav: Nav; polizas: Poliza[] }) {
         <CardEstado titulo="Seguro" dato={`${polizas.length} vigente${polizas.length > 1 ? 's' : ''}`} badge={polizas.length > 1 ? 'Vigentes' : 'Vigente'}
           aviso="Conoce aquí tus seguros" onVer={() => nav.push('misSeguros')} />
       )}
+
+      <TarjetaResumen onAbrir={() => setResumen(true)} />
+      {resumen && <ResumenAnio nombre={nombre} onCerrar={() => setResumen(false)} />}
 
       <button className="hp-banner" onClick={() => avisar('Créditos estará disponible muy pronto.')}>
         <img src="/a/priv/banner.png" alt="Tienes un crédito pre aprobado. Revísalo aquí" />
